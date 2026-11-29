@@ -6,9 +6,6 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
-import lombok.experimental.Delegate;
-import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
-import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.BlockStateHelpers;
 
@@ -20,9 +17,6 @@ import ruiseki.okcore.helper.BlockStateHelpers;
  *
  */
 public abstract class BlockGui extends BlockBase implements IBlockGui {
-
-    @Delegate
-    protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 
     /**
      * Make a new block instance.

@@ -21,9 +21,6 @@ import com.gtnewhorizon.gtnhlib.blocks.util.BFSLeafDecay;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import lombok.experimental.Delegate;
-import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
-import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.IBlockStateNative;
@@ -37,13 +34,10 @@ import ruiseki.okcore.item.IInformationProvider;
  * @author rubensworks
  */
 public abstract class BlockLeavesBase extends BlockLeaves
-    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider {
+    implements IBlockGui, IBlockStateNative, IInformationProvider {
 
     private final BlockStateContainer stateContainer;
     private IBlockState defaultBlockState;
-
-    @Delegate
-    protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 
     /**
      * Make a new block instance.

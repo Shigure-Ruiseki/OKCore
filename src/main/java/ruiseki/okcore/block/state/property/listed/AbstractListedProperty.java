@@ -10,9 +10,18 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
-import ruiseki.okcore.block.state.property.IListedProperty;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
 
-public abstract class AbstractListedProperty<T extends Comparable<T>> implements IListedProperty<T> {
+import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty;
+import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait;
+
+import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.property.IListedProperty;
+import ruiseki.okcore.helper.BlockStateHelpers;
+
+public abstract class AbstractListedProperty<T extends Comparable<T>> implements IListedProperty<T>, BlockProperty<T> {
 
     private final String name;
     private final Class<T> type;
@@ -103,7 +112,52 @@ public abstract class AbstractListedProperty<T extends Comparable<T>> implements
     }
 
     @Override
+    public T getDefaultValue() {
+        return this.allowedValues.getFirst();
+    }
+
+    @Override
     public String toString() {
         return this.name;
+    }
+
+    @Override
+    public boolean hasTrait(BlockPropertyTrait trait) {
+        return switch (trait) {
+            case SupportsWorld, WorldMutable, SupportsStacks -> true;
+            default -> false;
+        };
+    }
+
+    @Override
+    public T getValue(IBlockAccess world, int x, int y, int z) {
+        IBlockState state = BlockStateHelpers.getBlockState(world, x, y, z);
+        return state == null ? this.allowedValues.getFirst() : state.getValue(this);
+    }
+
+    @Override
+    public T getValue(ItemStack stack) {
+        IBlockState state = BlockStateHelpers.getBlockState(stack);
+        return state == null ? this.allowedValues.getFirst() : state.getValue(this);
+    }
+
+    @Override
+    public void setValue(World world, int x, int y, int z, T value) {
+        IBlockState state = BlockStateHelpers.getBlockState(world, x, y, z);
+        if (state == null) return;
+        IBlockState newState = state.withProperty(this, value);
+        BlockStateHelpers.setBlockState(world, x, y, z, newState);
+    }
+
+    @Override
+    public String stringify(T value) {
+        return this.valueToString(value);
+    }
+
+    @Override
+    public T parse(String text) {
+        return this.parseValue(text)
+            .orElseThrow(
+                () -> new IllegalArgumentException("Invalid value '" + text + "' for property '" + this.name + "'"));
     }
 }

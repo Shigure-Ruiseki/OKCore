@@ -47,4 +47,9 @@ public abstract class IntegerUnlistedProperty extends AbstractUnlistedProperty<I
             return Optional.empty();
         }
     }
+
+    @Override
+    public String valueToString(Integer value) {
+        return Integer.toString(value);
+    }
 }

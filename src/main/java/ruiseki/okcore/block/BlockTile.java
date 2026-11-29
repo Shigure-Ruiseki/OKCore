@@ -19,9 +19,6 @@ import org.jetbrains.annotations.Nullable;
 
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
 
-import lombok.experimental.Delegate;
-import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
-import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.IBlockStateNative;
@@ -34,8 +31,7 @@ import ruiseki.okcore.item.IInformationProvider;
 import ruiseki.okcore.tileentity.TileEntityNBTStorage;
 import ruiseki.okcore.tileentity.TileEntityOK;
 
-public class BlockTile extends BlockContainer
-    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider {
+public class BlockTile extends BlockContainer implements IBlockGui, IBlockStateNative, IInformationProvider {
 
     private final BlockStateContainer stateContainer;
     private IBlockState defaultBlockState;
@@ -43,9 +39,6 @@ public class BlockTile extends BlockContainer
     private Class<? extends TileEntityOK> tileEntity;
 
     private boolean rotatable;
-
-    @Delegate
-    protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 
     /**
      * Make a new blockState instance.

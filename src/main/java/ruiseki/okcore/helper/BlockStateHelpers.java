@@ -282,8 +282,16 @@ public class BlockStateHelpers {
         return state.resolveUnlistedProperties(access, pos);
     }
 
+    public static boolean setBlockState(World access, int x, int y, int z, @Nullable IBlockState state, int flags) {
+        return setBlockState(access, new BlockPos(x, y, z), state, flags);
+    }
+
     public static boolean setBlockState(World access, BlockPos pos, @Nullable IBlockState state) {
         return setBlockState(access, pos, state, 3);
+    }
+
+    public static boolean setBlockState(World access, int x, int y, int z, @Nullable IBlockState state) {
+        return setBlockState(access, new BlockPos(x, y, z), state);
     }
 
     public static boolean setBlockState(World world, BlockPos pos, @Nullable IBlockState newState, int flags) {

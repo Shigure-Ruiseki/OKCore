@@ -1,7 +1,6 @@
 package ruiseki.okcore.mixins.early.blockstate;
 
 import net.minecraft.block.Block;
-import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
@@ -50,46 +49,43 @@ public class MixinChunk {
         // should set the lit property to true, which causes the lit Block to be placed) but it's very easy to get this
         // wrong.
 
+        boolean oldAware = oldBlock instanceof IBlockStateNative;
+        if (!(newBlock instanceof IBlockStateNative newNative)) return;
+
         Chunk self = (Chunk) (Object) this;
-        World world = self.worldObj;
         BlockPos pos = new BlockPos(self, x, y, z);
 
-        boolean oldAware = oldBlock instanceof IBlockStateNative;
-        boolean newAware = newBlock instanceof IBlockStateNative;
+        IBlockState state;
+        if (oldAware && ((IBlockStateNative) oldBlock).isSameBlock(newBlock)) {
+            state = BlockStateHelpers.getBlockState(self.worldObj, pos);
+            if (state == null) {
+                state = newNative.getDefaultState();
+            }
 
-        if (!oldAware && !newAware) return;
-
-        if (oldAware && newBlock instanceof IBlockStateNative bsa
-            && ((IBlockStateNative) oldBlock).isSameBlock(newBlock)) {
-            // Old and new blocks are logically equivalent.
-            // Call onBlockChanged and optionally update the state.
+            IBlockState newState = newNative.onBlockChanged(state, oldBlock, newBlock, oldMeta, newMeta);
+            if (newState != null) {
+                state = newState;
+            }
 
             ExtendedBlockStorage ebs = EBSHelpers.getEBS(self, y >> 4);
             BlockStateStorage storage = BlockStateStorage.getStorage(ebs, true);
-            if (storage == null) return;
+            if (storage != null) {
+                storage.setBlockState(pos, state);
+            }
+        } else {
+            ExtendedBlockStorage ebs = EBSHelpers.getEBS(self, y >> 4);
+            BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
 
-            IBlockState state = BlockStateHelpers.getBlockState(world, pos);
+            state = storage != null ? storage.getBlockState(x & 0xF, y & 0xF, z & 0xF) : null;
             if (state == null) {
-                state = bsa.getDefaultState();
+                state = newNative.getInitialState(newBlock, newMeta);
             }
 
-            IBlockState newState = bsa.onBlockChanged(state, oldBlock, newBlock, oldMeta, newMeta);
-            if (newState == null) {
-                newState = state;
-            }
-
-            storage.setBlockState(pos, newState);
-
-            newBlockRef.set(bsa.getBlockFromState(newState));
-            newMetaRef.set(bsa.getMetaFromState(newState));
-        } else if (newBlock instanceof IBlockStateNative bsa) {
-            // New block is unrelated to the old block.
-            // Fetch its initial state, cache it, and intercept the requested block/meta for the correct values.
-            okcore$tempState = bsa.getInitialState(newBlock, newMeta);
-
-            newBlockRef.set(bsa.getBlockFromState(okcore$tempState));
-            newMetaRef.set(bsa.getMetaFromState(okcore$tempState));
+            okcore$tempState = state;
         }
+
+        newBlockRef.set(newNative.getBlockFromState(state));
+        newMetaRef.set(newNative.getMetaFromState(state));
     }
 
     @Inject(method = "func_150807_a", at = @At(value = "RETURN"))

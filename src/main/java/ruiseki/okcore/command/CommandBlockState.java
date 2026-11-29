@@ -67,7 +67,7 @@ public class CommandBlockState extends CommandMod {
             "Block: " + state.getBlock()
                 .getUnlocalizedName());
 
-        for (Map.Entry<?, ?> entry : state.getProperties()
+        for (Map.Entry<IListedProperty<?>, Comparable<?>> entry : state.getProperties()
             .entrySet()) {
             printLineToChat(
                 sender,
@@ -78,7 +78,7 @@ public class CommandBlockState extends CommandMod {
                     + String.valueOf(entry.getValue()));
         }
 
-        for (Map.Entry<?, ?> entry : state.getUnlistedProperties()
+        for (Map.Entry<IUnlistedProperty<?>, Optional<?>> entry : state.getUnlistedProperties()
             .entrySet()) {
             printLineToChat(
                 sender,

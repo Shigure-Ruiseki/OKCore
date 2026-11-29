@@ -24,4 +24,10 @@ public abstract class BooleanUnlistedProperty extends AbstractUnlistedProperty<B
 
         return Optional.empty();
     }
+
+    @Override
+    public String valueToString(Boolean value) {
+        return Boolean.toString(value);
+    }
+
 }

@@ -13,4 +13,6 @@ public interface IProperty<T extends Comparable<T>> {
     String valueToString(T value);
 
     Optional<T> parseValue(String value);
+
+    T getDefaultValue();
 }

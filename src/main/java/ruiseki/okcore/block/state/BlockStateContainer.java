@@ -208,7 +208,7 @@ public class BlockStateContainer {
     public static class Builder {
 
         private final Block block;
-        private final List<IListedProperty<?>> properties = new ArrayList<>();
+        private final List<IListedProperty<?>> listedproperties = new ArrayList<>();
         private final List<IUnlistedProperty<?>> unlistedProperties = new ArrayList<>();
 
         public Builder(Block block) {
@@ -223,7 +223,7 @@ public class BlockStateContainer {
                 throw new IllegalArgumentException("Property cannot be null");
             }
 
-            this.properties.add(property);
+            this.listedproperties.add(property);
             return this;
         }
 
@@ -267,9 +267,12 @@ public class BlockStateContainer {
             for (IProperty<?> property : properties) {
                 if (property instanceof IUnlistedProperty<?>unlisted) {
                     add(unlisted);
-                }
-                if (property instanceof IListedProperty<?>listed) {
+                } else if (property instanceof IListedProperty<?>listed) {
                     add(listed);
+                } else {
+                    throw new IllegalArgumentException(
+                        "Unsupported property type: " + property.getClass()
+                            .getName());
                 }
             }
             return this;
@@ -279,7 +282,7 @@ public class BlockStateContainer {
             MinecraftForge.EVENT_BUS.post(new BlockStateContainerEvent.Build(block, this));
             return new BlockStateContainer(
                 this.block,
-                this.properties.toArray(new IListedProperty<?>[0]),
+                this.listedproperties.toArray(new IListedProperty<?>[0]),
                 this.unlistedProperties.toArray(new IUnlistedProperty<?>[0]));
         }
     }

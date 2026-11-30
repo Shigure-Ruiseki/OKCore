@@ -324,7 +324,7 @@ public class BlockStateHelpers {
                 .entrySet()) {
                 Optional<?> optional = entry.getValue();
                 if (optional.isEmpty()) continue;
-                ((IUnlistedProperty) entry.getKey()).setValue(world, pos, (Comparable<?>) optional.get());
+                ((IUnlistedProperty) entry.getKey()).setValue(world, pos, optional.get());
             }
 
             // Update the vanilla block and metadata.

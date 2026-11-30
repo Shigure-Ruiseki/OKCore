@@ -23,7 +23,7 @@ public abstract class DynamicItemAndBlockModel extends DynamicBaseModel {
     /**
      * Returns the general quads when no dynamic model is available.
      */
-    protected abstract List<ModelQuadView> getGeneralQuads();
+    protected abstract List<ModelQuadView> getGeneralQuads(BakedModelQuadContext context);
 
     /**
      * Creates or selects a model for block rendering.
@@ -50,6 +50,6 @@ public abstract class DynamicItemAndBlockModel extends DynamicBaseModel {
             }
         }
 
-        return this.getGeneralQuads();
+        return this.getGeneralQuads(context);
     }
 }

@@ -13,8 +13,7 @@ import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait;
 import ruiseki.okcore.block.state.property.IUnlistedProperty;
 import ruiseki.okcore.datastructure.BlockPos;
 
-public abstract class AbstractUnlistedProperty<T extends Comparable<T>>
-    implements IUnlistedProperty<T>, BlockProperty<T> {
+public abstract class AbstractUnlistedProperty<T> implements IUnlistedProperty<T>, BlockProperty<T> {
 
     private final String name;
     private final Class<T> type;

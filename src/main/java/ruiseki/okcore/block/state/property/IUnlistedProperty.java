@@ -7,7 +7,7 @@ import net.minecraft.world.World;
 
 import ruiseki.okcore.datastructure.BlockPos;
 
-public interface IUnlistedProperty<T extends Comparable<T>> extends IProperty<T> {
+public interface IUnlistedProperty<T> extends IProperty<T> {
 
     // Block context
     T getValue(IBlockAccess world, BlockPos pos);

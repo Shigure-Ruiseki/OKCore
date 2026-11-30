@@ -164,7 +164,7 @@ public class BlockState implements IBlockState {
     }
 
     @Override
-    public <T extends Comparable<T>> IBlockState withProperty(IUnlistedProperty<T> property, T value) {
+    public <T> IBlockState withProperty(IUnlistedProperty<T> property, T value) {
         Optional<?> oldValue = unlistedProperties.get(property);
         if (oldValue == null) {
             throw new IllegalArgumentException(
@@ -202,7 +202,7 @@ public class BlockState implements IBlockState {
     }
 
     @Override
-    public <T extends Comparable<T>> T getValue(IUnlistedProperty<T> property) {
+    public <T> T getValue(IUnlistedProperty<T> property) {
         Optional<?> value = unlistedProperties.get(property);
         if (value == null) {
             throw new IllegalArgumentException(
@@ -311,14 +311,14 @@ public class BlockState implements IBlockState {
         return builder.toString();
     }
 
-    private static <T extends Comparable<T>> IBlockState resolvePropertyCaptured(IBlockState state,
-        IUnlistedProperty<T> property, IBlockAccess world, BlockPos pos) {
+    private static <T> IBlockState resolvePropertyCaptured(IBlockState state, IUnlistedProperty<T> property,
+        IBlockAccess world, BlockPos pos) {
         T value = property.getValue(world, pos);
         return state.withProperty(property, value);
     }
 
-    private static <T extends Comparable<T>> IBlockState resolvePropertyCaptured(IBlockState state,
-        IUnlistedProperty<T> property, ItemStack stack, World world, EntityLivingBase livingBase) {
+    private static <T> IBlockState resolvePropertyCaptured(IBlockState state, IUnlistedProperty<T> property,
+        ItemStack stack, World world, EntityLivingBase livingBase) {
         T value = property.getValue(stack, world, livingBase);
         return state.withProperty(property, value);
     }

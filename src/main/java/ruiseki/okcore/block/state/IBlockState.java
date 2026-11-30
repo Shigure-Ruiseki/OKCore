@@ -33,9 +33,9 @@ public interface IBlockState {
 
     Collection<IUnlistedProperty<?>> getUnlistedNames();
 
-    <T extends Comparable<T>> T getValue(IUnlistedProperty<T> property);
+    <T> T getValue(IUnlistedProperty<T> property);
 
-    <T extends Comparable<T>> IBlockState withProperty(IUnlistedProperty<T> property, T value);
+    <T> IBlockState withProperty(IUnlistedProperty<T> property, T value);
 
     ImmutableMap<IUnlistedProperty<?>, Optional<?>> getUnlistedProperties();
 

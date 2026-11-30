@@ -2,7 +2,7 @@ package ruiseki.okcore.block.state.property;
 
 import java.util.Optional;
 
-public interface IProperty<T extends Comparable<T>> {
+public interface IProperty<T> {
 
     String getName();
 

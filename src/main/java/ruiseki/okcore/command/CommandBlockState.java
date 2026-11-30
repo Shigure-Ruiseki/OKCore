@@ -177,8 +177,8 @@ public class CommandBlockState extends CommandMod {
         return Command.SINGLE_SUCCESS;
     }
 
-    private <T extends Comparable<T>> int setUnlistedProperty(ICommandSender sender, World world, BlockPos pos,
-        IBlockState state, IUnlistedProperty<T> property, String valueName) {
+    private <T> int setUnlistedProperty(ICommandSender sender, World world, BlockPos pos, IBlockState state,
+        IUnlistedProperty<T> property, String valueName) {
         Optional<T> parsedValue = property.parseValue(valueName);
 
         if (parsedValue.isEmpty()) {

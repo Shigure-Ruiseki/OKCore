@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.IBlockAccess;
@@ -20,6 +21,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty;
+import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait;
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockStatePool;
 import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry;
@@ -262,6 +264,14 @@ public class BlockStateHelpers {
     public static JsonElement toJson(@Nullable BlockState state) {
         if (state == null) return JsonNull.INSTANCE;
         return new JsonPrimitive(state.toString());
+    }
+
+    public static void registerGTNHProperty(Block block, BlockProperty<?> property) {
+        BlockPropertyRegistry.registerProperty(block, property);
+        Item item = Item.getItemFromBlock(block);
+        if (item instanceof ItemBlock && property.hasTrait(BlockPropertyTrait.SupportsStacks)) {
+            BlockPropertyRegistry.registerProperty(item, property);
+        }
     }
 
     @Nullable

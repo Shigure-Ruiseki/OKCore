@@ -4,7 +4,14 @@ plugins {
 }
 
 minecraft {
-    def cleanVersion = project.modVersion.toString().split('-')[0].split('\\+')[0]
+    def rawVersion = project.modVersion.toString()
+
+    // Detect Git commit hash, including git describe / dirty suffix.
+    def isCommitBuild = rawVersion ==~ /(?i).*(?:^|[+.-])g?[0-9a-f]{7,40}(?:-dirty)?$/
+
+    def cleanVersion = isCommitBuild
+        ? "99.0.0.0"
+        : rawVersion.split('-')[0].split('\\+')[0]
 
     injectedTags.put("VERSION", cleanVersion)
 

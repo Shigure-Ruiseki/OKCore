@@ -64,12 +64,8 @@ public abstract class DynamicBaseModel implements BakedModel {
         quad.setX(index, (float) pos.x);
         quad.setY(index, (float) pos.y);
         quad.setZ(index, (float) pos.z);
-
-        // u, v use normalized coordinates (0.0 - 1.0).
-        // Convert them to atlas coordinates.
-        quad.setTexU(index, icon.getInterpolatedU(u * 16.0F));
-        quad.setTexV(index, icon.getInterpolatedV(v * 16.0F));
-
+        quad.setTexU(index, icon.getInterpolatedU(u));
+        quad.setTexV(index, icon.getInterpolatedV(v));
         quad.setColor(index, color);
     }
 

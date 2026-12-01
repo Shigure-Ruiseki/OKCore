@@ -126,7 +126,7 @@ public abstract class DynamicBaseModel implements BakedModel {
 
             int uvIndex = (i + rotation) & 3;
 
-            vertexToQuad(quad, i, pos, texture, uvs[uvIndex][0], uvs[uvIndex][1], color);
+            vertexToQuad(quad, i, pos, texture, uvs[uvIndex][0] * 16.0F, uvs[uvIndex][1] * 16.0F, color);
         }
 
         quad.setSprite(texture);

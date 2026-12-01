@@ -61,17 +61,14 @@ public abstract class DynamicBaseModel implements BakedModel {
      */
     protected static void vertexToQuad(ModelQuadViewMutable quad, int index, Vector3d pos, IIcon icon, float u, float v,
         int color) {
-        float minU = icon.getMinU();
-        float minV = icon.getMinV();
-        float dU = icon.getMaxU() - minU;
-        float dV = icon.getMaxV() - minV;
-
         quad.setX(index, (float) pos.x);
         quad.setY(index, (float) pos.y);
         quad.setZ(index, (float) pos.z);
 
-        quad.setTexU(index, minU + u * dU);
-        quad.setTexV(index, minV + v * dV);
+        // u, v use normalized coordinates (0.0 - 1.0).
+        // Convert them to atlas coordinates.
+        quad.setTexU(index, icon.getInterpolatedU(u * 16.0F));
+        quad.setTexV(index, icon.getInterpolatedV(v * 16.0F));
 
         quad.setColor(index, color);
     }

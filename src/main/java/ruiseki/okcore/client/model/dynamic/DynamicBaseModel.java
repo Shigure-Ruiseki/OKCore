@@ -113,13 +113,15 @@ public abstract class DynamicBaseModel implements BakedModel {
         float y, IIcon texture, ForgeDirection side, int rotation, boolean isColored, int shadeColor) {
         Vector3d[] vertices = { new Vector3d(x1, y, z1), new Vector3d(x1, y, z2), new Vector3d(x2, y, z2),
             new Vector3d(x2, y, z1) };
+        // UV follows geometry dimensions.
+        float[][] uvs = { { x1, z1 }, { x1, z2 }, { x2, z2 }, { x2, z1 } };
         ModelQuad quad = new ModelQuad();
         int color = isColored ? shadeColor : -1;
         int rotationOffset = ROTATION_FIX[side.ordinal()];
         for (int i = 0; i < 4; i++) {
             Vector3d pos = rotate(new Vector3d(vertices[i]).sub(0.5, 0.5, 0.5), side).add(0.5, 0.5, 0.5);
             int uvIndex = Math.floorMod(i + rotation + rotationOffset, 4);
-            vertexToQuad(quad, i, pos, texture, ROTATION_UV[uvIndex][0] * 16F, ROTATION_UV[uvIndex][1] * 16F, color);
+            vertexToQuad(quad, i, pos, texture, uvs[uvIndex][0] * 16F, uvs[uvIndex][1] * 16F, color);
         }
 
         quad.setSprite(texture);

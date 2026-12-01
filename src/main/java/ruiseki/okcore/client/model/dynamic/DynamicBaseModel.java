@@ -122,6 +122,7 @@ public abstract class DynamicBaseModel implements BakedModel {
         ModelQuad quad = new ModelQuad();
 
         for (int i = 0; i < 4; i++) {
+            System.out.printf("Vertex %d: U=%f, V=%f%n", i, quad.getTexU(i), quad.getTexV(i));
             Vector3d pos = rotate(new Vector3d(vertices[i]).sub(pivot), side).add(pivot);
 
             int uvIndex = (i + rotation) & 3;

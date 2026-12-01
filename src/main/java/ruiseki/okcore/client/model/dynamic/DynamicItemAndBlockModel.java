@@ -39,10 +39,9 @@ public abstract class DynamicItemAndBlockModel extends DynamicBaseModel {
     public List<ModelQuadView> getQuads(BakedModelQuadContext context) {
         if (factory) {
             BakedModel bakedModel = null;
-            if (item && context instanceof BakedModelQuadContext.Item itemContext) {
+            if (this.isItemStack() && context instanceof BakedModelQuadContext.Item itemContext) {
                 bakedModel = handleItemState(itemContext);
-            }
-            if (!item && context instanceof BakedModelQuadContext.World worldContext) {
+            } else if (context instanceof BakedModelQuadContext.World worldContext) {
                 bakedModel = handleBlockState(worldContext);
             }
             if (bakedModel != null) {

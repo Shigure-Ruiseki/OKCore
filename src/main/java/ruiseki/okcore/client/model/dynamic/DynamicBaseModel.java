@@ -15,6 +15,8 @@ import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuad;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuadView;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuadViewMutable;
 
+import ruiseki.okcore.helper.Helpers;
+
 public abstract class DynamicBaseModel implements BakedModel {
 
     // Rotation UV coordinates
@@ -71,63 +73,140 @@ public abstract class DynamicBaseModel implements BakedModel {
 
     /**
      * Add a given quad to a list of quads.
+     *
+     * @param quads   The quads to append to.
+     * @param x1      Start X
+     * @param x2      End X
+     * @param z1      Start Z
+     * @param z2      End Z
+     * @param y       Y
+     * @param texture The base texture
+     * @param side    The side to add render quad at.
      */
     protected static void addBakedQuad(List<ModelQuadView> quads, float x1, float x2, float z1, float z2, float y,
         IIcon texture, ForgeDirection side) {
-        addBakedQuad(quads, x1, x2, z1, z2, y, texture, side, 0);
+        addBakedQuad(quads, x1, x2, z1, z2, y, texture, -1, side);
+    }
+
+    /**
+     * Add a given quad to a list of quads.
+     *
+     * @param quads      The quads to append to.
+     * @param x1         Start X
+     * @param x2         End X
+     * @param z1         Start Z
+     * @param z2         End Z
+     * @param y          Y
+     * @param texture    The base texture
+     * @param shadeColor shade color for the texture in BGR format
+     * @param side       The side to add render quad at.
+     */
+    protected static void addBakedQuad(List<ModelQuadView> quads, float x1, float x2, float z1, float z2, float y,
+        IIcon texture, int shadeColor, ForgeDirection side) {
+        addBakedQuad(quads, x1, x2, z1, z2, y, texture, shadeColor, side, false);
     }
 
     /**
      * Add a given colored quad to a list of quads.
+     *
+     * @param quads      The quads to append to.
+     * @param x1         Start X
+     * @param x2         End X
+     * @param z1         Start Z
+     * @param z2         End Z
+     * @param y          Y
+     * @param texture    The base texture
+     * @param shadeColor shade color for the texture
+     * @param side       The side to add render quad at.
      */
     protected static void addColoredBakedQuad(List<ModelQuadView> quads, float x1, float x2, float z1, float z2,
         float y, IIcon texture, Color shadeColor, ForgeDirection side) {
-        addColoredBakedQuad(quads, x1, x2, z1, z2, y, texture, shadeColor.getRGB(), side);
+        int color = Helpers
+            .RGBAToInt(shadeColor.getBlue(), shadeColor.getGreen(), shadeColor.getRed(), shadeColor.getAlpha());
+        addColoredBakedQuad(quads, x1, x2, z1, z2, y, texture, color, side);
     }
 
     /**
      * Add a given colored quad to a list of quads.
+     *
+     * @param quads      The quads to append to.
+     * @param x1         Start X
+     * @param x2         End X
+     * @param z1         Start Z
+     * @param z2         End Z
+     * @param y          Y
+     * @param texture    The base texture
+     * @param shadeColor shade color for the texture in BGR format
+     * @param side       The side to add render quad at.
      */
     protected static void addColoredBakedQuad(List<ModelQuadView> quads, float x1, float x2, float z1, float z2,
         float y, IIcon texture, int shadeColor, ForgeDirection side) {
-        addBakedQuadRotated(quads, x1, x2, z1, z2, y, texture, side, 0, ROTATION_UV, shadeColor);
+        addBakedQuad(quads, x1, x2, z1, z2, y, texture, shadeColor, side, true);
     }
 
     /**
-     * Add a given quad with custom rotation.
+     * Add a given quad to a list of quads.
+     *
+     * @param quads      The quads to append to.
+     * @param x1         Start X
+     * @param x2         End X
+     * @param z1         Start Z
+     * @param z2         End Z
+     * @param y          Y
+     * @param texture    The base texture
+     * @param shadeColor shade color for the texture in BGR format
+     * @param side       The side to add render quad at.
+     * @param isColored  When set to true a colored baked quad will be made, otherwise a regular baked quad is used.
+     */
+    private static void addBakedQuad(List<ModelQuadView> quads, float x1, float x2, float z1, float z2, float y,
+        IIcon texture, int shadeColor, ForgeDirection side, boolean isColored) {
+        addBakedQuadRotated(
+            quads,
+            x1,
+            x2,
+            z1,
+            z2,
+            y,
+            texture,
+            side,
+            0,
+            isColored,
+            shadeColor,
+            new float[][] { { x1, z1 }, { x1, z2 }, { x2, z2 }, { x2, z1 } });
+    }
+
+    /**
+     * Add a given rotated quad to a list of quads.
+     *
+     * @param quads    The quads to append to.
+     * @param x1       Start X
+     * @param x2       End X
+     * @param z1       Start Z
+     * @param z2       End Z
+     * @param y        Y
+     * @param texture  The base texture
+     * @param side     The side to add render quad at.
+     * @param rotation The rotation index to rotate by.
      */
     protected static void addBakedQuadRotated(List<ModelQuadView> quads, float x1, float x2, float z1, float z2,
         float y, IIcon texture, ForgeDirection side, int rotation) {
-        addBakedQuadRotated(quads, x1, x2, z1, z2, y, texture, side, rotation, ROTATION_UV);
-    }
-
-    /**
-     * Add a given quad with custom UV coordinates.
-     */
-    protected static void addBakedQuadRotated(List<ModelQuadView> quads, float x1, float x2, float z1, float z2,
-        float y, IIcon texture, ForgeDirection side, int rotation, float[][] uvs) {
-        addBakedQuadRotated(quads, x1, x2, z1, z2, y, texture, side, rotation, uvs, -1);
+        addBakedQuadRotated(quads, x1, x2, z1, z2, y, texture, side, rotation, false, -1, ROTATION_UV);
     }
 
     /**
      * Add a given colored quad with custom UV coordinates.
      */
     protected static void addBakedQuadRotated(List<ModelQuadView> quads, float x1, float x2, float z1, float z2,
-        float y, IIcon texture, ForgeDirection side, int rotation, float[][] uvs, int color) {
-        Vector3d pivot = new Vector3d(0.5, 0.5, 0.5);
-
-        Vector3d[] vertices = { new Vector3d(x1, y, z1), new Vector3d(x1, y, z2), new Vector3d(x2, y, z2),
-            new Vector3d(x2, y, z1) };
-
+        float y, IIcon texture, ForgeDirection side, int rotation, boolean isColored, int shadeColor, float[][] uvs) {
+        Vector3d[] vertices = { rotate(new Vector3d(x1 - .5, y - .5, z1 - .5), side).add(.5, .5, .5),
+            rotate(new Vector3d(x1 - .5, y - .5, z2 - .5), side).add(.5, .5, .5),
+            rotate(new Vector3d(x2 - .5, y - .5, z2 - .5), side).add(.5, .5, .5),
+            rotate(new Vector3d(x2 - .5, y - .5, z1 - .5), side).add(.5, .5, .5) };
         ModelQuad quad = new ModelQuad();
-
+        int color = isColored ? shadeColor : -1;
         for (int i = 0; i < 4; i++) {
-            System.out.printf("Vertex %d: U=%f, V=%f%n", i, quad.getTexU(i), quad.getTexV(i));
-            Vector3d pos = rotate(new Vector3d(vertices[i]).sub(pivot), side).add(pivot);
-
-            int uvIndex = (i + rotation) & 3;
-
-            vertexToQuad(quad, i, pos, texture, uvs[uvIndex][0] * 16.0F, uvs[uvIndex][1] * 16.0F, color);
+            int uvIndex = Math.floorMod(i + rotation, 4);
+            vertexToQuad(quad, i, vertices[i], texture, uvs[uvIndex][0] * 16F, uvs[uvIndex][1] * 16F, color);
         }
 
         quad.setSprite(texture);
@@ -139,19 +218,4 @@ public abstract class DynamicBaseModel implements BakedModel {
         quads.add(quad);
     }
 
-    /**
-     * Add a default quad with custom rotation.
-     */
-    protected static void addBakedQuad(List<ModelQuadView> quads, float x1, float x2, float z1, float z2, float y,
-        IIcon texture, ForgeDirection side, int rotation) {
-        addBakedQuadRotated(quads, x1, x2, z1, z2, y, texture, side, rotation, ROTATION_UV);
-    }
-
-    /**
-     * Add a default quad with optional color.
-     */
-    protected static void addBakedQuad(List<ModelQuadView> quads, float x1, float x2, float z1, float z2, float y,
-        IIcon texture, ForgeDirection side, int rotation, int color) {
-        addBakedQuadRotated(quads, x1, x2, z1, z2, y, texture, side, rotation, ROTATION_UV, color);
-    }
 }

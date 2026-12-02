@@ -39,7 +39,7 @@ public abstract class DelegatingDynamicItemAndBlockModel extends DynamicItemAndB
      * Factory constructor.
      */
     protected DelegatingDynamicItemAndBlockModel() {
-        super(true, true);
+        super(true, false);
 
         this.blockState = null;
         this.facing = null;

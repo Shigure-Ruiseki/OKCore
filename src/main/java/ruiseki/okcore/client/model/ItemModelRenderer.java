@@ -1,0 +1,233 @@
+package ruiseki.okcore.client.model;
+
+import static com.gtnewhorizon.gtnhlib.client.model.ModelISBRH.diffuseLight;
+import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing.VALUES;
+import static net.minecraftforge.client.IItemRenderer.ItemRenderType.ENTITY;
+import static net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED;
+import static net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON;
+import static net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY;
+
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
+import net.minecraftforge.client.IItemRenderer;
+
+import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
+
+import com.gtnewhorizon.gtnhlib.client.model.ModelISBRH;
+import com.gtnewhorizon.gtnhlib.client.model.baked.BakedModel;
+import com.gtnewhorizon.gtnhlib.client.model.loading.ModelDeserializer;
+import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager;
+import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuadView;
+import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing;
+
+import ruiseki.okcore.client.model.color.ItemColors;
+import ruiseki.okcore.client.model.item.ItemModelContext;
+import ruiseki.okcore.helper.RenderHelpers;
+
+public class ItemModelRenderer implements IItemRenderer {
+
+    public static final ItemModelRenderer INSTANCE = new ItemModelRenderer();
+
+    private final ItemModelContext itemContext = new ItemModelContext();
+
+    @Override
+    public boolean handleRenderType(ItemStack item, ItemRenderType type) {
+        return true;
+    }
+
+    @Override
+    public boolean shouldUseRenderHelper(ItemRenderType type, ItemStack item, ItemRendererHelper helper) {
+        return true;
+    }
+
+    @Override
+    public void renderItem(ItemRenderType type, ItemStack stack, Object... data) {
+        boolean matrixPushed = false;
+        boolean drawing = false;
+
+        try {
+            createContext(type, stack, data);
+
+            BakedModel model = ModelRegistry.getBakedModel(this.itemContext);
+            final Tessellator tessellator = TessellatorManager.get();
+            RenderHelpers.bindTexture(TextureMap.locationBlocksTexture);
+
+            GL11.glPushMatrix();
+            matrixPushed = true;
+
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glDisable(GL11.GL_LIGHTING);
+
+            tessellator.startDrawingQuads();
+            drawing = true;
+
+            int color = -1;
+            for (ModelQuadFacing dir : VALUES) {
+                // I don't *like* reseeding the RNG before each quad get, but it seems like the only way to ensure a
+                itemContext.quadFacing = dir;
+
+                final var quads = model.getQuads(itemContext);
+                if (quads.isEmpty()) continue;
+
+                for (ModelQuadView quad : quads) {
+                    int quadColor = color;
+
+                    // If true use tintIndex color
+                    if (quad.getColorIndex() != -1) {
+                        quadColor = ItemColors.colorMultiplier(stack, quad.getColorIndex());
+                    }
+
+                    final float r = (quadColor >> 16 & 255) / 255f;
+                    final float g = (quadColor >> 8 & 255) / 255f;
+                    final float b = (quadColor & 255) / 255f;
+
+                    final float shade = diffuseLight(quad.getComputedFaceNormal());
+                    tessellator.setColorOpaque_F(r * shade, g * shade, b * shade);
+                    ModelISBRH.INSTANCE.get()
+                        .renderQuad(quad, 0f, 0f, 0f, tessellator, null);
+                }
+            }
+
+            // Apply ItemBlock BlockBench Display
+            applyItemDisplay(model, type);
+
+            tessellator.draw();
+            drawing = false;
+        } finally {
+            try {
+                if (drawing) {
+                    TessellatorManager.get()
+                        .draw();
+                }
+            } finally {
+                GL11.glEnable(GL11.GL_LIGHTING);
+                GL11.glDisable(GL11.GL_BLEND);
+
+                if (matrixPushed) {
+                    GL11.glPopMatrix();
+                }
+
+                itemContext.reset();
+            }
+        }
+    }
+
+    private void createContext(ItemRenderType type, ItemStack item, Object... data) {
+        World world = null;
+        EntityLivingBase entity = null;
+
+        switch (type) {
+            case ENTITY: {
+                // data[0] = RenderBlocks
+                // data[1] = EntityItem (extends Entity, not EntityLivingBase)
+                Entity renderEntity = (Entity) data[1];
+                world = renderEntity.worldObj;
+                break;
+            }
+
+            case EQUIPPED:
+            case EQUIPPED_FIRST_PERSON: {
+                // data[0] = RenderBlocks
+                // data[1] = EntityLivingBase
+                entity = (EntityLivingBase) data[1];
+                world = entity.worldObj;
+                break;
+            }
+
+            case FIRST_PERSON_MAP: {
+                // data[0] = EntityPlayer
+                // data[1] = TextureManager
+                // data[2] = MapData
+                entity = (EntityLivingBase) data[0];
+                world = entity.worldObj;
+                break;
+            }
+
+            case INVENTORY:
+                // data[0] = RenderBlocks
+                break;
+
+            default:
+                break;
+        }
+
+        itemContext.set(item, world, entity, type);
+    }
+
+    private void applyItemDisplay(BakedModel model, ItemRenderType type) {
+
+        ModelDeserializer.Position pos = switch (type) {
+            case EQUIPPED -> ModelDeserializer.Position.THIRDPERSON_RIGHTHAND;
+            case ENTITY -> ModelDeserializer.Position.GROUND;
+            case INVENTORY -> ModelDeserializer.Position.GUI;
+            case EQUIPPED_FIRST_PERSON -> ModelDeserializer.Position.FIRSTPERSON_RIGHTHAND;
+            default -> ModelDeserializer.Position.GROUND;
+        };
+
+        float px = 0.5f;
+        float py = 0.5f;
+        float pz = 0.5f;
+
+        ModelDeserializer.Position.ModelDisplay display = model.getDisplay(pos, itemContext);
+
+        Vector3f r = display.rotation();
+        Vector3f t = display.translation();
+        Vector3f s = display.scale();
+
+        // BlockBench to Position
+        if (type == EQUIPPED) {
+            GL11.glTranslatef(-t.z / 16f, t.y / 16f, t.x / 16f);
+
+            GL11.glTranslatef(px, py, pz);
+            GL11.glRotatef(r.x, 0.0f, 0.0f, 1.0f);
+            GL11.glRotatef(r.y, 0.0f, 1.0f, 0.0f);
+            GL11.glRotatef(-r.z, 1.0f, 0.0f, 0.0f);
+
+            GL11.glScaled(s.z, s.y, s.x);
+            GL11.glTranslatef(-px, -py, -pz);
+        }
+
+        if (type == EQUIPPED_FIRST_PERSON) {
+            GL11.glTranslatef(-t.z / 16f, t.y / 16f, t.x / 16f);
+
+            GL11.glTranslatef(px, py, pz);
+            GL11.glRotatef(r.x, 0.0f, 0.0f, 1.0f);
+            GL11.glRotatef(r.y, 0.0f, 1.0f, 0.0f);
+            GL11.glRotatef(-r.z, 1.0f, 0.0f, 0.0f);
+
+            GL11.glScaled(s.z, s.y, s.x);
+            GL11.glTranslatef(-px, -py, -pz);
+        }
+
+        if (type == ENTITY) {
+            GL11.glTranslatef(-t.z / 16f, t.y / 16f, t.x / 16f);
+
+            GL11.glTranslatef(px, py, pz);
+            GL11.glRotatef(r.x, 0.0f, 0.0f, 1.0f);
+            GL11.glRotatef(r.y, 0.0f, 1.0f, 0.0f);
+            GL11.glRotatef(-r.z, 1.0f, 0.0f, 0.0f);
+
+            GL11.glScaled(s.z, s.y, s.x);
+            GL11.glTranslatef(-px, -py, -pz);
+        }
+
+        if (type == INVENTORY) {
+            GL11.glTranslatef(-t.z / 16f, t.y / 16f, t.x / 16f);
+
+            GL11.glTranslatef(px, py, pz);
+            GL11.glRotatef(r.x, 0.0f, 0.0f, 1.0f);
+            GL11.glRotatef(r.y, 0.0f, 1.0f, 0.0f);
+            GL11.glRotatef(-r.z, 1.0f, 0.0f, 0.0f);
+
+            GL11.glScaled(s.z, s.y, s.x);
+            GL11.glTranslatef(-px, -py, -pz);
+        }
+    }
+
+}

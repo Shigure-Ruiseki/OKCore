@@ -1,7 +1,12 @@
 package ruiseki.okcore.core.block;
 
+import net.minecraft.block.Block;
+import net.minecraft.item.Item;
+
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.config.extendedconfig.BlockConfig;
+import ruiseki.okcore.item.IItemModelInfo;
+import ruiseki.okcore.item.ItemBlockMetadata;
 
 public class BlockBlockStateTestConfig extends BlockConfig {
 
@@ -15,5 +20,17 @@ public class BlockBlockStateTestConfig extends BlockConfig {
      */
     public BlockBlockStateTestConfig() {
         super(OKCore._instance, true, "blockstate_test", null, itemConfig -> new BlockBlockStateTest());
+    }
+
+    @Override
+    public Class<? extends Item> getItemBlockClass() {
+        return ItemBlockState.class;
+    }
+
+    public static class ItemBlockState extends ItemBlockMetadata implements IItemModelInfo {
+
+        public ItemBlockState(Block block) {
+            super(block);
+        }
     }
 }

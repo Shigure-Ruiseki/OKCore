@@ -25,6 +25,9 @@ public enum Mixins implements IMixins {
         .setPhase(Phase.EARLY)),
 
     // EVENT
+    ITEM_RENDER_EVENT(
+        new MixinBuilder("Hook Item Render Event").addCommonMixins("event.itemrender.MixinForgeHooksClient")
+            .setPhase(Phase.EARLY)),
     DATA_EVENT(new MixinBuilder("Hook Data Event").addCommonMixins("event.data.MixinServerConfigurationManager")
         .setPhase(Phase.EARLY)),
     GENERIC_EVENT(new MixinBuilder("Hook Generic Event").addCommonMixins("event.generic.MixinASMEventHandler")

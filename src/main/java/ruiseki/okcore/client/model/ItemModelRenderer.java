@@ -6,14 +6,18 @@ import static net.minecraftforge.client.IItemRenderer.ItemRenderType.ENTITY;
 import static net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED;
 import static net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON;
 import static net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY;
+import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.INVENTORY_BLOCK;
 
+import net.minecraft.block.Block;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import net.minecraftforge.client.IItemRenderer;
+import net.minecraftforge.client.MinecraftForgeClient;
 
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
@@ -25,8 +29,11 @@ import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuadView;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import ruiseki.okcore.client.model.color.ItemColors;
 import ruiseki.okcore.client.model.item.ItemModelContext;
+import ruiseki.okcore.event.gui.ItemRenderEvent;
+import ruiseki.okcore.helper.ModelHelpers;
 import ruiseki.okcore.helper.RenderHelpers;
 
 public class ItemModelRenderer implements IItemRenderer {
@@ -42,7 +49,22 @@ public class ItemModelRenderer implements IItemRenderer {
 
     @Override
     public boolean shouldUseRenderHelper(ItemRenderType type, ItemStack item, ItemRendererHelper helper) {
-        return true;
+        boolean isBlock = Block.getBlockFromItem(item.getItem()) != Blocks.air;
+
+        if (type == ItemRenderType.INVENTORY) {
+            return isBlock && helper == ItemRendererHelper.INVENTORY_BLOCK;
+        }
+
+        if (type == ItemRenderType.ENTITY) {
+            return helper == ItemRendererHelper.ENTITY_ROTATION || helper == ItemRendererHelper.ENTITY_BOBBING
+                || (isBlock && helper == ItemRendererHelper.BLOCK_3D);
+        }
+
+        if (type == ItemRenderType.EQUIPPED || type == ItemRenderType.EQUIPPED_FIRST_PERSON) {
+            return isBlock && helper == ItemRendererHelper.EQUIPPED_BLOCK;
+        }
+
+        return false;
     }
 
     @Override
@@ -63,6 +85,9 @@ public class ItemModelRenderer implements IItemRenderer {
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glDisable(GL11.GL_LIGHTING);
+
+            // Apply ItemBlock BlockBench Display
+            applyItemDisplay(model, type);
 
             tessellator.startDrawingQuads();
             drawing = true;
@@ -87,15 +112,13 @@ public class ItemModelRenderer implements IItemRenderer {
                     final float g = (quadColor >> 8 & 255) / 255f;
                     final float b = (quadColor & 255) / 255f;
 
-                    final float shade = diffuseLight(quad.getComputedFaceNormal());
+                    final float shade = shouldUseRenderHelper(INVENTORY, stack, INVENTORY_BLOCK) ? 1.0f
+                        : diffuseLight(quad.getComputedFaceNormal());
                     tessellator.setColorOpaque_F(r * shade, g * shade, b * shade);
                     ModelISBRH.INSTANCE.get()
                         .renderQuad(quad, 0f, 0f, 0f, tessellator, null);
                 }
             }
-
-            // Apply ItemBlock BlockBench Display
-            applyItemDisplay(model, type);
 
             tessellator.draw();
             drawing = false;
@@ -230,4 +253,18 @@ public class ItemModelRenderer implements IItemRenderer {
         }
     }
 
+    @SubscribeEvent
+    public void onInventoryRender(ItemRenderEvent.Inventory event) {
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), INVENTORY);
+        if (!(renderer instanceof ItemModelRenderer)) return;
+        ModelHelpers.renderInventory(
+            renderer,
+            event.getStack(),
+            event.getX(),
+            event.getY(),
+            event.getZLevel(),
+            event.isInColor(),
+            event.getRenderBlocks());
+        event.setCanceled(true);
+    }
 }

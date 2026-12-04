@@ -5,21 +5,28 @@ import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties
 import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing.UNASSIGNED;
 import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing.fromForgeDir;
 import static com.gtnewhorizon.gtnhlib.util.DirectionUtil.rotateFacing;
+import static net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY;
+import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.INVENTORY_BLOCK;
 
 import java.util.EnumMap;
 import java.util.Map;
 
+import net.minecraft.client.renderer.RenderBlocks;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.MathHelper;
+import net.minecraftforge.client.IItemRenderer;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.logging.log4j.Level;
+import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.lwjgl.opengl.GL11;
 
 import com.gtnewhorizon.gtnhlib.client.model.loading.ModelDeserializer;
 import com.gtnewhorizon.gtnhlib.client.model.unbaked.JSONModel;
@@ -29,7 +36,7 @@ import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQ
 
 import ruiseki.okcore.OKCore;
 
-public class ModelQuadHelpers {
+public class ModelHelpers {
 
     public static final float RESCALE_22_5 = 1.0F / (float) Math.cos((float) (Math.PI / 8)) - 1.0F;
 
@@ -55,7 +62,7 @@ public class ModelQuadHelpers {
         }
     }
 
-    private ModelQuadHelpers() {}
+    private ModelHelpers() {}
 
     /**
      * Creates a JSON-style baked quad.
@@ -417,5 +424,56 @@ public class ModelQuadHelpers {
         transformed.mul(new Vector4f(scale, 1.0F));
 
         vertex.set(transformed.x + origin.x, transformed.y + origin.y, transformed.z + origin.z);
+    }
+
+    public static void renderInventory(IItemRenderer render, @NotNull ItemStack stack, float x, float y, float zLevel,
+        boolean inColor, RenderBlocks renderBlocks) {
+
+        boolean inventoryBlock = render.shouldUseRenderHelper(INVENTORY, stack, INVENTORY_BLOCK);
+
+        boolean previousTint = renderBlocks.useInventoryTint;
+        boolean previousLighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
+
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslatef(x, y, -3.0F + zLevel);
+            GL11.glScalef(16f, 16f, 16f);
+            GL11.glScalef(1.0F, 1.0F, -1F);
+
+            if (inColor) {
+                int color = ItemHelpers.getItem(stack)
+                    .getColorFromItemStack(stack, 0);
+                float r = (float) (color >> 16 & 0xff) / 255F;
+                float g = (float) (color >> 8 & 0xff) / 255F;
+                float b = (float) (color & 0xff) / 255F;
+                GL11.glColor4f(r, g, b, 1.0F);
+            }
+
+            GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+            GL11.glRotatef(-180f, 1.0f, 0.0f, 0.0f);
+
+            if (inventoryBlock) {
+                // 3D model transform
+                GL11.glRotatef(-90f, 0.0f, 1.0f, 0.0f);
+                renderBlocks.useInventoryTint = inColor;
+            } else {
+                // 2D GUI rendering
+                GL11.glDisable(GL11.GL_LIGHTING);
+            }
+
+            GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+
+            render.renderItem(INVENTORY, stack, renderBlocks);
+        } finally {
+            renderBlocks.useInventoryTint = previousTint;
+
+            if (previousLighting) {
+                GL11.glEnable(GL11.GL_LIGHTING);
+            } else {
+                GL11.glDisable(GL11.GL_LIGHTING);
+            }
+
+            GL11.glPopMatrix();
+        }
     }
 }

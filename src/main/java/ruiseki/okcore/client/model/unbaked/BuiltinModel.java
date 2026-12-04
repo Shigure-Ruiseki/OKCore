@@ -8,12 +8,12 @@ import static com.gtnewhorizon.gtnhlib.util.DirectionUtil.rotateFacing;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.function.Function;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -34,7 +34,7 @@ import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuad;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuadView;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing;
 
-import ruiseki.okcore.helper.SpriteAlphaHelpers;
+import ruiseki.okcore.client.model.unbaked.ItemLayerModel.Layer;
 import ruiseki.okcore.helper.SpriteAlphaHelpers.FaceData;
 import ruiseki.okcore.helper.SpriteAlphaHelpers.SpriteAnalysis;
 
@@ -170,41 +170,18 @@ public class BuiltinModel extends JSONModel {
     }
 
     private BakedModel bakeGenerated(Matrix4fc rotation) {
-
         Map<ModelQuadFacing, ArrayList<ModelQuadView>> sidedQuadStore = new HashMap<>();
 
         ArrayList<ModelQuadView> quads = new ArrayList<>();
         sidedQuadStore.put(UNASSIGNED, quads);
 
-        for (int layer = 0;; layer++) {
-            String textureName = getLayerTexture(layer);
+        List<Layer> layers = ItemLayerModel.getLayers(this.textures);
 
-            if (textureName == null) {
-                break;
-            }
-
-            if (textureName.startsWith("#")) {
-                textureName = "minecraft:missing";
-            }
-
-            var atlas = Minecraft.getMinecraft()
-                .getTextureMapBlocks();
-            TextureAtlasSprite sprite = atlas.getAtlasSprite(textureName);
-
-            bakeSprite(textureName, sprite, layer, rotation, quads);
+        for (Layer layer : layers) {
+            bakeSprite(layer.sprite(), layer.tintIndex(), layer.analysis(), rotation, quads);
         }
 
         return new PileOfQuads(sidedQuadStore, this.display, null);
-    }
-
-    private String getLayerTexture(int layer) {
-        String texture = textures.get("#layer" + layer);
-
-        if (texture == null) {
-            texture = textures.get("layer" + layer);
-        }
-
-        return texture;
     }
 
     // ---------------------------------------------------------------------
@@ -378,7 +355,7 @@ public class BuiltinModel extends JSONModel {
 
     private void buildFrontBack(TextureAtlasSprite sprite, int tint, Matrix4fc rotation,
         ArrayList<ModelQuadView> quads) {
-        // Front: NORTH.
+        // Front
         addGeneratedQuad(
             sprite,
             ForgeDirection.NORTH,
@@ -388,7 +365,7 @@ public class BuiltinModel extends JSONModel {
             rotation,
             quads);
 
-        // Back: SOUTH.
+        // Back
         addGeneratedQuad(
             sprite,
             ForgeDirection.SOUTH,
@@ -436,20 +413,15 @@ public class BuiltinModel extends JSONModel {
     }
 
     private static void applyModelRotation(Vector3f vertex, Matrix4fc rotation) {
-        if (rotation.equals(new Matrix4f(), 1.0e-6f)) {
-            return;
-        }
-
+        if (rotation.equals(new Matrix4f(), 1.0e-6f)) return;
         Vector4f transformed = rotation
             .transform(new Vector4f(vertex.x() - 0.5f, vertex.y() - 0.5f, vertex.z() - 0.5f, 1.0f));
 
         vertex.set(transformed.x() + 0.5f, transformed.y() + 0.5f, transformed.z() + 0.5f);
     }
 
-    private void bakeSprite(String textureName, TextureAtlasSprite sprite, int tint, Matrix4fc rotation,
+    private void bakeSprite(TextureAtlasSprite sprite, int tint, SpriteAnalysis analysis, Matrix4fc rotation,
         ArrayList<ModelQuadView> quads) {
-        SpriteAnalysis analysis = SpriteAlphaHelpers.analyze(textureName, sprite);
-
         FaceData faceData = analysis.getFaceData();
         boolean translucent = analysis.isTranslucent();
 

@@ -6,8 +6,9 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
+import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry;
+
 import ruiseki.okcore.datastructure.BlockPos;
-import ruiseki.okcore.helper.BlockStateHelpers;
 
 /**
  * Block without a tile entity with a GUI that can hold ExtendedConfigs.
@@ -44,7 +45,7 @@ public abstract class BlockGui extends BlockBase implements IBlockGui {
         return IBlockGui.onBlockActivatedHook(
             this,
             this::getGuiProvider,
-            BlockStateHelpers.getState(world, pos),
+            BlockPropertyRegistry.getBlockState(world, x, y, z),
             world,
             pos,
             player,

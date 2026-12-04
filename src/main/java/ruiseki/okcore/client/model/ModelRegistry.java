@@ -28,9 +28,11 @@ import ruiseki.okcore.client.model.state.IStateModelMap;
 import ruiseki.okcore.client.model.state.MissingState;
 import ruiseki.okcore.client.model.state.StateDeserializer;
 import ruiseki.okcore.client.model.unbaked.BuiltinModelDeserializer;
+import ruiseki.okcore.client.model.unbaked.ItemLayerModel;
 import ruiseki.okcore.event.resource.ResourceEvent;
 import ruiseki.okcore.helper.Helpers;
 import ruiseki.okcore.helper.ItemHelpers;
+import ruiseki.okcore.helper.SpriteAlphaHelpers;
 import ruiseki.okcore.item.IItemModelInfo;
 
 public class ModelRegistry {
@@ -110,6 +112,8 @@ public class ModelRegistry {
         STATE_MODEL_MAP_CACHE.clear();
         DEFINITION_LIST_CACHE.clear();
         JSON_MODEL_CACHE.clear();
+        ItemLayerModel.clearCache();
+        SpriteAlphaHelpers.clearCache();
 
         this.loadModeled();
     }

@@ -34,9 +34,9 @@ import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuad;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuadView;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing;
 
+import ruiseki.okcore.client.model.unbaked.ItemLayerModel.FaceData;
 import ruiseki.okcore.client.model.unbaked.ItemLayerModel.Layer;
-import ruiseki.okcore.helper.SpriteAlphaHelpers.FaceData;
-import ruiseki.okcore.helper.SpriteAlphaHelpers.SpriteAnalysis;
+import ruiseki.okcore.client.model.unbaked.ItemLayerModel.SpriteAnalysis;
 
 public class BuiltinModel extends JSONModel {
 

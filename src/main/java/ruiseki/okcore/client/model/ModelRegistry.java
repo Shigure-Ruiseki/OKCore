@@ -32,7 +32,6 @@ import ruiseki.okcore.client.model.unbaked.ItemLayerModel;
 import ruiseki.okcore.event.resource.ResourceEvent;
 import ruiseki.okcore.helper.Helpers;
 import ruiseki.okcore.helper.ItemHelpers;
-import ruiseki.okcore.helper.SpriteAlphaHelpers;
 import ruiseki.okcore.item.IItemModelInfo;
 
 public class ModelRegistry {
@@ -113,7 +112,6 @@ public class ModelRegistry {
         DEFINITION_LIST_CACHE.clear();
         JSON_MODEL_CACHE.clear();
         ItemLayerModel.clearCache();
-        SpriteAlphaHelpers.clearCache();
 
         this.loadModeled();
     }

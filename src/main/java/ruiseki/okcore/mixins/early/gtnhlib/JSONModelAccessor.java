@@ -14,24 +14,24 @@ import com.gtnewhorizon.gtnhlib.client.model.unbaked.JSONModel;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 
-@Mixin(JSONModel.class)
+@Mixin(value = JSONModel.class, remap = false)
 public interface JSONModelAccessor {
 
-    @Accessor(value = "parentId", remap = false)
+    @Accessor("parentId")
     ResourceLoc.ModelLoc getParentId();
 
-    @Accessor(value = "useAO", remap = false)
+    @Accessor("useAO")
     boolean isUseAO();
 
-    @Accessor(value = "display", remap = false)
+    @Accessor("display")
     Map<Position, ModelDisplay> getDisplay();
 
-    @Accessor(value = "elements", remap = false)
+    @Accessor("elements")
     List<ModelElement> getElements();
 
-    @Accessor(value = "renderType", remap = false)
+    @Accessor("renderType")
     String getRenderType();
 
-    @Accessor(value = "textures", remap = false)
+    @Accessor("textures")
     Object2ObjectMap<String, String> getTextures();
 }

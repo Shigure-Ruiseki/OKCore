@@ -5,13 +5,22 @@ import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties
 import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing.UNASSIGNED;
 import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing.fromForgeDir;
 import static com.gtnewhorizon.gtnhlib.util.DirectionUtil.rotateFacing;
+import static net.minecraftforge.client.IItemRenderer.ItemRenderType.ENTITY;
 import static net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY;
+import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.BLOCK_3D;
+import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.ENTITY_BOBBING;
+import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.ENTITY_ROTATION;
 import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.INVENTORY_BLOCK;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Random;
 
+import net.minecraft.block.Block;
 import net.minecraft.client.renderer.RenderBlocks;
+import net.minecraft.client.renderer.entity.RenderItem;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.MathHelper;
@@ -27,6 +36,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 
 import com.gtnewhorizon.gtnhlib.client.model.loading.ModelDeserializer;
 import com.gtnewhorizon.gtnhlib.client.model.unbaked.JSONModel;
@@ -426,10 +436,10 @@ public class ModelHelpers {
         vertex.set(transformed.x + origin.x, transformed.y + origin.y, transformed.z + origin.z);
     }
 
-    public static void renderInventory(IItemRenderer render, @NotNull ItemStack stack, float x, float y, float zLevel,
+    public static void renderInventory(IItemRenderer renderer, @NotNull ItemStack stack, float x, float y, float zLevel,
         boolean inColor, RenderBlocks renderBlocks) {
 
-        boolean inventoryBlock = render.shouldUseRenderHelper(INVENTORY, stack, INVENTORY_BLOCK);
+        boolean inventoryBlock = renderer.shouldUseRenderHelper(INVENTORY, stack, INVENTORY_BLOCK);
 
         boolean previousTint = renderBlocks.useInventoryTint;
         boolean previousLighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
@@ -451,19 +461,17 @@ public class ModelHelpers {
 
             GL11.glTranslatef(0.5F, 0.5F, 0.5F);
             GL11.glRotatef(-180f, 1.0f, 0.0f, 0.0f);
+            GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
 
             if (inventoryBlock) {
                 // 3D model transform
-                GL11.glRotatef(-90f, 0.0f, 1.0f, 0.0f);
                 renderBlocks.useInventoryTint = inColor;
             } else {
                 // 2D GUI rendering
                 GL11.glDisable(GL11.GL_LIGHTING);
             }
 
-            GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-
-            render.renderItem(INVENTORY, stack, renderBlocks);
+            renderer.renderItem(INVENTORY, stack, renderBlocks);
         } finally {
             renderBlocks.useInventoryTint = previousTint;
 
@@ -476,4 +484,125 @@ public class ModelHelpers {
             GL11.glPopMatrix();
         }
     }
+
+    public static void renderEntity(IItemRenderer renderer, @NotNull ItemStack stack, EntityItem entity, float bobing,
+        float rotation, Random random, RenderBlocks renderBlocks, int count) {
+        if (renderer.shouldUseRenderHelper(ENTITY, stack, ENTITY_ROTATION)) {
+            GL11.glRotatef(rotation, 0.0F, 1.0F, 0.0F);
+        }
+        if (!renderer.shouldUseRenderHelper(ENTITY, stack, ENTITY_BOBBING)) {
+            GL11.glTranslatef(0.0F, -bobing, 0.0F);
+        }
+
+        boolean is3D = renderer.shouldUseRenderHelper(ENTITY, stack, BLOCK_3D);
+        Block block = Block.getBlockFromItem(ItemHelpers.getItem(stack));
+        if (is3D || (block != null && RenderBlocks.renderItemIn3d(block.getRenderType()))) {
+            boolean blend = block != null && block.getRenderBlockPass() > 0;
+
+            if (RenderItem.renderInFrame) {
+                GL11.glScalef(1.25F, 1.25F, 1.25F);
+                GL11.glTranslatef(0F, -0.05F, 0F);
+                GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+            }
+
+            if (blend) {
+                GL11.glAlphaFunc(GL11.GL_GREATER, 0.1F);
+                GL11.glEnable(GL11.GL_BLEND);
+                GL14.glBlendFuncSeparate(770, 771, 1, 0);
+            }
+
+            for (int j = 0; j < count; j++) {
+                GL11.glPushMatrix();
+                if (j > 0) {
+                    GL11.glTranslatef(
+                        ((random.nextFloat() * 2.0F - 1.0F) * 0.2F),
+                        ((random.nextFloat() * 2.0F - 1.0F) * 0.2F),
+                        ((random.nextFloat() * 2.0F - 1.0F) * 0.2F));
+                }
+
+                GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                renderer.renderItem(ENTITY, stack, renderBlocks, entity);
+                GL11.glPopMatrix();
+            }
+
+            if (blend) {
+                GL11.glDisable(GL11.GL_BLEND);
+            }
+        } else {
+            GL11.glPushMatrix();
+            GL11.glTranslatef(-0.5f, -0.5f, -0.5f);
+            renderer.renderItem(ENTITY, stack, renderBlocks, entity);
+            GL11.glPopMatrix();
+        }
+    }
+
+    public static void renderEquipped(IItemRenderer renderer, ItemStack stack, RenderBlocks renderBlocks,
+        EntityLivingBase entity) {
+        GL11.glPushMatrix();
+
+        try {
+            if (renderer.shouldUseRenderHelper(
+                IItemRenderer.ItemRenderType.EQUIPPED,
+                stack,
+                IItemRenderer.ItemRendererHelper.EQUIPPED_BLOCK)) {
+                // Block transform
+                GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                GL11.glRotatef(135F, 0F, 1F, 0F);
+                GL11.glRotatef(-70F, 0F, 0F, 1F);
+                GL11.glRotatef(-90F, 0F, 1F, 0F);
+                GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+
+                GL11.glTranslatef(-0.8F, -1.1F, -1.5F);
+                GL11.glScaled(1F / 0.375F, 1F / 0.375F, 1F / 0.375F);
+            } else {
+                // Normal item transform
+                GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                GL11.glRotatef(-120F, 0F, 1F, 0F);
+                GL11.glRotatef(10F, 0F, 0F, 1F);
+                GL11.glRotatef(-17F, 1F, 0F, 0F);
+                GL11.glTranslatef(0.05F, -1F, 0.25F);
+                GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+
+                GL11.glTranslatef(-0.5f, -0.5f, -0.5f);
+                GL11.glScaled(1F / 0.375F, 1F / 0.375F, 1F / 0.375F);
+            }
+
+            renderer.renderItem(IItemRenderer.ItemRenderType.EQUIPPED, stack, renderBlocks, entity);
+        } finally {
+            GL11.glPopMatrix();
+        }
+    }
+
+    public static void renderEquippedFirstPerson(IItemRenderer renderer, ItemStack stack, RenderBlocks renderBlocks,
+        EntityLivingBase entity) {
+        GL11.glPushMatrix();
+
+        try {
+            if (renderer.shouldUseRenderHelper(
+                IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON,
+                stack,
+                IItemRenderer.ItemRendererHelper.EQUIPPED_BLOCK)) {
+                // Block transform
+                GL11.glTranslatef(0.5f, 0.5f, 0.5f);
+                GL11.glRotatef(-90f, 0.0f, 1.0f, 0.0f);
+                GL11.glTranslatef(-0.5f, -0.5f, -0.5f);
+
+                GL11.glTranslatef(-1.1f, -0.5f, 1f);
+                GL11.glScaled(1f / 0.4f, 1f / 0.4f, 1f / 0.4f);
+
+            } else {
+
+                GL11.glTranslatef(0.5f, 0.5f, 0.5f);
+                GL11.glRotatef(-35f, 0.0f, 1.0f, 0.0f);
+                GL11.glTranslatef(-0.5f, -0.5f, -0.5f);
+
+                GL11.glTranslatef(-1.75f, -1.25f, -0.9f);
+                GL11.glScaled(1f / 0.4f, 1f / 0.4f, 1f / 0.4f);
+            }
+            renderer.renderItem(IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON, stack, renderBlocks, entity);
+        } finally {
+            GL11.glPopMatrix();
+        }
+    }
+
 }

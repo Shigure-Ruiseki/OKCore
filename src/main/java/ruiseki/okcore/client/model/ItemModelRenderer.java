@@ -112,7 +112,8 @@ public class ItemModelRenderer implements IItemRenderer {
                     final float g = (quadColor >> 8 & 255) / 255f;
                     final float b = (quadColor & 255) / 255f;
 
-                    final float shade = shouldUseRenderHelper(INVENTORY, stack, INVENTORY_BLOCK) ? 1.0f
+                    final float shade = type == INVENTORY && !shouldUseRenderHelper(INVENTORY, stack, INVENTORY_BLOCK)
+                        ? 1.0f
                         : diffuseLight(quad.getComputedFaceNormal());
                     tessellator.setColorOpaque_F(r * shade, g * shade, b * shade);
                     ModelISBRH.INSTANCE.get()
@@ -193,9 +194,7 @@ public class ItemModelRenderer implements IItemRenderer {
             default -> ModelDeserializer.Position.GROUND;
         };
 
-        float px = 0.5f;
-        float py = 0.5f;
-        float pz = 0.5f;
+        float pivot = 0.5f;
 
         ModelDeserializer.Position.ModelDisplay display = model.getDisplay(pos, itemContext);
 
@@ -204,53 +203,15 @@ public class ItemModelRenderer implements IItemRenderer {
         Vector3f s = display.scale();
 
         // BlockBench to Position
-        if (type == EQUIPPED) {
-            GL11.glTranslatef(-t.z / 16f, t.y / 16f, t.x / 16f);
+        GL11.glTranslatef(t.x / 16f, t.y / 16f, t.z / 16f);
 
-            GL11.glTranslatef(px, py, pz);
-            GL11.glRotatef(r.x, 0.0f, 0.0f, 1.0f);
-            GL11.glRotatef(r.y, 0.0f, 1.0f, 0.0f);
-            GL11.glRotatef(-r.z, 1.0f, 0.0f, 0.0f);
+        GL11.glTranslatef(pivot, pivot, pivot);
+        GL11.glRotatef(r.x, 1.0f, 0.0f, 0.0f);
+        GL11.glRotatef(r.y, 0.0f, 1.0f, 0.0f);
+        GL11.glRotatef(r.z, 0.0f, 0.0f, 1.0f);
 
-            GL11.glScaled(s.z, s.y, s.x);
-            GL11.glTranslatef(-px, -py, -pz);
-        }
-
-        if (type == EQUIPPED_FIRST_PERSON) {
-            GL11.glTranslatef(-t.z / 16f, t.y / 16f, t.x / 16f);
-
-            GL11.glTranslatef(px, py, pz);
-            GL11.glRotatef(r.x, 0.0f, 0.0f, 1.0f);
-            GL11.glRotatef(r.y, 0.0f, 1.0f, 0.0f);
-            GL11.glRotatef(-r.z, 1.0f, 0.0f, 0.0f);
-
-            GL11.glScaled(s.z, s.y, s.x);
-            GL11.glTranslatef(-px, -py, -pz);
-        }
-
-        if (type == ENTITY) {
-            GL11.glTranslatef(-t.z / 16f, t.y / 16f, t.x / 16f);
-
-            GL11.glTranslatef(px, py, pz);
-            GL11.glRotatef(r.x, 0.0f, 0.0f, 1.0f);
-            GL11.glRotatef(r.y, 0.0f, 1.0f, 0.0f);
-            GL11.glRotatef(-r.z, 1.0f, 0.0f, 0.0f);
-
-            GL11.glScaled(s.z, s.y, s.x);
-            GL11.glTranslatef(-px, -py, -pz);
-        }
-
-        if (type == INVENTORY) {
-            GL11.glTranslatef(-t.z / 16f, t.y / 16f, t.x / 16f);
-
-            GL11.glTranslatef(px, py, pz);
-            GL11.glRotatef(r.x, 0.0f, 0.0f, 1.0f);
-            GL11.glRotatef(r.y, 0.0f, 1.0f, 0.0f);
-            GL11.glRotatef(-r.z, 1.0f, 0.0f, 0.0f);
-
-            GL11.glScaled(s.z, s.y, s.x);
-            GL11.glTranslatef(-px, -py, -pz);
-        }
+        GL11.glScaled(s.x, s.y, s.z);
+        GL11.glTranslatef(-pivot, -pivot, -pivot);
     }
 
     @SubscribeEvent
@@ -265,6 +226,38 @@ public class ItemModelRenderer implements IItemRenderer {
             event.getZLevel(),
             event.isInColor(),
             event.getRenderBlocks());
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onEntityRender(ItemRenderEvent.Entity event) {
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), INVENTORY);
+        if (!(renderer instanceof ItemModelRenderer)) return;
+        ModelHelpers.renderEntity(
+            renderer,
+            event.getStack(),
+            event.getEntity(),
+            event.getBobing(),
+            event.getRotation(),
+            event.getRandom(),
+            event.getRenderBlocks(),
+            event.getCount());
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onEquippedRender(ItemRenderEvent.Equipped event) {
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), INVENTORY);
+        if (!(renderer instanceof ItemModelRenderer)) return;
+        ModelHelpers.renderEquipped(renderer, event.getStack(), event.getRenderBlocks(), event.getEntity());
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onEquippedFirstPersonRender(ItemRenderEvent.EquippedFirstPerson event) {
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), INVENTORY);
+        if (!(renderer instanceof ItemModelRenderer)) return;
+        ModelHelpers.renderEquippedFirstPerson(renderer, event.getStack(), event.getRenderBlocks(), event.getEntity());
         event.setCanceled(true);
     }
 }

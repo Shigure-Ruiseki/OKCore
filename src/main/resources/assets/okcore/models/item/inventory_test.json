@@ -1,6 +1,7 @@
 {
   "parent": "item/handheld",
   "textures": {
-    "layer0": "minecraft:items/diamond_pickaxe"
+    "layer0": "minecraft:items/stick",
+    "layer1": "minecraft:items/bread"
   }
 }

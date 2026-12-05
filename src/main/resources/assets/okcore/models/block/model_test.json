@@ -3,7 +3,7 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
-		"bottom": "Downloads/oak_planks"
+		"bottom": "blocks/oak_planks"
 	},
 	"elements": [
 		{

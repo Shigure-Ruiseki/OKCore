@@ -11,6 +11,7 @@ import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
@@ -323,4 +324,35 @@ public class BlockState implements IBlockState {
         return state.withProperty(property, value);
     }
 
+    @Override
+    public NBTTagCompound serialize() {
+        NBTTagCompound nbt = new NBTTagCompound();
+
+        for (Map.Entry<IListedProperty<?>, Comparable<?>> entry : properties.entrySet()) {
+            IListedProperty<?> property = entry.getKey();
+            Comparable<?> value = entry.getValue();
+
+            nbt.setString(property.getName(), ((IListedProperty) property).valueToString(value));
+        }
+
+        return nbt;
+    }
+
+    @Override
+    public IBlockState deserialize(NBTTagCompound nbt) {
+        if (nbt == null) return this.getClean();
+
+        IBlockState state = this.getClean();
+        for (IListedProperty<?> property : properties.keySet()) {
+            String name = property.getName();
+            if (!nbt.hasKey(name, 8)) continue;
+
+            Optional<?> parsedValue = property.parseValue(nbt.getString(name));
+            if (parsedValue.isEmpty()) continue;
+
+            state = state.withProperty((IListedProperty) property, (Comparable) parsedValue.get());
+        }
+
+        return state;
+    }
 }

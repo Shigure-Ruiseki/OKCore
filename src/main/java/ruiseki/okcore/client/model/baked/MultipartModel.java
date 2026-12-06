@@ -55,9 +55,10 @@ public final class MultipartModel implements BakedModel {
 
     @Override
     public Position.ModelDisplay getDisplay(Position pos, BakedModelQuadContext context) {
-        Map<String, String> map = context.getBlockState()
-            .toMap();
+        IBlockState state = BlockStateHelpers.getBlockState(context);
+        if (state == null) return Position.ModelDisplay.DEFAULT;
 
+        Map<String, String> map = state.toMap();
         for (Map.Entry<Condition, BakedModel> entry : piles.entrySet()) {
             if (entry.getKey()
                 .matches(map)) {
@@ -70,9 +71,12 @@ public final class MultipartModel implements BakedModel {
 
     @Override
     public IIcon getParticle(BakedModelQuadContext context) {
-        Map<String, String> map = context.getBlockState()
-            .toMap();
+        IBlockState state = BlockStateHelpers.getBlockState(context);
+        if (state == null) return Minecraft.getMinecraft()
+            .getTextureMapBlocks()
+            .getAtlasSprite("missingno");
 
+        Map<String, String> map = state.toMap();
         for (Map.Entry<Condition, BakedModel> entry : piles.entrySet()) {
             if (entry.getKey()
                 .matches(map)) {

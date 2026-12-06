@@ -28,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.LoaderState;
+import cpw.mods.fml.common.registry.GameData;
 import ruiseki.okcore.capabilities.Capability;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.datastructure.BlockStack;
@@ -114,6 +115,32 @@ public class Helpers {
 
     public static ResourceLocation getLocation(@NotNull Fluid fluid) {
         return parseLocation(fluid.getName());
+    }
+
+    @Nullable
+    public static Block getBlock(@Nullable ResourceLocation location) {
+        if (location == null) return null;
+        return getBlock(location.toString());
+    }
+
+    @Nullable
+    public static Item getItem(@Nullable ResourceLocation location) {
+        if (location == null) return null;
+        return getItem(location.toString());
+    }
+
+    @Nullable
+    public static Block getBlock(@Nullable String location) {
+        if (location == null) return null;
+        return GameData.getBlockRegistry()
+            .getObject(location);
+    }
+
+    @Nullable
+    public static Item getItem(@Nullable String location) {
+        if (location == null) return null;
+        return GameData.getItemRegistry()
+            .getObject(location);
     }
 
     public static String getServerName(MinecraftServer server) {

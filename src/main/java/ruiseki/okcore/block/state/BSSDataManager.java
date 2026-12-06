@@ -50,9 +50,7 @@ public class BSSDataManager
         if (storage == null) return;
 
         IBlockState state = storage.getBlockState(x & 0xF, y & 0xF, z & 0xF);
-        stateS23.okcore$setState(
-            state != null ? nativeBlock.getStateContainer()
-                .serialize(state) : null);
+        stateS23.okcore$setState(state != null ? state.serialize() : null);
     }
 
     @Override
@@ -99,7 +97,7 @@ public class BSSDataManager
 
         Objects.requireNonNull(storage, "Storage should not be null");
 
-        IBlockState blockState = nativeBlock.getStateContainer()
+        IBlockState blockState = nativeBlock.getDefaultState()
             .deserialize(stateS23.okcore$getState());
 
         storage.setBlockState(x & 0xF, y & 0xF, z & 0xF, blockState);
@@ -141,8 +139,7 @@ public class BSSDataManager
 
             stateBuffer.clear();
             stateBuffer.writeShort(loc);
-            NBTTagCompound stateNBT = nativeBlock.getStateContainer()
-                .serialize(state);
+            NBTTagCompound stateNBT = state.serialize();
             stateBuffer.writeNBTTagCompound(stateNBT);
 
             int stateLen = stateBuffer.writerIndex();
@@ -212,7 +209,7 @@ public class BSSDataManager
             }
 
             try {
-                IBlockState state = stateNative.getStateContainer()
+                IBlockState state = stateNative.getDefaultState()
                     .deserialize(stateNBT);
                 storage.setBlockState(rx, ry, rz, state);
             } catch (Throwable t) {
@@ -276,8 +273,7 @@ public class BSSDataManager
             if (state == null || !(state.getBlock() instanceof IBlockStateNative nativeBlock)) return;
             try {
                 stateBuffer.clear();
-                NBTTagCompound stateNBT = nativeBlock.getStateContainer()
-                    .serialize(state);
+                NBTTagCompound stateNBT = state.serialize();
                 stateBuffer.writeNBTTagCompound(stateNBT);
 
                 int len = stateBuffer.writerIndex();
@@ -335,7 +331,7 @@ public class BSSDataManager
             if (!(ebs.getBlockByExtId(rx, ry, rz) instanceof IBlockStateNative stateNative)) continue;
 
             try {
-                IBlockState state = stateNative.getStateContainer()
+                IBlockState state = stateNative.getDefaultState()
                     .deserialize(stateNBT);
                 storage.setBlockState(rx, ry, rz, state);
             } catch (Throwable t) {

@@ -7,6 +7,7 @@ import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
@@ -60,4 +61,8 @@ public interface IBlockState {
     Block getBlock();
 
     Map<String, String> toMap();
+
+    NBTTagCompound serialize();
+
+    IBlockState deserialize(NBTTagCompound nbt);
 }

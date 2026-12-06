@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -12,7 +13,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.MinecraftForge;
 
 import com.google.common.collect.ImmutableCollection;
@@ -146,6 +146,19 @@ public class BlockStateContainer {
     }
 
     @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof BlockStateContainer other)) return false;
+        return block.equals(other.block) && properties.equals(other.properties)
+            && unlistedProperties.equals(other.unlistedProperties);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(block, properties, unlistedProperties);
+    }
+
+    @Override
     public String toString() {
         return "BlockStateContainer{" + "block="
             + this.block
@@ -154,55 +167,6 @@ public class BlockStateContainer {
             + ", validStates="
             + this.validStates.size()
             + '}';
-    }
-
-    public NBTTagCompound serialize(IBlockState state) {
-        if (state == null || state.getBlock() != this.block) {
-            throw new IllegalArgumentException("Invalid BlockState for " + this.block);
-        }
-
-        NBTTagCompound nbt = new NBTTagCompound();
-        for (IListedProperty<?> property : this.properties.values()) {
-            Comparable<?> value = getPropertyValue(state, property);
-            if (value != null) {
-                nbt.setString(property.getName(), valueToString(property, value));
-            }
-        }
-
-        return nbt;
-    }
-
-    public IBlockState deserialize(NBTTagCompound nbt) {
-        if (nbt == null) return this.getBaseState();
-
-        IBlockState state = this.getBaseState();
-        for (IListedProperty<?> property : this.properties.values()) {
-            String name = property.getName();
-            if (!nbt.hasKey(name, 8)) continue;
-
-            Optional<?> parsedValue = property.parseValue(nbt.getString(name));
-            if (parsedValue.isEmpty()) continue;
-
-            state = withProperty(state, property, (Comparable<?>) parsedValue.get());
-        }
-
-        return state;
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T extends Comparable<T>> T getPropertyValue(IBlockState state, IListedProperty<?> property) {
-        return state.getValue((IListedProperty<T>) property);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T extends Comparable<T>> String valueToString(IListedProperty<?> property, Comparable<?> value) {
-        return ((IListedProperty<T>) property).valueToString((T) value);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T extends Comparable<T>> IBlockState withProperty(IBlockState state, IListedProperty<?> property,
-        Comparable<?> value) {
-        return state.withProperty((IListedProperty<T>) property, (T) value);
     }
 
     public static class Builder {

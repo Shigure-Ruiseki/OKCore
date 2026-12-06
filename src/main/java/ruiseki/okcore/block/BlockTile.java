@@ -17,8 +17,6 @@ import net.minecraft.world.World;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
-
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.IBlockStateNative;
@@ -79,7 +77,7 @@ public class BlockTile extends BlockContainer implements IBlockGui, IBlockStateN
     }
 
     @Override
-    public IGuiConstructor getGuiProvider(BlockState blockState, World world, BlockPos blockPos) {
+    public IGuiConstructor getGuiProvider(IBlockState blockState, World world, BlockPos blockPos) {
         return TileHelpers.getSafeTile(world, blockPos, IGuiConstructor.class);
     }
 

@@ -11,6 +11,8 @@ import com.gtnewhorizon.gtnhlib.client.model.BakedModelQuadContext;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing;
 
 import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.client.model.item.ItemModelContext;
+import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.BlockStateHelpers;
 
 /**
@@ -28,9 +30,7 @@ public abstract class DelegatingDynamicItemAndBlockModel extends DynamicItemAndB
 
     @Nullable
     protected final IBlockAccess world;
-    protected final int x;
-    protected final int y;
-    protected final int z;
+    protected final BlockPos pos;
 
     @Nullable
     protected final ItemStack itemStack;
@@ -39,16 +39,14 @@ public abstract class DelegatingDynamicItemAndBlockModel extends DynamicItemAndB
      * Factory constructor.
      */
     protected DelegatingDynamicItemAndBlockModel() {
-        super(true, false);
+        super(true, true);
 
         this.blockState = null;
         this.facing = null;
         this.rand = new Random();
 
         this.world = null;
-        this.x = 0;
-        this.y = 0;
-        this.z = 0;
+        this.pos = null;
 
         this.itemStack = null;
     }
@@ -64,9 +62,7 @@ public abstract class DelegatingDynamicItemAndBlockModel extends DynamicItemAndB
         this.rand = context.getRandom();
 
         this.world = context.getWorld();
-        this.x = context.getX();
-        this.y = context.getY();
-        this.z = context.getZ();
+        this.pos = new BlockPos(context.getX(), context.getY(), context.getZ());
 
         this.itemStack = null;
     }
@@ -74,17 +70,15 @@ public abstract class DelegatingDynamicItemAndBlockModel extends DynamicItemAndB
     /**
      * Item rendering constructor.
      */
-    protected DelegatingDynamicItemAndBlockModel(BakedModelQuadContext.Item context) {
+    protected DelegatingDynamicItemAndBlockModel(ItemModelContext context) {
         super(false, true);
 
-        this.blockState = BlockStateHelpers.getBlockState(context);
+        this.blockState = null;
         this.facing = null;
         this.rand = context.getRandom();
 
         this.world = null;
-        this.x = 0;
-        this.y = 0;
-        this.z = 0;
+        this.pos = null;
 
         this.itemStack = context.getItemStack();
     }

@@ -9,6 +9,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import ruiseki.okcore.entity.cooldown.ItemCooldowns;
 import ruiseki.okcore.event.interaction.PlayerInteractEvent;
 import ruiseki.okcore.helper.EntityHelpers;
+import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.item.IItemCooldown;
 import ruiseki.okcore.item.UseCooldown;
 
@@ -32,8 +33,8 @@ public class CooldownEventHandler {
         EntityPlayer player = event.getEntity();
         ItemStack stack = player.getHeldItem();
 
-        if (stack == null) return;
-        if (!(stack.getItem() instanceof IItemCooldown cooldown)) return;
+        if (ItemHelpers.isEmpty(stack)) return;
+        if (!(ItemHelpers.getItem(stack) instanceof IItemCooldown cooldown)) return;
 
         ItemCooldowns tracker = EntityHelpers.getItemCooldowns(player);
         if (tracker == null) return;

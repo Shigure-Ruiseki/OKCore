@@ -73,7 +73,7 @@ public class ItemModelRenderer implements IItemRenderer {
         boolean drawing = false;
 
         try {
-            createContext(type, stack, data);
+            createContext(itemContext, type, stack, data);
 
             BakedModel model = ModelRegistry.getBakedModel(this.itemContext);
             final Tessellator tessellator = TessellatorManager.get();
@@ -87,7 +87,7 @@ public class ItemModelRenderer implements IItemRenderer {
             GL11.glDisable(GL11.GL_LIGHTING);
 
             // Apply ItemBlock BlockBench Display
-            applyItemDisplay(model, type);
+            applyItemDisplay(itemContext, model, type);
 
             tessellator.startDrawingQuads();
             drawing = true;
@@ -142,7 +142,7 @@ public class ItemModelRenderer implements IItemRenderer {
         }
     }
 
-    private void createContext(ItemRenderType type, ItemStack item, Object... data) {
+    public void createContext(ItemModelContext context, ItemRenderType type, ItemStack item, Object... data) {
         World world = null;
         EntityLivingBase entity = null;
 
@@ -181,11 +181,10 @@ public class ItemModelRenderer implements IItemRenderer {
                 break;
         }
 
-        itemContext.set(item, world, entity, type);
+        context.set(item, world, entity, type);
     }
 
-    private void applyItemDisplay(BakedModel model, ItemRenderType type) {
-
+    public static void applyItemDisplay(ItemModelContext context, BakedModel model, ItemRenderType type) {
         ModelDeserializer.Position pos = switch (type) {
             case EQUIPPED -> ModelDeserializer.Position.THIRDPERSON_RIGHTHAND;
             case ENTITY -> ModelDeserializer.Position.GROUND;
@@ -194,13 +193,12 @@ public class ItemModelRenderer implements IItemRenderer {
             default -> ModelDeserializer.Position.GROUND;
         };
 
-        float pivot = 0.5f;
-
-        ModelDeserializer.Position.ModelDisplay display = model.getDisplay(pos, itemContext);
+        ModelDeserializer.Position.ModelDisplay display = model.getDisplay(pos, context);
 
         Vector3f r = display.rotation();
         Vector3f t = display.translation();
         Vector3f s = display.scale();
+        float pivot = 0.5f;
 
         // BlockBench to Position
         GL11.glTranslatef(t.x / 16f, t.y / 16f, t.z / 16f);

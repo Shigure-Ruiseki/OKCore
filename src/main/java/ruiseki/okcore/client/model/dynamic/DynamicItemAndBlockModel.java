@@ -6,6 +6,8 @@ import com.gtnewhorizon.gtnhlib.client.model.BakedModelQuadContext;
 import com.gtnewhorizon.gtnhlib.client.model.baked.BakedModel;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuadView;
 
+import ruiseki.okcore.client.model.item.ItemModelContext;
+
 public abstract class DynamicItemAndBlockModel extends DynamicBaseModel {
 
     private final boolean factory;
@@ -33,13 +35,13 @@ public abstract class DynamicItemAndBlockModel extends DynamicBaseModel {
     /**
      * Creates or selects a model for item rendering.
      */
-    protected abstract BakedModel handleItemState(BakedModelQuadContext.Item context);
+    protected abstract BakedModel handleItemState(ItemModelContext context);
 
     @Override
     public List<ModelQuadView> getQuads(BakedModelQuadContext context) {
         if (factory) {
             BakedModel bakedModel = null;
-            if (this.isItemStack() && context instanceof BakedModelQuadContext.Item itemContext) {
+            if (this.isItemStack() && context instanceof ItemModelContext itemContext) {
                 bakedModel = handleItemState(itemContext);
             } else if (context instanceof BakedModelQuadContext.World worldContext) {
                 bakedModel = handleBlockState(worldContext);

@@ -32,25 +32,25 @@ public interface IBlockStateNative {
         return newBlock == this;
     }
 
-    /// Creates the initial block state when this block is placed or replaces an
-    /// unrelated block.
+    /// Creates the initial block state for this block from the supplied block
+    /// instance and metadata.
     ///
-    /// The returned state is stored in [BlockStateStorage] and becomes the initial
-    /// state for the new block.
+    /// <p>This method is used when a block state needs to be initialized from
+    /// external block data, such as when a block is placed, replaced, or restored
+    /// from a network update.</p>
     ///
-    /// The default implementation starts with [getDefaultState] and initializes
-    /// the metadata property using the supplied metadata.
+    /// <p>The default implementation starts with {@link #getDefaultState()} and
+    /// initializes the {@link MetaProperty} with the supplied metadata.</p>
     ///
-    /// Example:
-    /// - Initialize the block's facing direction from placement metadata.
-    /// - Initialize block variants based on placement conditions.
+    /// <p>Override this method to initialize additional properties or customize
+    /// the initial state based on the supplied block instance and metadata.</p>
     ///
-    /// @param placedBlock the block instance being placed
-    /// @param placedMeta the metadata supplied for the block placement
-    /// @return the initial state for the newly placed block
-    default IBlockState getInitialState(Block placedBlock, int placedMeta) {
+    /// @param block the block instance associated with the initial state
+    /// @param meta the metadata associated with the block
+    /// @return the initialized block state
+    default IBlockState getInitialState(Block block, int meta) {
         return this.getDefaultState()
-            .withProperty(MetaProperty.INSTANCE, placedMeta);
+            .withProperty(MetaProperty.INSTANCE, meta);
     }
 
     /// Updates or migrates the block state when the block instance changes but

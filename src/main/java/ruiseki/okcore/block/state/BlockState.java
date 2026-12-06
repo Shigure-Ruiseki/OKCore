@@ -340,9 +340,9 @@ public class BlockState implements IBlockState {
 
     @Override
     public IBlockState deserialize(NBTTagCompound nbt) {
-        if (nbt == null) return this.getClean();
+        if (nbt == null) return this;
 
-        IBlockState state = this.getClean();
+        IBlockState state = this;
         for (IListedProperty<?> property : properties.keySet()) {
             String name = property.getName();
             if (!nbt.hasKey(name, 8)) continue;

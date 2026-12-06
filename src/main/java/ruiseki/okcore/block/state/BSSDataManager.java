@@ -97,7 +97,7 @@ public class BSSDataManager
 
         Objects.requireNonNull(storage, "Storage should not be null");
 
-        IBlockState blockState = nativeBlock.getDefaultState()
+        IBlockState blockState = nativeBlock.getInitialState(packet.func_148880_c(), packet.func_148881_g())
             .deserialize(stateS23.okcore$getState());
 
         storage.setBlockState(x & 0xF, y & 0xF, z & 0xF, blockState);

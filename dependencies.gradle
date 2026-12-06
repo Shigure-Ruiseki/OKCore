@@ -63,7 +63,7 @@ dependencies {
     compileOnly('com.github.Shigure-Ruiseki:JFI:26.09.08.0:dev') { transitive = false }
 
 //    runtimeOnlyNonPublishable("com.github.Shigure-Ruiseki:OKIntegratedDynamics:26.09.26.1:dev") { transitive = false }
-//    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.7.221:dev") { transitive = false }
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.7.221:dev") { transitive = false }
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:BetterCrashes:1.4.7-GTNH:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:ServerUtilities:2.4.22:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:ForgeMultipart:1.7.18:dev")

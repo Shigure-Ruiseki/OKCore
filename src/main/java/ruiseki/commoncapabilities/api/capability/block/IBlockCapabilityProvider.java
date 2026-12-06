@@ -6,7 +6,8 @@ import javax.annotation.Nullable;
 import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import ruiseki.okcore.block.state.IBlockState;
+import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
+
 import ruiseki.okcore.capabilities.Capability;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.datastructure.LazyOptional;
@@ -33,6 +34,6 @@ public interface IBlockCapabilityProvider {
      * @return A LazyOptional containing the requested capability instance, or LazyOptional.empty() if unsupported.
      */
     @Nonnull
-    <T> LazyOptional<T> getCapability(@Nullable IBlockState blockState, @Nonnull Capability<T> capability,
+    <T> LazyOptional<T> getCapability(@Nullable BlockState blockState, @Nonnull Capability<T> capability,
         @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nullable ForgeDirection side);
 }

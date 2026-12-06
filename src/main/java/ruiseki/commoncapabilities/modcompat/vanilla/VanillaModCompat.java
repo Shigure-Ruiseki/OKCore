@@ -20,6 +20,8 @@ import net.minecraftforge.fluids.IFluidContainerItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
+
 import cofh.api.energy.IEnergyConnection;
 import cofh.api.energy.IEnergyContainerItem;
 import cofh.api.energy.IEnergyStorage;
@@ -48,7 +50,6 @@ import ruiseki.commoncapabilities.modcompat.vanilla.capability.temperature.Vanil
 import ruiseki.commoncapabilities.modcompat.vanilla.capability.temperature.VanillaUniversalBucketTemperature;
 import ruiseki.commoncapabilities.modcompat.vanilla.capability.work.VanillaBrewingStandWorker;
 import ruiseki.commoncapabilities.modcompat.vanilla.capability.work.VanillaFurnaceWorker;
-import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.capabilities.Capability;
 import ruiseki.okcore.capabilities.ICapabilityProvider;
 import ruiseki.okcore.datastructure.BlockPos;
@@ -483,7 +484,7 @@ public class VanillaModCompat implements IModCompat {
                         return new IBlockCapabilityProvider() {
 
                             @Override
-                            public @NotNull <T> LazyOptional<T> getCapability(@NotNull IBlockState blockState,
+                            public @NotNull <T> LazyOptional<T> getCapability(@NotNull BlockState blockState,
                                 @NotNull Capability<T> capability, @NotNull IBlockAccess world, @NotNull BlockPos pos,
                                 @Nullable ForgeDirection side) {
                                 if (capability == RecipeHandlerConfig.CAPABILITY) {

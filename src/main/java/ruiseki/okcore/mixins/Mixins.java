@@ -93,6 +93,7 @@ public enum Mixins implements IMixins {
 
     NATIVE_BLOCK_STATE(new MixinBuilder("Add BlockState storage")
         .addCommonMixins(
+            "blockstate.MixinBlock",
             "blockstate.MixinBlockSnapshot",
             "blockstate.MixinChunk",
             "blockstate.MixinChunkCache",

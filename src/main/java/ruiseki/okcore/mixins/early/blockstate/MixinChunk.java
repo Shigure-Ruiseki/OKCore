@@ -22,12 +22,123 @@ import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.EBSHelpers;
 
+/**
+ * Integrates OKCore's native blockstate system into Minecraft's Chunk block
+ * placement process.
+ *
+ * <p>
+ * Minecraft 1.7.10 stores a block using its Block instance and metadata.
+ * OKCore extends this representation with IBlockState, allowing blocks to
+ * maintain additional listed and unlisted properties.
+ * </p>
+ *
+ * <p>
+ * Listed properties are persisted in BlockStateStorage, attached to the
+ * corresponding ExtendedBlockStorage. Unlisted properties are resolved and
+ * handled separately by the blockstate system.
+ * </p>
+ *
+ * <h2>Placement lifecycle</h2>
+ *
+ * <ol>
+ * <li>{@link #okcore$checkMetaChanged} resolves the incoming blockstate
+ * and determines the actual Block and metadata to write.</li>
+ * <li>{@link #okcore$onBlockChanged} removes the outgoing blockstate and
+ * installs the incoming blockstate when the logical block changes.</li>
+ * <li>{@link #okcore$resetTempState} clears the temporary state after
+ * Chunk finishes processing the placement.</li>
+ * </ol>
+ *
+ * <p>
+ * The temporary state bridges the first and second injection points because
+ * the state resolved before the block is written must be available when the
+ * old state is removed and the new state is installed.
+ * </p>
+ */
 @Mixin(Chunk.class)
 public class MixinChunk {
 
+    /**
+     * Temporarily holds the incoming blockstate between the block/meta
+     * resolution and the block-change handling injection points.
+     *
+     * <p>
+     * This is primarily used when transitioning between different logical
+     * blocks. The state is initialized in {@code okcore$checkMetaChanged}
+     * and consumed by {@code okcore$onBlockChanged}.
+     * </p>
+     *
+     * <p>
+     * It is cleared after consumption or when the Chunk method returns.
+     * </p>
+     */
     @Unique
     private IBlockState okcore$tempState;
 
+    /**
+     * Intercepts the incoming block and metadata before Chunk writes them.
+     *
+     * <p>
+     * This injection is responsible for resolving the IBlockState and
+     * translating it back into the Block and metadata representation expected
+     * by Minecraft.
+     * </p>
+     *
+     * <h3>Step 1: Check whether the incoming block supports native blockstates</h3>
+     *
+     * <p>
+     * Ordinary blocks are left untouched. Only blocks implementing
+     * IBlockStateNative participate in this conversion.
+     * </p>
+     *
+     * <h3>Step 2: Determine whether this is a logical block transition</h3>
+     *
+     * <p>
+     * There are two possible cases:
+     * </p>
+     *
+     * <ul>
+     * <li><b>Same logical block:</b> The old and incoming blocks represent
+     * the same logical block, such as an unlit furnace becoming a lit
+     * furnace. The existing state is preserved and passed to
+     * {@code onBlockChanged()} so the implementation can update properties
+     * according to the transition.</li>
+     * <li><b>Different logical blocks:</b> The incoming block represents
+     * a different logical block. A fresh state is initialized from the
+     * incoming block and metadata, then cached for
+     * {@code okcore$onBlockChanged}.</li>
+     * </ul>
+     *
+     * <h3>Step 3: Persist the updated state when necessary</h3>
+     *
+     * <p>
+     * For same-logical-block transitions, the updated state is written to
+     * the existing storage. If no storage exists, it is created only when
+     * the state contains listed properties.
+     * </p>
+     *
+     * <h3>Step 4: Translate the state back into Minecraft's representation</h3>
+     *
+     * <p>
+     * The block and metadata references are replaced with the values
+     * returned by {@code getBlockFromState()} and {@code getMetaFromState()}.
+     * These values are subsequently used by Chunk when writing the block.
+     * </p>
+     *
+     * <p>
+     * <b>Example:</b> A furnace changes from unlit to lit. The state
+     * implementation can update its {@code lit} property to {@code true},
+     * causing the lit furnace block and its corresponding metadata to be
+     * written.
+     * </p>
+     *
+     * <p>
+     * <b>Important:</b> This behavior changes the usual Chunk set/get
+     * assumption. The actual block written may differ from the block
+     * originally supplied by the caller. Implementations must therefore
+     * ensure that state transitions produce the correct block and metadata.
+     * </p>
+     */
     @Inject(
         method = "func_150807_a",
         at = @At(
@@ -40,61 +151,109 @@ public class MixinChunk {
         @Local(type = int.class, name = "k1") int oldMeta,
         @Local(type = Block.class, argsOnly = true, name = "p_150807_4_") LocalRef<Block> newBlockRef,
         @Local(type = int.class, argsOnly = true, name = "p_150807_5_") LocalIntRef newMetaRef) {
-        // When the metadata or block for a location changes, we need to hook into it in case `onBlockChanged` needs to
-        // be called.
-        // This will also intercept the provided block/meta and change it according to the [BlockState].
-        // This breaks a set->get assumption for Chunks (the set block will always be what's fetched on the next get) so
-        // I'm not sure this is worth it.
-        // In theory, the state should properly handle all mutations (i.e. changing to a lit Block from an unlit Block
-        // should set the lit property to true, which causes the lit Block to be placed) but it's very easy to get this
-        // wrong.
-
         boolean oldAware = oldBlock instanceof IBlockStateNative;
         if (!(newBlock instanceof IBlockStateNative newNative)) return;
 
         Chunk self = (Chunk) (Object) this;
         BlockPos pos = new BlockPos(self, x, y, z);
 
-        IBlockState state;
-        if (oldAware && ((IBlockStateNative) oldBlock).isSameBlock(newBlock)) {
-            state = BlockStateHelpers.getBlockState(self.worldObj, pos);
-            if (state == null) {
-                state = newNative.getDefaultState();
-            }
+        ExtendedBlockStorage ebs = EBSHelpers.getEBS(self, y >> 4);
+        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
 
+        IBlockState state;
+
+        if (oldAware && ((IBlockStateNative) oldBlock).isSameBlock(newBlock)) {
+            // Preserve the current state when switching between physical blocks that represent the same logical block.
+            state = BlockStateHelpers.getBlockState(self.worldObj, pos);
+
+            // Allow the native blockstate implementation to react to changes in the underlying block or metadata.
             IBlockState newState = newNative.onBlockChanged(state, oldBlock, newBlock, oldMeta, newMeta);
             if (newState != null) {
                 state = newState;
             }
 
-            ExtendedBlockStorage ebs = EBSHelpers.getEBS(self, y >> 4);
-            BlockStateStorage storage = BlockStateStorage.getStorage(ebs, true);
+            // Create storage only when the resulting state has listed properties that need to be persisted.
+            if (storage == null && !state.getPropertyKeys()
+                .isEmpty()) {
+                storage = BlockStateStorage.getStorage(ebs, true);
+            }
+
             if (storage != null) {
                 storage.setBlockState(pos, state);
             }
         } else {
-            ExtendedBlockStorage ebs = EBSHelpers.getEBS(self, y >> 4);
-            BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
+            // A different logical block must receive a fresh state.
+            // The old block's stored state must not be reused here.
+            state = newNative.getInitialState(newBlock, newMeta);
 
-            state = storage != null ? storage.getBlockState(x & 0xF, y & 0xF, z & 0xF) : null;
-            if (state == null) {
-                state = newNative.getInitialState(newBlock, newMeta);
-            }
-
+            // Pass the initialized state to the block-change handler.
             okcore$tempState = state;
         }
 
+        // Replace the incoming values with the physical representation described by the resolved state.
         newBlockRef.set(newNative.getBlockFromState(state));
         newMetaRef.set(newNative.getMetaFromState(state));
     }
 
+    /**
+     * Clears the temporary state when Chunk finishes processing a block
+     * placement.
+     *
+     * <p>
+     * This prevents a state from one placement from accidentally being
+     * reused by a subsequent placement.
+     * </p>
+     */
     @Inject(method = "func_150807_a", at = @At(value = "RETURN"))
     private void okcore$resetTempState(int x, int y, int z, Block newBlock, int newMeta,
         CallbackInfoReturnable<Boolean> cir) {
-        // Reset cached state to avoid memory leaks/logic bugs
         okcore$tempState = null;
     }
 
+    /**
+     * Handles state cleanup and initialization when the logical block changes.
+     *
+     * <p>This injection runs immediately before the incoming block's
+     * {@code onBlockAdded()} callback.</p>
+     *
+     * <h3>Step 1: Ignore transitions unrelated to native blockstates</h3>
+     *
+     * <p>If neither block implements IBlockStateNative, no additional state
+     * handling is required.</p>
+     *
+     * <h3>Step 2: Preserve state for the same logical block</h3>
+     *
+     * <p>When both blocks represent the same logical block, the existing
+     * state has already been processed by {@code okcore$checkMetaChanged}.
+     * No cleanup or reinitialization is needed.</p>
+     *
+     * <h3>Step 3: Remove the outgoing block's state</h3>
+     *
+     * <p>When the logical block changes, its previous state must not be
+     * inherited by the incoming block. The old entry is removed from
+     * BlockStateStorage.</p>
+     *
+     * <p>If the storage becomes empty, it is detached from the
+     * ExtendedBlockStorage to avoid retaining an unnecessary container.</p>
+     *
+     * <h3>Step 4: Initialize the incoming block's state</h3>
+     *
+     * <p>The state cached by {@code okcore$checkMetaChanged} is consumed
+     * when available. If the block was placed directly without passing
+     * through that state initialization path, a new initial state is
+     * reconstructed from the incoming block and metadata.</p>
+     *
+     * <h3>Step 5: Persist only listed properties</h3>
+     *
+     * <p>States without listed properties do not need an entry in
+     * BlockStateStorage. Storage is created lazily only when the incoming
+     * state requires persistence.</p>
+     *
+     * <p><b>Example:</b> A custom machine block is replaced with a different
+     * custom block. The old machine's state is removed first. The new
+     * machine then receives its own initial state, rather than inheriting
+     * the old machine's properties.</p>
+     */
     @Inject(
         method = "func_150807_a",
         at = @At(
@@ -103,50 +262,53 @@ public class MixinChunk {
             shift = Shift.BEFORE))
     private void okcore$onBlockChanged(int x, int y, int z, Block newBlock, int newMeta,
         CallbackInfoReturnable<Boolean> cir, @Local(name = "block1") Block oldBlock) {
-        // This method detects newly placed [IBlockStateNative] Blocks and creates or removes the
-        // [BlockStateStorage] as needed.
-
         Chunk self = (Chunk) (Object) this;
         BlockPos pos = new BlockPos(self, x, y, z);
 
         boolean oldAware = oldBlock instanceof IBlockStateNative;
         boolean newAware = newBlock instanceof IBlockStateNative;
 
-        // Neither is aware, bail since we don't care about them
+        // Neither block uses native blockstates.
         if (!oldAware && !newAware) return;
 
-        // Logical transition (e.g. furnace <-> lit_furnace) — preserve existing state
+        // Same logical block: state is handled by okcore$checkMetaChanged.
         if (oldAware && newAware && ((IBlockStateNative) oldBlock).isSameBlock(newBlock)) return;
 
-        // Get storage; create it only if the incoming block will need it
         ExtendedBlockStorage ebs = EBSHelpers.getEBS(self, y >> 4);
-        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, newAware);
+        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
 
-        // Clear the outgoing block's state since the two blocks are logically different.
-        // We don't want to pass the previous block's state to the new block
+        // Remove the outgoing block's state.
         if (oldAware && storage != null) {
             storage.setBlockState(pos, null);
 
             // Incoming block is not Aware — remove storage if now empty
-            if (!newAware && storage.isEmpty()) {
+            if (storage.isEmpty()) {
                 BlockStateStorage.removeStorage(ebs);
+                storage = null;
             }
         }
 
-        // Install the default state for the incoming block.
-        // This ensures a valid state is present even when a third party places a
-        // BlockStateAware block via world.setBlock directly. NativeBlockStates will
-        // overwrite this with the caller-supplied state immediately after setBlock returns.
-        if (newAware && storage != null && newBlock instanceof IBlockStateNative bsa) {
+        // No incoming native blockstate.
+        if (!(newBlock instanceof IBlockStateNative newNative)) return;
 
-            // Consume the cached default state, or fetch another one if there is none
-            if (okcore$tempState == null) {
-                okcore$tempState = bsa.getDefaultState();
-            }
+        // Consume the state prepared by okcore$checkMetaChanged.
+        IBlockState state = okcore$tempState;
+        okcore$tempState = null;
 
-            storage.setBlockState(pos, okcore$tempState);
+        // Direct placement without a cached state.
+        if (state == null) {
+            state = newNative.getInitialState(newBlock, newMeta);
+        }
 
-            okcore$tempState = null;
+        // Only listed properties require persistent storage.
+        if (state.getPropertyKeys().isEmpty()) return;
+
+        if (storage == null) {
+            storage = BlockStateStorage.getStorage(ebs, true);
+        }
+
+        if (storage != null) {
+            storage.setBlockState(pos, state);
         }
     }
 }

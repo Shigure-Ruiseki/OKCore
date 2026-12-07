@@ -25,6 +25,7 @@ import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.IBlockStateIBA;
 import ruiseki.okcore.block.state.IBlockStateNative;
 import ruiseki.okcore.block.state.property.IUnlistedProperty;
+import ruiseki.okcore.client.model.item.ItemModelContext;
 import ruiseki.okcore.datastructure.BlockPos;
 
 public class BlockStateHelpers {
@@ -132,6 +133,9 @@ public class BlockStateHelpers {
     public static @Nullable IBlockState getBlockState(BakedModelQuadContext context) {
         if (context instanceof BakedModelQuadContext.World world) {
             return getBlockState(world.getWorld(), world.getX(), world.getY(), world.getZ());
+        }
+        if (context instanceof ItemModelContext item) {
+            return getBlockState(item.getItemStack(), item.getWorld(), item.getEntity());
         }
         if (context instanceof BakedModelQuadContext.Item item) {
             return getBlockState(item.getItemStack());

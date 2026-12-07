@@ -213,46 +213,62 @@ public class MixinChunk {
     /**
      * Handles state cleanup and initialization when the logical block changes.
      *
-     * <p>This injection runs immediately before the incoming block's
-     * {@code onBlockAdded()} callback.</p>
+     * <p>
+     * This injection runs immediately before the incoming block's
+     * {@code onBlockAdded()} callback.
+     * </p>
      *
      * <h3>Step 1: Ignore transitions unrelated to native blockstates</h3>
      *
-     * <p>If neither block implements IBlockStateNative, no additional state
-     * handling is required.</p>
+     * <p>
+     * If neither block implements IBlockStateNative, no additional state
+     * handling is required.
+     * </p>
      *
      * <h3>Step 2: Preserve state for the same logical block</h3>
      *
-     * <p>When both blocks represent the same logical block, the existing
+     * <p>
+     * When both blocks represent the same logical block, the existing
      * state has already been processed by {@code okcore$checkMetaChanged}.
-     * No cleanup or reinitialization is needed.</p>
+     * No cleanup or reinitialization is needed.
+     * </p>
      *
      * <h3>Step 3: Remove the outgoing block's state</h3>
      *
-     * <p>When the logical block changes, its previous state must not be
+     * <p>
+     * When the logical block changes, its previous state must not be
      * inherited by the incoming block. The old entry is removed from
-     * BlockStateStorage.</p>
+     * BlockStateStorage.
+     * </p>
      *
-     * <p>If the storage becomes empty, it is detached from the
-     * ExtendedBlockStorage to avoid retaining an unnecessary container.</p>
+     * <p>
+     * If the storage becomes empty, it is detached from the
+     * ExtendedBlockStorage to avoid retaining an unnecessary container.
+     * </p>
      *
      * <h3>Step 4: Initialize the incoming block's state</h3>
      *
-     * <p>The state cached by {@code okcore$checkMetaChanged} is consumed
+     * <p>
+     * The state cached by {@code okcore$checkMetaChanged} is consumed
      * when available. If the block was placed directly without passing
      * through that state initialization path, a new initial state is
-     * reconstructed from the incoming block and metadata.</p>
+     * reconstructed from the incoming block and metadata.
+     * </p>
      *
      * <h3>Step 5: Persist only listed properties</h3>
      *
-     * <p>States without listed properties do not need an entry in
+     * <p>
+     * States without listed properties do not need an entry in
      * BlockStateStorage. Storage is created lazily only when the incoming
-     * state requires persistence.</p>
+     * state requires persistence.
+     * </p>
      *
-     * <p><b>Example:</b> A custom machine block is replaced with a different
+     * <p>
+     * <b>Example:</b> A custom machine block is replaced with a different
      * custom block. The old machine's state is removed first. The new
      * machine then receives its own initial state, rather than inheriting
-     * the old machine's properties.</p>
+     * the old machine's properties.
+     * </p>
      */
     @Inject(
         method = "func_150807_a",
@@ -301,7 +317,8 @@ public class MixinChunk {
         }
 
         // Only listed properties require persistent storage.
-        if (state.getPropertyKeys().isEmpty()) return;
+        if (state.getPropertyKeys()
+            .isEmpty()) return;
 
         if (storage == null) {
             storage = BlockStateStorage.getStorage(ebs, true);

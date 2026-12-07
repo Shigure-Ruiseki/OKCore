@@ -2,7 +2,6 @@ package ruiseki.okcore.block.state;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.util.Objects;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -23,6 +22,7 @@ import com.falsepattern.chunk.api.DataManager.SubChunkDataManager;
 
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.Reference;
 import ruiseki.okcore.helper.EBSHelpers;
@@ -34,15 +34,77 @@ public class BSSDataManager
 
     public static final int MAX_BYTES_PER_STATE = 1024;
 
+    private static final int MAX_ENTRY_SIZE = MAX_BYTES_PER_STATE + 5;
+    private static final int MAX_STATES_PER_SUBCHUNK = 4096;
+
     private static final ThreadLocal<ExtendedBuffer> STATE_BUFFERS = ThreadLocal
-        .withInitial(() -> new ExtendedBuffer(Unpooled.buffer(MAX_BYTES_PER_STATE)));
+        .withInitial(() -> new ExtendedBuffer(Unpooled.buffer(MAX_BYTES_PER_STATE, MAX_BYTES_PER_STATE)));
+
+    private static int readEntryLength(ExtendedBuffer buffer) {
+        int length = buffer.readVarIntFromBuffer();
+
+        if (length < 4 || length > MAX_BYTES_PER_STATE || length > buffer.readableBytes()) {
+            throw new IllegalStateException("Invalid block state entry length: " + length);
+        }
+
+        return length;
+    }
+
+    private static int readStateCount(ExtendedBuffer buffer) {
+        int count = buffer.readVarIntFromBuffer();
+
+        if (count < 0 || count > MAX_STATES_PER_SUBCHUNK) {
+            throw new IllegalStateException("Invalid block state count: " + count);
+        }
+
+        return count;
+    }
+
+    private static boolean isValidLocation(short loc) {
+        return loc >= 0 && loc <= 0xFFF;
+    }
+
+    private static void clearStorage(ExtendedBlockStorage ebs) {
+        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
+        if (storage != null) {
+            BlockStateStorage.removeStorage(ebs);
+        }
+    }
+
+    private static void finishBuffer(ByteBuffer buffer, ExtendedBuffer packet) {
+        buffer.position(buffer.position() + packet.readerIndex());
+    }
+
+    private static void skipEntries(ExtendedBuffer packet, int count) {
+        for (int i = 0; i < count; i++) {
+            int length = readEntryLength(packet);
+            packet.skipBytes(length);
+        }
+    }
+
+    private static void logLoadFailure(Chunk chunk, ExtendedBlockStorage ebs, int rx, int ry, int rz,
+        IBlockStateNative block, Throwable error) {
+        OKCore.okLog(
+            Level.ERROR,
+            "Failed to load BlockState (World={}, X={}, Y={}, Z={}, Block={})",
+            chunk.worldObj,
+            (chunk.xPosition << 4) + rx,
+            ebs.getYLocation() + ry,
+            (chunk.zPosition << 4) + rz,
+            block,
+            error);
+    }
 
     @Override
     public void writeBlockToPacket(Chunk chunk, int x, int y, int z, S23PacketBlockChange packet) {
         // Server world -> S23
 
-        if (!(packet.field_148883_d instanceof IBlockStateNative nativeBlock)) return;
         if (!(packet instanceof IBlockStateS23 stateS23)) return;
+
+        // Never retain data from a previously reused packet.
+        stateS23.okcore$setState(null);
+
+        if (!(packet.field_148883_d instanceof IBlockStateNative)) return;
 
         ExtendedBlockStorage ebs = EBSHelpers.getEBS(chunk, y >> 4);
         BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
@@ -50,7 +112,12 @@ public class BSSDataManager
         if (storage == null) return;
 
         IBlockState state = storage.getBlockState(x & 0xF, y & 0xF, z & 0xF);
-        stateS23.okcore$setState(state != null ? state.serialize() : null);
+        if (state == null) return;
+        try {
+            stateS23.okcore$setState(state.serialize());
+        } catch (Exception e) {
+            OKCore.okLog(Level.ERROR, "Failed to serialize BlockState for block packet: {}", state, e);
+        }
     }
 
     @Override
@@ -85,9 +152,13 @@ public class BSSDataManager
         ExtendedBlockStorage ebs = EBSHelpers.getEBS(chunk, y >> 4);
         BlockStateStorage storage = BlockStateStorage.getStorage(ebs, nativeBlock != null);
 
+        int rx = x & 0xF;
+        int ry = y & 0xF;
+        int rz = z & 0xF;
+
         if (nativeBlock == null) {
-            if (storage != null && storage.hasState(x & 0xF, y & 0xF, z & 0xF)) {
-                storage.setBlockState(x & 0xF, y & 0xF, z & 0xF, null);
+            if (storage != null && storage.hasState(rx, ry, rz)) {
+                storage.setBlockState(rx, ry, rz, null);
                 if (storage.isEmpty()) {
                     BlockStateStorage.removeStorage(ebs);
                 }
@@ -95,26 +166,47 @@ public class BSSDataManager
             return;
         }
 
-        Objects.requireNonNull(storage, "Storage should not be null");
+        if (storage == null) {
+            OKCore.okLog(Level.ERROR, "Unable to create BlockStateStorage for block packet");
+            return;
+        }
 
-        IBlockState blockState = nativeBlock.getInitialState(packet.func_148880_c(), packet.func_148881_g())
-            .deserialize(stateS23.okcore$getState());
+        try {
+            IBlockState blockState = nativeBlock.getInitialState(packet.func_148880_c(), packet.func_148881_g())
+                .deserialize(stateS23.okcore$getState());
 
-        storage.setBlockState(x & 0xF, y & 0xF, z & 0xF, blockState);
+            if (blockState == null) {
+                storage.setBlockState(rx, ry, rz, null);
+                if (storage.isEmpty()) {
+                    BlockStateStorage.removeStorage(ebs);
+                }
+                return;
+            }
 
-        chunk.func_150807_a(
-            x & 0xF,
-            y,
-            z & 0xF,
-            nativeBlock.getBlockFromState(blockState),
-            nativeBlock.getMetaFromState(blockState));
+            storage.setBlockState(rx, ry, rz, blockState);
 
-        chunk.worldObj.markBlockForUpdate((chunk.xPosition << 4) + x, y, (chunk.zPosition << 4) + z);
+            chunk.func_150807_a(
+                rx,
+                y,
+                rz,
+                nativeBlock.getBlockFromState(blockState),
+                nativeBlock.getMetaFromState(blockState));
+
+            chunk.worldObj.markBlockForUpdate((chunk.xPosition << 4) + x, y, (chunk.zPosition << 4) + z);
+
+        } catch (Exception e) {
+            OKCore.okLog(Level.ERROR, "Failed to deserialize BlockState from block packet: {}", nativeBlock, e);
+        }
     }
 
     @Override
     public int maxPacketSizeCubic() {
-        return MAX_BYTES_PER_STATE * 16 * 16 * 16;
+        return 5 + MAX_STATES_PER_SUBCHUNK * MAX_ENTRY_SIZE;
+    }
+
+    @Override
+    public int maxPacketSize() {
+        return 16 * maxPacketSizeCubic();
     }
 
     @Override
@@ -131,35 +223,61 @@ public class BSSDataManager
         }
 
         Short2ObjectOpenHashMap<IBlockState> states = storage.getBlockStates();
-        packet.writeVarIntToBuffer(states.size());
-
         ExtendedBuffer stateBuffer = STATE_BUFFERS.get();
+
+        // Count entries that will actually be written.
+        int stateCount = 0;
+        for (IBlockState state : states.values()) {
+            if (state != null) {
+                stateCount++;
+            }
+        }
+        packet.writeVarIntToBuffer(stateCount);
+
         states.forEach((loc, state) -> {
-            if (state == null || !(state.getBlock() instanceof IBlockStateNative nativeBlock)) return;
+            if (state == null) return;
 
             stateBuffer.clear();
-            stateBuffer.writeShort(loc);
-            NBTTagCompound stateNBT = state.serialize();
-            stateBuffer.writeNBTTagCompound(stateNBT);
 
-            int stateLen = stateBuffer.writerIndex();
+            try {
+                stateBuffer.writeShort(loc);
+                stateBuffer.writeNBTTagCompound(state.serialize());
 
-            if (stateLen > MAX_BYTES_PER_STATE) {
-                OKCore.okLog(
-                    Level.ERROR,
-                    "Block state tried to sync too many bytes: reduce the number of bytes used, or increase the limit in the OKCore config. (Bytes used={}, State={})",
-                    stateLen,
-                    state);
+                int stateLen = stateBuffer.writerIndex();
 
+                if (stateLen > MAX_BYTES_PER_STATE) {
+                    OKCore.okLog(
+                        Level.ERROR,
+                        "Block state tried to sync too many bytes: " + "reduce the number of bytes used, or increase "
+                            + "the limit in the OKCore config. "
+                            + "(Bytes used={}, State={})",
+                        stateLen,
+                        state);
+
+                    // Keep the entry structure valid.
+                    stateBuffer.clear();
+                    stateBuffer.writeShort(loc);
+                    stateBuffer.writeNBTTagCompound(null);
+
+                    stateLen = stateBuffer.writerIndex();
+                }
+
+                packet.writeVarIntToBuffer(stateLen);
+                packet.writeBytes(stateBuffer, 0, stateLen);
+
+            } catch (Exception e) {
+                OKCore.okLog(Level.ERROR, "Failed to serialize BlockState for packet: {}", state, e);
+
+                // Preserve packet entry count and structure.
                 stateBuffer.clear();
                 stateBuffer.writeShort(loc);
                 stateBuffer.writeNBTTagCompound(null);
 
-                stateLen = stateBuffer.writerIndex();
-            }
+                int stateLen = stateBuffer.writerIndex();
 
-            packet.writeVarIntToBuffer(stateLen);
-            packet.writeBytes(stateBuffer, 0, stateLen);
+                packet.writeVarIntToBuffer(stateLen);
+                packet.writeBytes(stateBuffer, 0, stateLen);
+            }
         });
 
         buffer.position(buffer.position() + packet.writerIndex());
@@ -171,34 +289,38 @@ public class BSSDataManager
         packet.writerIndex(buffer.remaining())
             .readerIndex(0);
 
-        int stateCount = packet.readVarIntFromBuffer();
-
-        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, stateCount > 0);
-
-        if (stateCount == 0 && storage != null) {
-            // We have a storage, but we don't want to have any states, remove the storage to clear them
-            BlockStateStorage.removeStorage(ebs);
-            buffer.position(buffer.position() + packet.readerIndex());
-            return;
-        }
-
-        if (storage == null) {
-            // No storage and we aren't adding any new states, do nothing
-            buffer.position(buffer.position() + packet.readerIndex());
+        int stateCount = readStateCount(packet);
+        if (stateCount == 0) {
+            clearStorage(ebs);
+            finishBuffer(buffer, packet);
             return;
         }
 
         ExtendedBuffer stateBuffer = STATE_BUFFERS.get();
+        Short2ObjectOpenHashMap<IBlockState> loadedStates = new Short2ObjectOpenHashMap<>();
+        ShortOpenHashSet seenLocations = new ShortOpenHashSet();
         for (int i = 0; i < stateCount; i++) {
+            int stateLen = readEntryLength(packet);
             stateBuffer.clear();
 
-            int stateLen = packet.readVarIntFromBuffer();
             packet.readBytes(stateBuffer, 0, stateLen);
             stateBuffer.readerIndex(0)
                 .writerIndex(stateLen);
 
             short loc = stateBuffer.readShort();
+            if (!isValidLocation(loc)) {
+                throw new IllegalStateException("Invalid block state location: " + loc);
+            }
+
+            if (!seenLocations.add(loc)) {
+                throw new IllegalStateException("Duplicate block state location: " + loc);
+            }
+
             NBTTagCompound stateNBT = stateBuffer.readNBTTagCompound();
+
+            if (stateBuffer.isReadable()) {
+                throw new IllegalStateException("Trailing bytes in block state entry: " + loc);
+            }
 
             int rx = BlockStateStorage.unpackX(loc);
             int ry = BlockStateStorage.unpackY(loc);
@@ -211,26 +333,35 @@ public class BSSDataManager
             try {
                 IBlockState state = stateNative.getDefaultState()
                     .deserialize(stateNBT);
-                storage.setBlockState(rx, ry, rz, state);
-            } catch (Throwable t) {
-                OKCore.okLog(
-                    Level.ERROR,
-                    "Failed to load BlockState (World={}, X={}, Y={}, Z={}, Block={})",
-                    chunk.worldObj,
-                    (chunk.xPosition << 4) + rx,
-                    ebs.getYLocation() + ry,
-                    (chunk.zPosition << 4) + rz,
-                    stateNative,
-                    t);
+                if (state != null) {
+                    loadedStates.put(loc, state);
+                }
+            } catch (Exception e) {
+                logLoadFailure(chunk, ebs, rx, ry, rz, stateNative, e);
             }
         }
 
-        buffer.position(buffer.position() + packet.readerIndex());
-    }
+        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, true);
+        if (storage == null) {
+            finishBuffer(buffer, packet);
+            return;
+        }
 
-    @Override
-    public int maxPacketSize() {
-        return MAX_BYTES_PER_STATE * 16 * 16 * 16 * 16;
+        storage.clear();
+        loadedStates.forEach((loc, state) -> {
+            storage.setBlockState(
+                BlockStateStorage.unpackX(loc),
+                BlockStateStorage.unpackY(loc),
+                BlockStateStorage.unpackZ(loc),
+                state);
+        });
+
+        // Remove storage if no valid states were loaded.
+        if (storage.isEmpty()) {
+            BlockStateStorage.removeStorage(ebs);
+        }
+
+        finishBuffer(buffer, packet);
     }
 
     @Override
@@ -261,22 +392,32 @@ public class BSSDataManager
     @Override
     public void writeSubChunkToNBT(Chunk chunk, ExtendedBlockStorage ebs, NBTTagCompound nbt) {
         BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
-        if (storage == null) return;
+        if (storage == null || storage.isEmpty()) {
+            nbt.removeTag("states");
+            return;
+        }
 
-        var states = storage.getBlockStates();
-        if (states.isEmpty()) return;
+        Short2ObjectOpenHashMap<IBlockState> states = storage.getBlockStates();
 
         ExtendedBuffer stateBuffer = STATE_BUFFERS.get();
         NBTTagList list = new NBTTagList();
 
         states.forEach((loc, state) -> {
-            if (state == null || !(state.getBlock() instanceof IBlockStateNative nativeBlock)) return;
+            if (state == null) return;
+
             try {
+                if (!isValidLocation(loc)) {
+                    throw new IllegalStateException("Invalid block state location: " + loc);
+                }
+
                 stateBuffer.clear();
-                NBTTagCompound stateNBT = state.serialize();
-                stateBuffer.writeNBTTagCompound(stateNBT);
+                stateBuffer.writeNBTTagCompound(state.serialize());
 
                 int len = stateBuffer.writerIndex();
+                if (len + 2 > MAX_BYTES_PER_STATE) {
+                    throw new IllegalStateException("BlockState exceeds maximum serialized size: " + (len + 2));
+                }
+
                 byte[] data = new byte[len];
                 stateBuffer.getBytes(0, data);
 
@@ -285,10 +426,10 @@ public class BSSDataManager
                 entry.setByteArray("data", data);
 
                 list.appendTag(entry);
-            } catch (RuntimeException e) {
+            } catch (Exception e) {
                 OKCore.okLog(
                     Level.ERROR,
-                    "Failed to save BlockState (World={}, X={}, Y={}, Z={}, State={})",
+                    "Failed to save BlockState " + "(World={}, X={}, Y={}, Z={}, State={})",
                     chunk.worldObj,
                     (chunk.xPosition << 4) + BlockStateStorage.unpackX(loc),
                     ebs.getYLocation() + BlockStateStorage.unpackY(loc),
@@ -298,53 +439,98 @@ public class BSSDataManager
             }
         });
 
-        nbt.setTag("states", list);
+        if (list.tagCount() > 0) {
+            nbt.setTag("states", list);
+        } else {
+            nbt.removeTag("states");
+        }
     }
 
     @Override
     public void readSubChunkFromNBT(Chunk chunk, ExtendedBlockStorage ebs, NBTTagCompound nbt) {
-        if (!nbt.hasKey("states")) return;
+        // Missing NBT means an empty/default storage.
+        if (nbt == null || !nbt.hasKey("states")) {
+            clearStorage(ebs);
+            return;
+        }
 
-        NBTTagList list = nbt.getTagList("states", 10); // 10 = TAG_Compound
-        if (list.tagCount() == 0) return;
+        NBTTagList list = nbt.getTagList("states", 10);
+        if (list.tagCount() > MAX_STATES_PER_SUBCHUNK) {
+            OKCore.okLog(Level.ERROR, "Too many block states in NBT: {}", list.tagCount());
+            return;
+        }
 
-        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, true);
-        if (storage == null) return;
+        if (list.tagCount() == 0) {
+            clearStorage(ebs);
+            return;
+        }
 
         ExtendedBuffer stateBuffer = STATE_BUFFERS.get();
-
+        Short2ObjectOpenHashMap<IBlockState> loadedStates = new Short2ObjectOpenHashMap<>();
+        ShortOpenHashSet seenLocations = new ShortOpenHashSet();
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound entry = list.getCompoundTagAt(i);
+
             short loc = entry.getShort("loc");
+            if (!isValidLocation(loc)) {
+                OKCore.okLog(Level.ERROR, "Invalid block state location in NBT: {}", loc);
+                continue;
+            }
+
+            if (!seenLocations.add(loc)) {
+                throw new IllegalStateException("Duplicate block state location: " + loc);
+            }
+
             byte[] data = entry.getByteArray("data");
-
-            stateBuffer.clear();
-            stateBuffer.writeBytes(data);
-            stateBuffer.readerIndex(0);
-
-            NBTTagCompound stateNBT = stateBuffer.readNBTTagCompound();
+            if (data.length < 2 || data.length + 2 > MAX_BYTES_PER_STATE) {
+                OKCore.okLog(Level.ERROR, "Invalid serialized BlockState size in NBT: {}", data.length);
+                continue;
+            }
 
             int rx = BlockStateStorage.unpackX(loc);
             int ry = BlockStateStorage.unpackY(loc);
             int rz = BlockStateStorage.unpackZ(loc);
 
-            if (!(ebs.getBlockByExtId(rx, ry, rz) instanceof IBlockStateNative stateNative)) continue;
+            if (!(ebs.getBlockByExtId(rx, ry, rz) instanceof IBlockStateNative stateNative)) {
+                continue;
+            }
 
             try {
+                stateBuffer.clear();
+                stateBuffer.writeBytes(data);
+                stateBuffer.readerIndex(0);
+
+                NBTTagCompound stateNBT = stateBuffer.readNBTTagCompound();
+
+                if (stateBuffer.isReadable()) {
+                    throw new IllegalStateException("Trailing bytes in saved BlockState: " + loc);
+                }
+
                 IBlockState state = stateNative.getDefaultState()
                     .deserialize(stateNBT);
-                storage.setBlockState(rx, ry, rz, state);
-            } catch (Throwable t) {
-                OKCore.okLog(
-                    Level.ERROR,
-                    "Failed to load BlockState (World={}, X={}, Y={}, Z={}, Block={})",
-                    chunk.worldObj,
-                    (chunk.xPosition << 4) + rx,
-                    ebs.getYLocation() + ry,
-                    (chunk.zPosition << 4) + rz,
-                    stateNative,
-                    t);
+
+                if (state != null) {
+                    loadedStates.put(loc, state);
+                }
+            } catch (Exception e) {
+                logLoadFailure(chunk, ebs, rx, ry, rz, stateNative, e);
             }
+        }
+
+        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, true);
+        if (storage == null) return;
+
+        storage.clear();
+        loadedStates.forEach((loc, state) -> {
+            storage.setBlockState(
+                BlockStateStorage.unpackX(loc),
+                BlockStateStorage.unpackY(loc),
+                BlockStateStorage.unpackZ(loc),
+                state);
+        });
+
+        if (storage.isEmpty()) {
+            BlockStateStorage.removeStorage(ebs);
         }
     }
 
@@ -359,7 +545,7 @@ public class BSSDataManager
 
     @Override
     public @NotNull String version() {
-        return Reference.MOD_VERSION;
+        return "1.0.0";
     }
 
     @Override

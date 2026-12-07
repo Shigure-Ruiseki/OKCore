@@ -9,5 +9,5 @@ import ruiseki.okcore.client.model.item.ItemModelContext;
 public interface IDefinitionList {
 
     @NotNull
-    UnbakedModel selectModel(ItemModelContext state);
+    UnbakedModel selectModel(ItemModelContext context);
 }

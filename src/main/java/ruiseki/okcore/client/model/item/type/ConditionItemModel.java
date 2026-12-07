@@ -1,19 +1,20 @@
-package ruiseki.okcore.client.model.item.definition;
+package ruiseki.okcore.client.model.item.type;
 
 import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.gtnhlib.client.model.unbaked.UnbakedModel;
 
 import ruiseki.okcore.client.model.item.ItemModelContext;
-import ruiseki.okcore.client.model.item.property.IBooleanItemModelProperty;
+import ruiseki.okcore.client.model.item.definition.IDefinitionList;
+import ruiseki.okcore.client.model.item.property.IItemModelProperty;
 
-public final class ConditionDefinition implements IDefinitionList {
+public class ConditionItemModel implements IDefinitionList {
 
-    private final IBooleanItemModelProperty property;
+    private final IItemModelProperty<Boolean> property;
     private final IDefinitionList onTrue;
     private final IDefinitionList onFalse;
 
-    public ConditionDefinition(IBooleanItemModelProperty property, IDefinitionList onTrue, IDefinitionList onFalse) {
+    public ConditionItemModel(IItemModelProperty<Boolean> property, IDefinitionList onTrue, IDefinitionList onFalse) {
         this.property = property;
         this.onTrue = onTrue;
         this.onFalse = onFalse;
@@ -24,7 +25,7 @@ public final class ConditionDefinition implements IDefinitionList {
         return (property.get(context) ? onTrue : onFalse).selectModel(context);
     }
 
-    public IBooleanItemModelProperty property() {
+    public IItemModelProperty<Boolean> property() {
         return property;
     }
 

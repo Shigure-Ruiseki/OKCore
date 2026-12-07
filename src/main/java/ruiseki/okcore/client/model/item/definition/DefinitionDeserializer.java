@@ -24,10 +24,13 @@ import com.gtnewhorizon.gtnhlib.client.model.Weighted;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import ruiseki.okcore.client.model.item.property.IBooleanItemModelProperty;
-import ruiseki.okcore.client.model.item.property.IRangeDispatchItemModelProperty;
-import ruiseki.okcore.client.model.item.property.ISelectItemModelProperty;
+import ruiseki.okcore.client.model.item.property.IItemModelProperty;
 import ruiseki.okcore.client.model.item.property.ItemModelProperties;
+import ruiseki.okcore.client.model.item.type.CompositeItemModel;
+import ruiseki.okcore.client.model.item.type.ConditionItemModel;
+import ruiseki.okcore.client.model.item.type.ModelItemModel;
+import ruiseki.okcore.client.model.item.type.RangeDispatchItemModel;
+import ruiseki.okcore.client.model.item.type.SelectItemModel;
 import ruiseki.okcore.client.model.unbaked.MonopartDough;
 
 public class DefinitionDeserializer implements JsonDeserializer<IDefinitionList> {
@@ -46,6 +49,7 @@ public class DefinitionDeserializer implements JsonDeserializer<IDefinitionList>
             case "minecraft:condition" -> loadCondition(root);
             case "minecraft:select" -> loadSelect(root);
             case "minecraft:range_dispatch" -> loadRangeDispatch(root);
+            case "minecraft:composite" -> loadComposite(root);
             default -> throw new JsonParseException("Unknown item model type: " + type);
         };
     }
@@ -56,20 +60,20 @@ public class DefinitionDeserializer implements JsonDeserializer<IDefinitionList>
         final ObjectList<Weighted<JSONVariant>> variants = new ObjectArrayList<>(1);
         variants.add(weightedVariant(fromStr(model), 0, 0, false, 1));
 
-        return new FixedModelDefinition(new MonopartDough(variants));
+        return new ModelItemModel(new MonopartDough(variants));
     }
 
     private IDefinitionList loadCondition(JsonObject root) {
-        final IBooleanItemModelProperty property = loadBooleanProperty(root);
+        final IItemModelProperty<Boolean> property = loadBooleanProperty(root);
 
         final IDefinitionList onTrue = loadDefinition(root, "on_true");
         final IDefinitionList onFalse = loadDefinition(root, "on_false");
 
-        return new ConditionDefinition(property, onTrue, onFalse);
+        return new ConditionItemModel(property, onTrue, onFalse);
     }
 
     private IDefinitionList loadSelect(JsonObject root) {
-        final ISelectItemModelProperty property = loadSelectProperty(root);
+        final IItemModelProperty<String> property = loadSelectProperty(root);
         final JsonArray array = getAsJsonArray(root, "cases");
 
         final Map<String, IDefinitionList> cases = new HashMap<>();
@@ -104,7 +108,7 @@ public class DefinitionDeserializer implements JsonDeserializer<IDefinitionList>
         final IDefinitionList fallback = root.has("fallback") ? loadDefinition(root, "fallback")
             : MissingDefinition.MISSING_DEFINITION_LIST;
 
-        return new SelectDefinition(property, cases, fallback);
+        return new SelectItemModel(property, cases, fallback);
     }
 
     private void addSelectCase(Map<String, IDefinitionList> cases, String value, IDefinitionList definition) {
@@ -114,11 +118,11 @@ public class DefinitionDeserializer implements JsonDeserializer<IDefinitionList>
     }
 
     private IDefinitionList loadRangeDispatch(JsonObject root) {
-        final IRangeDispatchItemModelProperty property = loadRangeProperty(root);
+        final IItemModelProperty<Float> property = loadRangeProperty(root);
         final float scale = root.has("scale") ? getAsFloat(root, "scale") : 1.0F;
 
         final JsonArray array = getAsJsonArray(root, "entries");
-        final List<RangeDispatchDefinition.Entry> entries = new ArrayList<>(array.size());
+        final List<RangeDispatchItemModel.Entry> entries = new ArrayList<>(array.size());
 
         for (JsonElement element : array) {
             final JsonObject entry = convertToJsonObject(element, "range dispatch entry");
@@ -126,18 +130,33 @@ public class DefinitionDeserializer implements JsonDeserializer<IDefinitionList>
             final float threshold = getAsFloat(entry, "threshold");
             final IDefinitionList definition = loadDefinition(entry, "model");
 
-            entries.add(new RangeDispatchDefinition.Entry(threshold, definition));
+            entries.add(new RangeDispatchItemModel.Entry(threshold, definition));
         }
 
         final IDefinitionList fallback = root.has("fallback") ? loadDefinition(root, "fallback")
             : MissingDefinition.MISSING_DEFINITION_LIST;
 
-        return new RangeDispatchDefinition(property, scale, entries, fallback);
+        return new RangeDispatchItemModel(property, scale, entries, fallback);
     }
 
-    private IBooleanItemModelProperty loadBooleanProperty(JsonObject root) {
+    private IDefinitionList loadComposite(JsonObject root) {
+        final JsonArray array = getAsJsonArray(root, "models");
+        final List<IDefinitionList> models = new ArrayList<>(array.size());
+
+        for (JsonElement element : array) {
+            models.add(parseDefinition(convertToJsonObject(element, "composite model")));
+        }
+
+        if (models.isEmpty()) {
+            throw new JsonParseException("Composite item model requires at least one model");
+        }
+
+        return new CompositeItemModel(models);
+    }
+
+    private IItemModelProperty<Boolean> loadBooleanProperty(JsonObject root) {
         final ResourceLocation id = new ResourceLocation(getAsString(root, "property"));
-        final IBooleanItemModelProperty property = ItemModelProperties.getBoolean(id);
+        final IItemModelProperty<Boolean> property = ItemModelProperties.getBoolean(id);
 
         if (property == null) {
             throw new JsonParseException("Unknown boolean item model property: " + id);
@@ -146,9 +165,9 @@ public class DefinitionDeserializer implements JsonDeserializer<IDefinitionList>
         return property;
     }
 
-    private ISelectItemModelProperty loadSelectProperty(JsonObject root) {
+    private IItemModelProperty<String> loadSelectProperty(JsonObject root) {
         final ResourceLocation id = new ResourceLocation(getAsString(root, "property"));
-        final ISelectItemModelProperty property = ItemModelProperties.getSelect(id);
+        final IItemModelProperty<String> property = ItemModelProperties.getString(id);
 
         if (property == null) {
             throw new JsonParseException("Unknown select item model property: " + id);
@@ -157,9 +176,9 @@ public class DefinitionDeserializer implements JsonDeserializer<IDefinitionList>
         return property;
     }
 
-    private IRangeDispatchItemModelProperty loadRangeProperty(JsonObject root) {
+    private IItemModelProperty<Float> loadRangeProperty(JsonObject root) {
         final ResourceLocation id = new ResourceLocation(getAsString(root, "property"));
-        final IRangeDispatchItemModelProperty property = ItemModelProperties.getRange(id);
+        final IItemModelProperty<Float> property = ItemModelProperties.getNumber(id);
 
         if (property == null) {
             throw new JsonParseException("Unknown range item model property: " + id);

@@ -7,6 +7,7 @@ import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.entity.projectile.EntityFireball;
 import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.MathHelper;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import ruiseki.okcore.entity.cooldown.ICooldownHandler;
@@ -84,5 +85,22 @@ public class EntityHelpers {
         }
 
         return null;
+    }
+
+    public static float getInterpolatedRotationYaw(EntityLivingBase entity, float partialTicks) {
+        return entity.prevRotationYaw
+            + MathHelper.wrapAngleTo180_float(entity.rotationYaw - entity.prevRotationYaw) * partialTicks;
+    }
+
+    public static float getInterpolatedRotationPitch(EntityLivingBase entity, float partialTicks) {
+        return entity.prevRotationPitch + (entity.rotationPitch - entity.prevRotationPitch) * partialTicks;
+    }
+
+    public static float getRotationYaw(EntityLivingBase entity) {
+        return entity.rotationYaw;
+    }
+
+    public static float getRotationPitch(EntityLivingBase entity) {
+        return entity.rotationPitch;
     }
 }

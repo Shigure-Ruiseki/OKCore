@@ -1,4 +1,4 @@
-package ruiseki.okcore.client.model.item.definition;
+package ruiseki.okcore.client.model.item.type;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,16 +10,17 @@ import org.jetbrains.annotations.NotNull;
 import com.gtnewhorizon.gtnhlib.client.model.unbaked.UnbakedModel;
 
 import ruiseki.okcore.client.model.item.ItemModelContext;
-import ruiseki.okcore.client.model.item.property.IRangeDispatchItemModelProperty;
+import ruiseki.okcore.client.model.item.definition.IDefinitionList;
+import ruiseki.okcore.client.model.item.property.IItemModelProperty;
 
-public final class RangeDispatchDefinition implements IDefinitionList {
+public class RangeDispatchItemModel implements IDefinitionList {
 
-    private final IRangeDispatchItemModelProperty property;
+    private final IItemModelProperty<Float> property;
     private final float scale;
     private final List<Entry> entries;
     private final IDefinitionList fallback;
 
-    public RangeDispatchDefinition(IRangeDispatchItemModelProperty property, float scale, List<Entry> entries,
+    public RangeDispatchItemModel(IItemModelProperty<Float> property, float scale, List<Entry> entries,
         IDefinitionList fallback) {
         this.property = property;
         this.scale = scale;
@@ -38,17 +39,17 @@ public final class RangeDispatchDefinition implements IDefinitionList {
         IDefinitionList selected = fallback;
 
         for (Entry entry : entries) {
-            if (entry.threshold > value) {
+            if (entry.threshold() > value) {
                 break;
             }
 
-            selected = entry.definition;
+            selected = entry.definition();
         }
 
         return selected.selectModel(context);
     }
 
-    public IRangeDispatchItemModelProperty property() {
+    public IItemModelProperty<Float> property() {
         return property;
     }
 

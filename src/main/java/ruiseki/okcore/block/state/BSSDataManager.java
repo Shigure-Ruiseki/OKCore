@@ -65,21 +65,13 @@ public class BSSDataManager
     }
 
     private static void clearStorage(ExtendedBlockStorage ebs) {
-        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
-        if (storage != null) {
+        if (ebs != null && BlockStateStorage.getStorage(ebs, false) != null) {
             BlockStateStorage.removeStorage(ebs);
         }
     }
 
     private static void finishBuffer(ByteBuffer buffer, ExtendedBuffer packet) {
         buffer.position(buffer.position() + packet.readerIndex());
-    }
-
-    private static void skipEntries(ExtendedBuffer packet, int count) {
-        for (int i = 0; i < count; i++) {
-            int length = readEntryLength(packet);
-            packet.skipBytes(length);
-        }
     }
 
     private static void logLoadFailure(Chunk chunk, ExtendedBlockStorage ebs, int rx, int ry, int rz,
@@ -113,6 +105,12 @@ public class BSSDataManager
 
         IBlockState state = storage.getBlockState(x & 0xF, y & 0xF, z & 0xF);
         if (state == null) return;
+
+        if (state.getBlock() != packet.field_148883_d) {
+            OKCore.okLog(Level.ERROR, "Stored BlockState does not match packet block: {}", state);
+            return;
+        }
+
         try {
             stateS23.okcore$setState(state.serialize());
         } catch (Exception e) {
@@ -146,17 +144,16 @@ public class BSSDataManager
 
         if (!(packet instanceof IBlockStateS23 stateS23)) return;
 
-        IBlockStateNative nativeBlock = packet.field_148883_d instanceof IBlockStateNative stateNative ? stateNative
-            : null;
-
-        ExtendedBlockStorage ebs = EBSHelpers.getEBS(chunk, y >> 4);
-        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, nativeBlock != null);
-
         int rx = x & 0xF;
         int ry = y & 0xF;
         int rz = z & 0xF;
 
-        if (nativeBlock == null) {
+        ExtendedBlockStorage ebs = EBSHelpers.getEBS(chunk, y >> 4);
+        if (ebs == null) return;
+
+        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
+
+        if (!(packet.field_148883_d instanceof IBlockStateNative nativeBlock)) {
             if (storage != null && storage.hasState(rx, ry, rz)) {
                 storage.setBlockState(rx, ry, rz, null);
                 if (storage.isEmpty()) {
@@ -166,24 +163,27 @@ public class BSSDataManager
             return;
         }
 
-        if (storage == null) {
-            OKCore.okLog(Level.ERROR, "Unable to create BlockStateStorage for block packet");
-            return;
-        }
-
         try {
             IBlockState blockState = nativeBlock.getInitialState(packet.func_148880_c(), packet.func_148881_g())
                 .deserialize(stateS23.okcore$getState());
 
-            if (blockState == null) {
-                storage.setBlockState(rx, ry, rz, null);
-                if (storage.isEmpty()) {
-                    BlockStateStorage.removeStorage(ebs);
-                }
-                return;
+            if (blockState.getBlock() != nativeBlock.getBlockFromState(blockState)) {
+                throw new IllegalStateException("Deserialized BlockState does not match its native block");
+            }
+
+            if (storage == null) {
+                storage = BlockStateStorage.getStorage(ebs, true);
+            }
+
+            if (storage == null) {
+                throw new IllegalStateException("Unable to create BlockStateStorage");
             }
 
             storage.setBlockState(rx, ry, rz, blockState);
+
+            if (storage.isEmpty()) {
+                BlockStateStorage.removeStorage(ebs);
+            }
 
             chunk.func_150807_a(
                 rx,
@@ -192,7 +192,7 @@ public class BSSDataManager
                 nativeBlock.getBlockFromState(blockState),
                 nativeBlock.getMetaFromState(blockState));
 
-            chunk.worldObj.markBlockForUpdate((chunk.xPosition << 4) + x, y, (chunk.zPosition << 4) + z);
+            chunk.worldObj.markBlockForUpdate((chunk.xPosition << 4) + rx, y, (chunk.zPosition << 4) + rz);
 
         } catch (Exception e) {
             OKCore.okLog(Level.ERROR, "Failed to deserialize BlockState from block packet: {}", nativeBlock, e);
@@ -248,8 +248,8 @@ public class BSSDataManager
                 if (stateLen > MAX_BYTES_PER_STATE) {
                     OKCore.okLog(
                         Level.ERROR,
-                        "Block state tried to sync too many bytes: " + "reduce the number of bytes used, or increase "
-                            + "the limit in the OKCore config. "
+                        "Block state tried to sync too many bytes: "
+                            + "reduce the serialized state size or increase MAX_BYTES_PER_STATE. "
                             + "(Bytes used={}, State={})",
                         stateLen,
                         state);
@@ -454,6 +454,11 @@ public class BSSDataManager
             return;
         }
 
+        if (!nbt.hasKey("states", 9)) {
+            OKCore.okLog(Level.ERROR, "Invalid NBT type for block states");
+            return;
+        }
+
         NBTTagList list = nbt.getTagList("states", 10);
         if (list.tagCount() > MAX_STATES_PER_SUBCHUNK) {
             OKCore.okLog(Level.ERROR, "Too many block states in NBT: {}", list.tagCount());
@@ -478,7 +483,8 @@ public class BSSDataManager
             }
 
             if (!seenLocations.add(loc)) {
-                throw new IllegalStateException("Duplicate block state location: " + loc);
+                OKCore.okLog(Level.ERROR, "Duplicate block state location in NBT: {}", loc);
+                continue;
             }
 
             byte[] data = entry.getByteArray("data");

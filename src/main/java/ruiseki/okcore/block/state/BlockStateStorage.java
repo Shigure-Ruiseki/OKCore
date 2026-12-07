@@ -60,14 +60,21 @@ public class BlockStateStorage {
     }
 
     public void setBlockState(int rx, int ry, int rz, @Nullable IBlockState state) {
-        short packed = pack(rx, ry, rz);
-
-        if (state == null || state.getPropertyKeys()
-            .isEmpty() || state.equals(BlockStateHelpers.getAirState())) {
-            blockStates.remove(packed);
-        } else {
-            blockStates.put(packed, state);
+        if ((rx & ~0xF) != 0 || (ry & ~0xF) != 0 || (rz & ~0xF) != 0) {
+            throw new IllegalArgumentException("BlockState coordinates must be in range 0..15");
         }
+
+        short packed = pack(rx, ry, rz);
+        if (state == null || state.equals(BlockStateHelpers.getAirState())) {
+            blockStates.remove(packed);
+            return;
+        }
+
+        if (!(state.getBlock() instanceof IBlockStateNative)) {
+            throw new IllegalArgumentException("BlockState must belong to an IBlockStateNative block");
+        }
+
+        blockStates.put(packed, state);
     }
 
     public Short2ObjectOpenHashMap<IBlockState> getBlockStates() {

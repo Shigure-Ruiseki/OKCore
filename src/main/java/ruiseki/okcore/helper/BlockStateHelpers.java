@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
@@ -28,6 +29,10 @@ import ruiseki.okcore.datastructure.BlockPos;
 
 public class BlockStateHelpers {
 
+    public static IBlockState getAirState() {
+        return ((IBlockStateNative) Blocks.air).getDefaultState();
+    }
+
     public static void registerGTNHProperty(Block block, BlockProperty<?> property) {
         BlockPropertyRegistry.registerProperty(block, property);
         Item item = Item.getItemFromBlock(block);
@@ -36,15 +41,13 @@ public class BlockStateHelpers {
         }
     }
 
-    @Nullable
     public static IBlockState getBlockState(IBlockAccess state, int x, int y, int z) {
         return getBlockState(state, new BlockPos(x, y, z));
     }
 
-    @Nullable
     public static IBlockState getBlockState(IBlockAccess access, BlockPos pos) {
         Block block = pos.getBlock(access);
-        if (!(block instanceof IBlockStateNative nativeBlock)) return null;
+        if (!(block instanceof IBlockStateNative nativeBlock)) return getAirState();
         IBlockState state = nativeBlock.getDefaultState();
         BlockStateStorage storage = IBlockStateIBA.get(access, pos);
         if (storage != null) {
@@ -67,16 +70,17 @@ public class BlockStateHelpers {
     }
 
     public static boolean setBlockState(World world, BlockPos pos, @Nullable IBlockState newState, int flags) {
+        ExtendedBlockStorage ebs = EBSHelpers.getEBS(world, pos);
+        if (ebs == null) return false;
+
+        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, true);
+        if (storage == null) return false;
+
         if (newState == null) {
+            storage.setBlockState(pos, getAirState());
             return pos.setBlockToAir(world);
         } else {
             if (!(newState.getBlock() instanceof IBlockStateNative nativeBlock)) return false;
-
-            ExtendedBlockStorage ebs = EBSHelpers.getEBS(world, pos);
-            if (ebs == null) return false;
-
-            BlockStateStorage storage = BlockStateStorage.getStorage(ebs, true);
-            if (storage == null) return false;
 
             // Store the actual state, including its current Listed Values.
             storage.setBlockState(pos, newState);
@@ -118,9 +122,9 @@ public class BlockStateHelpers {
     @Nullable
     public static IBlockState getBlockState(ItemStack stack, @Nullable World world,
         @Nullable EntityLivingBase livingBase) {
-        if (ItemHelpers.isEmpty(stack)) return null;
-        if (!(ItemHelpers.getItem(stack) instanceof ItemBlock itemBlock)) return null;
-        if (!(itemBlock.field_150939_a instanceof IBlockStateNative nativeBlock)) return null;
+        if (ItemHelpers.isEmpty(stack)) return getAirState();
+        if (!(ItemHelpers.getItem(stack) instanceof ItemBlock itemBlock)) return getAirState();
+        if (!(itemBlock.field_150939_a instanceof IBlockStateNative nativeBlock)) return getAirState();
         return nativeBlock.getDefaultState()
             .resolveUnlistedProperties(stack, world, livingBase);
     }

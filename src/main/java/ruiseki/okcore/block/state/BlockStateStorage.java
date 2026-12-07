@@ -6,6 +6,7 @@ import org.jetbrains.annotations.Nullable;
 
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import ruiseki.okcore.datastructure.BlockPos;
+import ruiseki.okcore.helper.BlockStateHelpers;
 
 public class BlockStateStorage {
 
@@ -61,7 +62,8 @@ public class BlockStateStorage {
     public void setBlockState(int rx, int ry, int rz, @Nullable IBlockState state) {
         short packed = pack(rx, ry, rz);
 
-        if (state == null) {
+        if (state == null || state.getPropertyKeys()
+            .isEmpty() || state.equals(BlockStateHelpers.getAirState())) {
             blockStates.remove(packed);
         } else {
             blockStates.put(packed, state);

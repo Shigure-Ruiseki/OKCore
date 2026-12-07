@@ -56,6 +56,11 @@ public interface IBlockState {
     Collection<IProperty<?>> getPropertyKeys();
 
     // Block Information
+    boolean equals(Object obj);
+
+    int hashCode();
+
+    String toString();
 
     @NotNull
     Block getBlock();

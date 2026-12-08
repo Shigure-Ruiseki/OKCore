@@ -61,28 +61,49 @@ public class XpJuiceBucketRecipeJsonTest {
         Integer outputMeta) throws Exception {
         JsonObject recipe = readRecipe(fileName);
 
-        assertEquals("minecraft:crafting_shapeless", recipe.get("type").getAsString());
+        assertEquals(
+            "minecraft:crafting_shapeless",
+            recipe.get("type")
+                .getAsString());
 
         JsonArray conditions = recipe.getAsJsonArray("conditions");
         assertNotNull("Recipe must declare its optional-mod condition", conditions);
         assertEquals(1, conditions.size());
 
-        JsonObject condition = conditions.get(0).getAsJsonObject();
-        assertEquals("forge:mod_loaded", condition.get("type").getAsString());
-        assertEquals(requiredMod, condition.get("modid").getAsString());
+        JsonObject condition = conditions.get(0)
+            .getAsJsonObject();
+        assertEquals(
+            "forge:mod_loaded",
+            condition.get("type")
+                .getAsString());
+        assertEquals(
+            requiredMod,
+            condition.get("modid")
+                .getAsString());
 
         JsonArray ingredients = recipe.getAsJsonArray("ingredients");
         assertNotNull(ingredients);
         assertEquals(1, ingredients.size());
-        assertEquals(inputItem, ingredients.get(0).getAsJsonObject().get("item").getAsString());
+        assertEquals(
+            inputItem,
+            ingredients.get(0)
+                .getAsJsonObject()
+                .get("item")
+                .getAsString());
 
         JsonObject result = recipe.getAsJsonObject("result");
         assertNotNull(result);
-        assertEquals(outputItem, result.get("item").getAsString());
+        assertEquals(
+            outputItem,
+            result.get("item")
+                .getAsString());
 
         if (outputMeta != null) {
             assertTrue("Expected explicit output metadata", result.has("data"));
-            assertEquals(outputMeta.intValue(), result.get("data").getAsInt());
+            assertEquals(
+                outputMeta.intValue(),
+                result.get("data")
+                    .getAsInt());
         } else {
             assertTrue("Unexpected output metadata", !result.has("data"));
         }
@@ -93,7 +114,8 @@ public class XpJuiceBucketRecipeJsonTest {
         java.io.InputStream stream = XpJuiceBucketRecipeJsonTest.class.getResourceAsStream(resource);
         assertNotNull("Missing recipe resource: " + resource, stream);
         try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-            return new JsonParser().parse(reader).getAsJsonObject();
+            return new JsonParser().parse(reader)
+                .getAsJsonObject();
         }
     }
 }

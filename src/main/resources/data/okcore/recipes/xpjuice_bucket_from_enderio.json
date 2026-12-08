@@ -1,0 +1,17 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "EnderIO"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "EnderIO:bucketXpjuice"
+    }
+  ],
+  "result": {
+    "item": "okcore:bucket_xpjuice"
+  }
+}

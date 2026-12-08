@@ -1,0 +1,17 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "OpenBlocks"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "OpenBlocks:filledbucket"
+    }
+  ],
+  "result": {
+    "item": "okcore:bucket_xpjuice"
+  }
+}

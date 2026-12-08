@@ -7,8 +7,6 @@ import static org.junit.Assert.assertTrue;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.Collection;
 
 import org.junit.Test;
 
@@ -92,9 +90,9 @@ public class XpJuiceBucketRecipeJsonTest {
 
     private static JsonObject readRecipe(String fileName) throws Exception {
         String resource = RECIPE_DIRECTORY + fileName;
-        try (Reader reader = new InputStreamReader(
-            XpJuiceBucketRecipeJsonTest.class.getResourceAsStream(resource),
-            StandardCharsets.UTF_8)) {
+        java.io.InputStream stream = XpJuiceBucketRecipeJsonTest.class.getResourceAsStream(resource);
+        assertNotNull("Missing recipe resource: " + resource, stream);
+        try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             return new JsonParser().parse(reader).getAsJsonObject();
         }
     }

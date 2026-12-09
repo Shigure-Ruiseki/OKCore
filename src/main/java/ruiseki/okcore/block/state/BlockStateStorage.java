@@ -1,5 +1,7 @@
 package ruiseki.okcore.block.state;
 
+import java.util.function.BiConsumer;
+
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
 import org.jetbrains.annotations.Nullable;
@@ -59,13 +61,22 @@ public class BlockStateStorage {
         this.setBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15, state);
     }
 
+    public static boolean shouldStore(@Nullable IBlockState state) {
+        if (state == null || state.equals(BlockStateHelpers.getAirState())) return false;
+        if (state instanceof BlockState blockState) {
+            return blockState.hasListedProperties() && !blockState.hasDefaultListedProperties();
+        }
+        return !state.getPropertyKeys()
+            .isEmpty();
+    }
+
     public void setBlockState(int rx, int ry, int rz, @Nullable IBlockState state) {
         if ((rx & ~0xF) != 0 || (ry & ~0xF) != 0 || (rz & ~0xF) != 0) {
             throw new IllegalArgumentException("BlockState coordinates must be in range 0..15");
         }
 
         short packed = pack(rx, ry, rz);
-        if (state == null || state.equals(BlockStateHelpers.getAirState())) {
+        if (!shouldStore(state)) {
             blockStates.remove(packed);
             return;
         }
@@ -77,8 +88,8 @@ public class BlockStateStorage {
         blockStates.put(packed, state);
     }
 
-    public Short2ObjectOpenHashMap<IBlockState> getBlockStates() {
-        return blockStates;
+    public void forEach(BiConsumer<? super Short, ? super IBlockState> action) {
+        this.blockStates.forEach(action);
     }
 
     public boolean isEmpty() {

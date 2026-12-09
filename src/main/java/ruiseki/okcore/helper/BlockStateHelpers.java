@@ -74,42 +74,50 @@ public class BlockStateHelpers {
         ExtendedBlockStorage ebs = EBSHelpers.getEBS(world, pos);
         if (ebs == null) return false;
 
-        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, true);
-        if (storage == null) return false;
-
         if (newState == null) {
-            storage.setBlockState(pos, getAirState());
+            BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
+            if (storage != null) {
+                storage.setBlockState(pos, null);
+                if (storage.isEmpty()) {
+                    BlockStateStorage.removeStorage(ebs);
+                }
+            }
             return pos.setBlockToAir(world);
-        } else {
-            if (!(newState.getBlock() instanceof IBlockStateNative nativeBlock)) return false;
+        }
 
-            // Store the actual state, including its current Listed Values.
+        if (!(newState.getBlock() instanceof IBlockStateNative nativeBlock)) return false;
+
+        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, BlockStateStorage.shouldStore(newState));
+        if (storage != null) {
             storage.setBlockState(pos, newState);
-
-            // Apply Unlisted properties to the world.
-            for (Map.Entry<IUnlistedProperty<?>, Optional<?>> entry : newState.getUnlistedProperties()
-                .entrySet()) {
-                Optional<?> optional = entry.getValue();
-                if (optional.isEmpty()) continue;
-                ((IUnlistedProperty) entry.getKey()).setValue(world, pos, optional.get());
+            if (storage.isEmpty()) {
+                BlockStateStorage.removeStorage(ebs);
             }
+        }
 
-            // Update the vanilla block and metadata.
-            // This may trigger MixinChunk to handle logical block transitions
-            // and adjust the stored state through onBlockChanged().
-            pos.setBlock(
-                world,
-                nativeBlock.getBlockFromState(newState),
-                nativeBlock.getMetaFromState(newState),
-                flags & ~2);
+        // Apply unlisted properties to the world.
+        for (Map.Entry<IUnlistedProperty<?>, Optional<?>> entry : newState.getUnlistedProperties()
+            .entrySet()) {
+            Optional<?> optional = entry.getValue();
+            if (optional.isEmpty()) continue;
+            ((IUnlistedProperty) entry.getKey()).setValue(world, pos, optional.get());
+        }
 
-            // Notify save state to chunk
-            pos.getChunk(world)
-                .setChunkModified();
+        // Update the vanilla block and metadata.
+        // This may trigger MixinChunk to handle logical block transitions
+        // and adjust the stored state through onBlockChanged().
+        pos.setBlock(
+            world,
+            nativeBlock.getBlockFromState(newState),
+            nativeBlock.getMetaFromState(newState),
+            flags & ~2);
 
-            if ((flags & 2) != 0) {
-                pos.markBlockForUpdate(world);
-            }
+        // Notify save state to chunk.
+        pos.getChunk(world)
+            .setChunkModified();
+
+        if ((flags & 2) != 0) {
+            pos.markBlockForUpdate(world);
         }
 
         return true;

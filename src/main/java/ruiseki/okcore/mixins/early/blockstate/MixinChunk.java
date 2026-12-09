@@ -173,13 +173,15 @@ public class MixinChunk {
             }
 
             // Create storage only when the resulting state has listed properties that need to be persisted.
-            if (storage == null && !state.getPropertyKeys()
-                .isEmpty()) {
+            if (storage == null && BlockStateStorage.shouldStore(state)) {
                 storage = BlockStateStorage.getStorage(ebs, true);
             }
 
             if (storage != null) {
                 storage.setBlockState(pos, state);
+                if (storage.isEmpty()) {
+                    BlockStateStorage.removeStorage(ebs);
+                }
             }
         } else {
             // A different logical block must receive a fresh state.
@@ -317,8 +319,7 @@ public class MixinChunk {
         }
 
         // Only listed properties require persistent storage.
-        if (state.getPropertyKeys()
-            .isEmpty()) return;
+        if (!BlockStateStorage.shouldStore(state)) return;
 
         if (storage == null) {
             storage = BlockStateStorage.getStorage(ebs, true);

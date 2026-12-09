@@ -2,6 +2,7 @@ package ruiseki.okcore.block.state;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.BitSet;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -22,7 +23,6 @@ import com.falsepattern.chunk.api.DataManager.SubChunkDataManager;
 
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.Reference;
 import ruiseki.okcore.helper.EBSHelpers;
@@ -171,18 +171,15 @@ public class BSSDataManager
                 throw new IllegalStateException("Deserialized BlockState does not match its native block");
             }
 
-            if (storage == null) {
+            if (storage == null && BlockStateStorage.shouldStore(blockState)) {
                 storage = BlockStateStorage.getStorage(ebs, true);
             }
 
-            if (storage == null) {
-                throw new IllegalStateException("Unable to create BlockStateStorage");
-            }
-
-            storage.setBlockState(rx, ry, rz, blockState);
-
-            if (storage.isEmpty()) {
-                BlockStateStorage.removeStorage(ebs);
+            if (storage != null) {
+                storage.setBlockState(rx, ry, rz, blockState);
+                if (storage.isEmpty()) {
+                    BlockStateStorage.removeStorage(ebs);
+                }
             }
 
             chunk.func_150807_a(
@@ -222,20 +219,12 @@ public class BSSDataManager
             return;
         }
 
-        Short2ObjectOpenHashMap<IBlockState> states = storage.getBlockStates();
+        int stateCount = storage.size();
         ExtendedBuffer stateBuffer = STATE_BUFFERS.get();
 
-        // Count entries that will actually be written.
-        int stateCount = 0;
-        for (IBlockState state : states.values()) {
-            if (state != null) {
-                stateCount++;
-            }
-        }
         packet.writeVarIntToBuffer(stateCount);
 
-        states.forEach((loc, state) -> {
-            if (state == null) return;
+        storage.forEach((loc, state) -> {
 
             stateBuffer.clear();
 
@@ -298,7 +287,7 @@ public class BSSDataManager
 
         ExtendedBuffer stateBuffer = STATE_BUFFERS.get();
         Short2ObjectOpenHashMap<IBlockState> loadedStates = new Short2ObjectOpenHashMap<>();
-        ShortOpenHashSet seenLocations = new ShortOpenHashSet();
+        BitSet seenLocations = new BitSet(MAX_STATES_PER_SUBCHUNK);
         for (int i = 0; i < stateCount; i++) {
             int stateLen = readEntryLength(packet);
             stateBuffer.clear();
@@ -312,9 +301,10 @@ public class BSSDataManager
                 throw new IllegalStateException("Invalid block state location: " + loc);
             }
 
-            if (!seenLocations.add(loc)) {
+            if (seenLocations.get(loc)) {
                 throw new IllegalStateException("Duplicate block state location: " + loc);
             }
+            seenLocations.set(loc);
 
             NBTTagCompound stateNBT = stateBuffer.readNBTTagCompound();
 
@@ -333,7 +323,7 @@ public class BSSDataManager
             try {
                 IBlockState state = stateNative.getDefaultState()
                     .deserialize(stateNBT);
-                if (state != null) {
+                if (BlockStateStorage.shouldStore(state)) {
                     loadedStates.put(loc, state);
                 }
             } catch (Exception e) {
@@ -341,7 +331,7 @@ public class BSSDataManager
             }
         }
 
-        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, true);
+        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, !loadedStates.isEmpty());
         if (storage == null) {
             finishBuffer(buffer, packet);
             return;
@@ -397,13 +387,10 @@ public class BSSDataManager
             return;
         }
 
-        Short2ObjectOpenHashMap<IBlockState> states = storage.getBlockStates();
-
         ExtendedBuffer stateBuffer = STATE_BUFFERS.get();
         NBTTagList list = new NBTTagList();
 
-        states.forEach((loc, state) -> {
-            if (state == null) return;
+        storage.forEach((loc, state) -> {
 
             try {
                 if (!isValidLocation(loc)) {
@@ -472,7 +459,7 @@ public class BSSDataManager
 
         ExtendedBuffer stateBuffer = STATE_BUFFERS.get();
         Short2ObjectOpenHashMap<IBlockState> loadedStates = new Short2ObjectOpenHashMap<>();
-        ShortOpenHashSet seenLocations = new ShortOpenHashSet();
+        BitSet seenLocations = new BitSet(MAX_STATES_PER_SUBCHUNK);
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound entry = list.getCompoundTagAt(i);
 
@@ -482,10 +469,11 @@ public class BSSDataManager
                 continue;
             }
 
-            if (!seenLocations.add(loc)) {
+            if (seenLocations.get(loc)) {
                 OKCore.okLog(Level.ERROR, "Duplicate block state location in NBT: {}", loc);
                 continue;
             }
+            seenLocations.set(loc);
 
             byte[] data = entry.getByteArray("data");
             if (data.length < 2 || data.length + 2 > MAX_BYTES_PER_STATE) {
@@ -515,7 +503,7 @@ public class BSSDataManager
                 IBlockState state = stateNative.getDefaultState()
                     .deserialize(stateNBT);
 
-                if (state != null) {
+                if (BlockStateStorage.shouldStore(state)) {
                     loadedStates.put(loc, state);
                 }
             } catch (Exception e) {
@@ -523,7 +511,7 @@ public class BSSDataManager
             }
         }
 
-        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, true);
+        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, !loadedStates.isEmpty());
         if (storage == null) return;
 
         storage.clear();

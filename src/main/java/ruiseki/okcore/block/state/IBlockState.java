@@ -15,7 +15,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableTable;
 
 import ruiseki.okcore.block.state.property.IListedProperty;
 import ruiseki.okcore.block.state.property.IProperty;
@@ -50,8 +49,6 @@ public interface IBlockState {
     // Property Definitions
 
     ImmutableMap<IListedProperty<?>, Comparable<?>> getProperties();
-
-    ImmutableTable<IListedProperty<?>, Comparable<?>, IBlockState> getPropertyValueTable();
 
     Collection<IProperty<?>> getPropertyKeys();
 

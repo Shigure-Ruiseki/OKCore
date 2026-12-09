@@ -1,4 +1,3 @@
-
 package ruiseki.okcore.block.state;
 
 import java.util.ArrayList;
@@ -10,7 +9,6 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraftforge.common.MinecraftForge;
@@ -35,98 +33,81 @@ public class BlockStateContainer {
     private static final Pattern NAME_PATTERN = Pattern.compile("^[a-z0-9_]+$");
 
     private final Block block;
-
     private final ImmutableSortedMap<String, IListedProperty<?>> properties;
     private final ImmutableList<IBlockState> validStates;
-
     private final ImmutableSet<IUnlistedProperty<?>> unlistedProperties;
-
-    @Nonnull
-    protected BlockState createState(@Nonnull Block block,
-        @Nonnull ImmutableMap<IListedProperty<?>, Comparable<?>> properties,
-        @Nullable ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties) {
-        return new BlockState(block, properties, unlistedProperties, null, null);
-    }
 
     public BlockStateContainer(@Nonnull Block block, IListedProperty<?>[] properties,
         IUnlistedProperty<?>[] unlistedProperties) {
         this(block, properties, buildUnlistedMap(unlistedProperties));
     }
 
-    private static ImmutableMap<IUnlistedProperty<?>, Optional<?>> buildUnlistedMap(
+    public static ImmutableMap<IUnlistedProperty<?>, Optional<?>> buildUnlistedMap(
         IUnlistedProperty<?>[] unlistedProperties) {
         ImmutableMap.Builder<IUnlistedProperty<?>, Optional<?>> builder = ImmutableMap.builder();
-        for (IUnlistedProperty<?> p : unlistedProperties) {
-            builder.put(p, Optional.ofNullable(p.getDefaultValue()));
+        for (IUnlistedProperty<?> property : unlistedProperties) {
+            builder.put(property, Optional.ofNullable(property.getDefaultValue()));
         }
         return builder.build();
     }
 
-    protected BlockStateContainer(Block blockIn, IListedProperty<?>[] properties,
+    public BlockStateContainer(Block blockIn, IListedProperty<?>[] properties,
         ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties) {
-
         this.block = blockIn;
-        Map<String, IListedProperty<?>> map = Maps.newHashMap();
 
-        for (IListedProperty<?> iproperty : properties) {
-            validateProperty(blockIn, iproperty);
-            map.put(iproperty.getName(), iproperty);
+        Map<String, IListedProperty<?>> propertyMap = Maps.newHashMap();
+        for (IListedProperty<?> property : properties) {
+            validateProperty(blockIn, property);
+            propertyMap.put(property.getName(), property);
         }
-        this.properties = ImmutableSortedMap.copyOf(map);
-        Map<Map<IListedProperty<?>, Comparable<?>>, BlockState> map2 = Maps.newLinkedHashMap();
-        List<BlockState> list1 = Lists.newArrayList();
-        for (List<Comparable<?>> list : MathHelpers.cartesianProduct(this.getAllowedValues())) {
-            Map<IListedProperty<?>, Comparable<?>> map1 = MathHelpers.createMap(this.properties.values(), list);
-            BlockState state = createState(blockIn, ImmutableMap.copyOf(map1), unlistedProperties);
-            map2.put(map1, state);
-            list1.add(state);
+        this.properties = ImmutableSortedMap.copyOf(propertyMap);
+
+        List<BlockState> states = Lists.newArrayList();
+        for (List<Comparable<?>> values : MathHelpers.cartesianProduct(this.getAllowedValues())) {
+            Map<IListedProperty<?>, Comparable<?>> stateValues = MathHelpers
+                .createMap(this.properties.values(), values);
+            states.add(new BlockState(blockIn, ImmutableMap.copyOf(stateValues), unlistedProperties));
         }
 
-        for (BlockState state : list1) {
-            state.buildPropertyValueTable(map2);
-        }
-        this.validStates = ImmutableList.copyOf(list1);
+        this.validStates = ImmutableList.copyOf(states);
+        new FastMap(this.properties.values(), states);
 
-        ImmutableSet.Builder<IUnlistedProperty<?>> builder = ImmutableSet.builder();
-        for (IUnlistedProperty<?> property : unlistedProperties.keySet()) {
-            builder.add(property);
-        }
-        this.unlistedProperties = builder.build();
+        ImmutableSet.Builder<IUnlistedProperty<?>> unlistedBuilder = ImmutableSet.builder();
+        unlistedBuilder.addAll(unlistedProperties.keySet());
+        this.unlistedProperties = unlistedBuilder.build();
     }
 
     public static <T extends Comparable<T>> String validateProperty(Block block, IListedProperty<T> property) {
-        String s = property.getName();
-        if (!NAME_PATTERN.matcher(s)
+        String name = property.getName();
+        if (!NAME_PATTERN.matcher(name)
             .matches()) {
-            throw new IllegalArgumentException("Block: " + block.getClass() + " has invalidly named property: " + s);
-        } else {
-            for (T t : property.getAllowedValues()) {
-                String s1 = property.getName(t);
-
-                if (!NAME_PATTERN.matcher(s1)
-                    .matches()) {
-                    throw new IllegalArgumentException(
-                        "Block: " + block.getClass() + " has property: " + s + " with invalidly named value: " + s1);
-                }
-            }
-
-            return s;
+            throw new IllegalArgumentException("Block: " + block.getClass() + " has invalidly named property: " + name);
         }
+        for (T value : property.getAllowedValues()) {
+            String valueName = property.getName(value);
+            if (!NAME_PATTERN.matcher(valueName)
+                .matches()) {
+                throw new IllegalArgumentException(
+                    "Block: " + block
+                        .getClass() + " has property: " + name + " with invalidly named value: " + valueName);
+            }
+        }
+        return name;
     }
 
     public ImmutableList<IBlockState> getValidStates() {
-        return this.validStates;
+        return validStates;
     }
 
-    private List<Iterable<Comparable<?>>> getAllowedValues() {
-        List<Iterable<Comparable<?>>> list = Lists.newArrayList();
-        ImmutableCollection<IListedProperty<?>> immutablecollection = this.properties.values();
-        UnmodifiableIterator unmodifiableiterator = immutablecollection.iterator();
-        while (unmodifiableiterator.hasNext()) {
-            IListedProperty<?> iproperty = (IListedProperty) unmodifiableiterator.next();
-            list.add(((IListedProperty) iproperty).getAllowedValues());
+    public List<Iterable<Comparable<?>>> getAllowedValues() {
+        List<Iterable<Comparable<?>>> values = Lists.newArrayList();
+        ImmutableCollection<IListedProperty<?>> listedProperties = properties.values();
+        UnmodifiableIterator<IListedProperty<?>> iterator = listedProperties.iterator();
+        while (iterator.hasNext()) {
+            IListedProperty<?> property = iterator.next();
+            values.add((Iterable<Comparable<?>>) property.getAllowedValues());
         }
-        return list;
+        return values;
     }
 
     public IBlockState getBaseState() {
@@ -142,20 +123,20 @@ public class BlockStateContainer {
     }
 
     public Collection<IUnlistedProperty<?>> getUnlistedProperties() {
-        return unlistedProperties;
+        return this.unlistedProperties;
     }
 
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof BlockStateContainer other)) return false;
-        return block.equals(other.block) && properties.equals(other.properties)
-            && unlistedProperties.equals(other.unlistedProperties);
+        return this.block.equals(other.block) && this.properties.equals(other.properties)
+            && this.unlistedProperties.equals(other.unlistedProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(block, properties, unlistedProperties);
+        return Objects.hash(this.block, this.properties, this.unlistedProperties);
     }
 
     @Override
@@ -172,62 +153,40 @@ public class BlockStateContainer {
     public static class Builder {
 
         private final Block block;
-        private final List<IListedProperty<?>> listedproperties = new ArrayList<>();
+        private final List<IListedProperty<?>> listedProperties = new ArrayList<>();
         private final List<IUnlistedProperty<?>> unlistedProperties = new ArrayList<>();
 
         public Builder(Block block) {
-            if (block == null) {
-                throw new IllegalArgumentException("Block cannot be null");
-            }
+            if (block == null) throw new IllegalArgumentException("Block cannot be null");
             this.block = block;
         }
 
         public Builder add(IListedProperty<?> property) {
-            if (property == null) {
-                throw new IllegalArgumentException("Property cannot be null");
-            }
-
-            this.listedproperties.add(property);
+            if (property == null) throw new IllegalArgumentException("Property cannot be null");
+            this.listedProperties.add(property);
             return this;
         }
 
         public Builder add(IListedProperty<?>[] properties) {
-            if (properties == null) {
-                throw new IllegalArgumentException("Properties cannot be null");
-            }
-
-            for (IListedProperty<?> property : properties) {
-                add(property);
-            }
-
+            if (properties == null) throw new IllegalArgumentException("Properties cannot be null");
+            for (IListedProperty<?> property : properties) this.add(property);
             return this;
         }
 
         public Builder add(IUnlistedProperty<?> property) {
-            if (property == null) {
-                throw new IllegalArgumentException("Property cannot be null");
-            }
-
+            if (property == null) throw new IllegalArgumentException("Property cannot be null");
             this.unlistedProperties.add(property);
             return this;
         }
 
         public Builder add(IUnlistedProperty<?>[] properties) {
-            if (properties == null) {
-                throw new IllegalArgumentException("Properties cannot be null");
-            }
-
-            for (IUnlistedProperty<?> property : properties) {
-                add(property);
-            }
-
+            if (properties == null) throw new IllegalArgumentException("Properties cannot be null");
+            for (IUnlistedProperty<?> property : properties) add(property);
             return this;
         }
 
         public Builder add(IProperty<?>... properties) {
-            if (properties == null) {
-                throw new IllegalArgumentException("Properties cannot be null");
-            }
+            if (properties == null) throw new IllegalArgumentException("Properties cannot be null");
             for (IProperty<?> property : properties) {
                 if (property instanceof IUnlistedProperty<?>unlisted) {
                     add(unlisted);
@@ -243,10 +202,10 @@ public class BlockStateContainer {
         }
 
         public BlockStateContainer build() {
-            MinecraftForge.EVENT_BUS.post(new BlockStateContainerEvent.Build(block, this));
+            MinecraftForge.EVENT_BUS.post(new BlockStateContainerEvent.Build(this.block, this));
             return new BlockStateContainer(
                 this.block,
-                this.listedproperties.toArray(new IListedProperty<?>[0]),
+                this.listedProperties.toArray(new IListedProperty<?>[0]),
                 this.unlistedProperties.toArray(new IUnlistedProperty<?>[0]));
         }
     }

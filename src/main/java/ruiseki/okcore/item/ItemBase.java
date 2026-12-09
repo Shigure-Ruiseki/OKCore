@@ -21,6 +21,7 @@ import ruiseki.okcore.helper.LangHelpers;
 public class ItemBase extends Item implements IItemCapability, IItemSharedTag, IItemTooltip {
 
     private final TooltipBuilder tooltipBuilder = new TooltipBuilder();
+    private boolean isModeled = false;
 
     /**
      * Make a new item instance.

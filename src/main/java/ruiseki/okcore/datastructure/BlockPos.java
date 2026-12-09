@@ -16,6 +16,7 @@ import net.minecraft.world.ChunkPosition;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -38,6 +39,13 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
     private static final long X_MASK = (1L << NUM_X_BITS) - 1L;
     private static final long Y_MASK = (1L << NUM_Y_BITS) - 1L;
     private static final long Z_MASK = (1L << NUM_Z_BITS) - 1L;
+
+    private static final int LOCAL_BITS = 4;
+    private static final int LOCAL_MASK = 0xF;
+
+    private static final int LOCAL_Y_SHIFT = 8;
+    private static final int LOCAL_Z_SHIFT = 4;
+    private static final int LOCAL_X_SHIFT = 0;
 
     public BlockPos() {
         super(0, 0, 0);
@@ -84,6 +92,10 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
             Strings.isNullOrEmpty(x) ? 0 : Integer.parseInt(x),
             Strings.isNullOrEmpty(y) ? 0 : Integer.parseInt(y),
             Strings.isNullOrEmpty(z) ? 0 : Integer.parseInt(z));
+    }
+
+    public BlockPos(Chunk chunk, int x, int y, int z) {
+        super((chunk.xPosition << 4) + (x & 15), y, (chunk.zPosition << 4) + (z & 15));
     }
 
     public int getX() {
@@ -340,23 +352,43 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
     }
 
     public BiomeGenBase getBiomeGen(World world) {
-        return world.getBiomeGenForCoords(getX(), getZ());
+        return world.getBiomeGenForCoords(this.getX(), this.getZ());
     }
 
     public void markBlockForUpdate(World world) {
-        world.markBlockForUpdate(getX(), getY(), getZ());
+        world.markBlockForUpdate(this.getX(), this.getY(), this.getZ());
     }
 
     public TileEntity getTileEntity(IBlockAccess world) {
-        return world.getTileEntity(getX(), getY(), getZ());
+        return world.getTileEntity(this.getX(), this.getY(), this.getZ());
     }
 
     public Block getBlock(IBlockAccess world) {
-        return world.getBlock(getX(), getY(), getZ());
+        return world.getBlock(this.getX(), this.getY(), this.getZ());
+    }
+
+    public boolean setBlockToAir(World world) {
+        return world.setBlockToAir(this.getX(), this.getY(), this.getZ());
+    }
+
+    public boolean setBlock(World world, Block block, int meta, int flags) {
+        return world.setBlock(this.getX(), this.getY(), this.getZ(), block, meta, flags);
+    }
+
+    public boolean setBlock(World world, Block block) {
+        return world.setBlock(this.getX(), this.getY(), this.getZ(), block);
     }
 
     public int getBlockMetadata(IBlockAccess world) {
-        return world.getBlockMetadata(getX(), getY(), getZ());
+        return world.getBlockMetadata(this.getX(), this.getY(), this.getZ());
+    }
+
+    public boolean setBlockMetadata(World world, int metadata, int flag) {
+        return world.setBlockMetadataWithNotify(this.getX(), this.getY(), this.getZ(), metadata, flag);
+    }
+
+    public Chunk getChunk(World world) {
+        return world.getChunkFromBlockCoords(this.getX(), this.getZ());
     }
 
     public boolean equals(int x, int y, int z) {
@@ -471,5 +503,39 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
     @Override
     public int compareTo(@NotNull BlockPos o) {
         return compareBlockPos(this, o);
+    }
+
+    /**
+     * Packs local coordinates (0-15) into a short.
+     */
+    public short toLocalShort() {
+        return packLocal(x, y, z);
+    }
+
+    /**
+     * Packs local coordinates (0-15) into a short.
+     */
+    public static short packLocal(int x, int y, int z) {
+        return (short) (((y & LOCAL_MASK) << LOCAL_Y_SHIFT) | ((z & LOCAL_MASK) << LOCAL_Z_SHIFT)
+            | ((x & LOCAL_MASK) << LOCAL_X_SHIFT));
+    }
+
+    /**
+     * Unpacks a short into a local BlockPos.
+     */
+    public static BlockPos fromLocalShort(short packed) {
+        return new BlockPos(unpackLocalX(packed), unpackLocalY(packed), unpackLocalZ(packed));
+    }
+
+    public static int unpackLocalX(short packed) {
+        return packed & LOCAL_MASK;
+    }
+
+    public static int unpackLocalY(short packed) {
+        return (packed >>> LOCAL_Y_SHIFT) & LOCAL_MASK;
+    }
+
+    public static int unpackLocalZ(short packed) {
+        return (packed >>> LOCAL_Z_SHIFT) & LOCAL_MASK;
     }
 }

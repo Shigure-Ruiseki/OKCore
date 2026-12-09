@@ -19,6 +19,7 @@ import org.jetbrains.annotations.NotNull;
 import ruiseki.okcore.helper.CapabilityHelpers;
 import ruiseki.okcore.helper.TileHelpers;
 import ruiseki.okcore.item.IItemCooldown;
+import ruiseki.okcore.item.IItemModelInfo;
 import ruiseki.okcore.item.IItemToggle;
 import ruiseki.okcore.item.ItemBase;
 import ruiseki.okcore.item.UseCooldown;
@@ -27,7 +28,7 @@ import ruiseki.okcore.tag.Registries;
 import ruiseki.okcore.tag.TagKey;
 import ruiseki.okcore.tag.TagManager;
 
-public class ItemInventoryTest extends ItemBase implements IItemCooldown, IItemToggle {
+public class ItemInventoryTest extends ItemBase implements IItemCooldown, IItemToggle, IItemModelInfo {
 
     public ItemInventoryTest() {
         super();

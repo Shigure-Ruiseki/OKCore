@@ -15,7 +15,7 @@ import ruiseki.okcore.datastructure.LazyOptional;
 /**
  * Equivalent of capability providers for blocks that do not have a TileEntity / internal state.
  * Register a provider at {@link BlockCapabilities}.
- * 
+ *
  * @author rubensworks
  */
 public interface IBlockCapabilityProvider {
@@ -34,6 +34,6 @@ public interface IBlockCapabilityProvider {
      * @return A LazyOptional containing the requested capability instance, or LazyOptional.empty() if unsupported.
      */
     @Nonnull
-    <T> LazyOptional<T> getCapability(@Nonnull BlockState blockState, @Nonnull Capability<T> capability,
+    <T> LazyOptional<T> getCapability(@Nullable BlockState blockState, @Nonnull Capability<T> capability,
         @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nullable ForgeDirection side);
 }

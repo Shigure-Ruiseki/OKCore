@@ -21,9 +21,15 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import ruiseki.okcore.datastructure.LazyOptional;
+import com.gtnewhorizon.gtnhlib.capability.CapabilityProvider;
+import com.gtnewhorizon.gtnhlib.capability.item.ItemSink;
+import com.gtnewhorizon.gtnhlib.capability.item.ItemSource;
 
-public interface ICapabilityProvider {
+import ruiseki.okcore.datastructure.LazyOptional;
+import ruiseki.okcore.item.capability.CapabilityItemHandler;
+import ruiseki.okcore.item.handler.ItemHandlerItemIO;
+
+public interface ICapabilityProvider extends CapabilityProvider {
 
     ICapabilityProvider EMPTY = new ICapabilityProvider() {
 
@@ -54,5 +60,15 @@ public interface ICapabilityProvider {
     @NotNull
     default <T> LazyOptional<T> getCapability(@NotNull final Capability<T> cap) {
         return getCapability(cap, null);
+    }
+
+    @Override
+    default @Nullable <T> T getCapability(@NotNull Class<T> capability, @NotNull ForgeDirection side) {
+        if (capability == ItemSource.class || capability == ItemSink.class) {
+            return this.getCapability(CapabilityItemHandler.ITEM_HANDLER, side)
+                .map(handler -> capability.cast(new ItemHandlerItemIO(handler)))
+                .orElse(null);
+        }
+        return null;
     }
 }

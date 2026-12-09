@@ -14,12 +14,18 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 import ruiseki.okcore.block.BlockTile;
-import ruiseki.okcore.block.property.IBlockPropertyProvider;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.IBlockStateNative;
+import ruiseki.okcore.block.state.property.IListedProperty;
+import ruiseki.okcore.block.state.property.IUnlistedProperty;
 import ruiseki.okcore.config.ConfigurableType;
 import ruiseki.okcore.config.extendedconfig.BlockConfig;
 import ruiseki.okcore.config.extendedconfig.ExtendedConfig;
+import ruiseki.okcore.helper.BlockStateHelpers;
 
 /**
  * The action used for {@link BlockConfig}.
@@ -152,8 +158,18 @@ public class BlockAction extends ConfigurableTypeAction<BlockConfig, Block> {
                 eConfig.getSubUniqueName());
         }
 
-        if (block instanceof IBlockPropertyProvider provider) {
-            provider.registerProperties();
+        if (block instanceof IBlockStateNative provider) {
+            BlockStateContainer container = provider.getStateContainer();
+            for (IListedProperty<?> prop : container.getProperties()) {
+                if (prop instanceof BlockProperty<?>blockProperty) {
+                    BlockStateHelpers.registerGTNHProperty(container.getBlock(), blockProperty);
+                }
+            }
+            for (IUnlistedProperty<?> prop : container.getUnlistedProperties()) {
+                if (prop instanceof BlockProperty<?>blockProperty) {
+                    BlockStateHelpers.registerGTNHProperty(container.getBlock(), blockProperty);
+                }
+            }
         }
 
         if (eConfig.getOreDictionaryId() != null) {

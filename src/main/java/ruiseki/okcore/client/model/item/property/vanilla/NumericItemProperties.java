@@ -10,7 +10,7 @@ import ruiseki.okcore.client.model.item.property.IItemModelProperty;
 import ruiseki.okcore.helper.EntityHelpers;
 import ruiseki.okcore.helper.ItemHelpers;
 
-public final class NumericItemProperties {
+public class NumericItemProperties {
 
     private NumericItemProperties() {}
 

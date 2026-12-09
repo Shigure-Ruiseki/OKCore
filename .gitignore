@@ -1,6 +1,7 @@
 .gradle
 .settings
 /.idea/
+/.openidea/
 /.vscode/
 /run/
 /build/

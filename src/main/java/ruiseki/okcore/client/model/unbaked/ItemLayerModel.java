@@ -47,8 +47,8 @@ public final class ItemLayerModel {
     private static final float LAYER_Z_OFFSET = 2.0e-3f;
     private static final float LAYER_SIDE_OFFSET = 1.0e-4f;
     private static final float SIDE_EPSILON = 1.0e-2f;
-    private static final float SIDE_Z_EXPAND = 2.0e-3f / 16f;
-    private static final float SIDE_SPAN_EXPAND = 2.0e-3f / 16f;
+    private static final float SIDE_Z_EXPAND = 0.007f / 16f;
+    private static final float SIDE_SPAN_EXPAND = 0.007f / 16f;
 
     private static final Matrix4fc IDENTITY = new Matrix4f();
     private static final ForgeDirection[] HORIZONTAL_SIDES = { ForgeDirection.UP, ForgeDirection.DOWN };
@@ -108,10 +108,9 @@ public final class ItemLayerModel {
 
     private static void bakeSprite(LayerContext ctx, SpriteAnalysis analysis) {
         FaceData faceData = analysis.getFaceData();
-        boolean translucent = analysis.isTranslucent();
 
-        bakeHorizontalSides(ctx, faceData, translucent);
-        bakeVerticalSides(ctx, faceData, translucent);
+        bakeHorizontalSides(ctx, faceData);
+        bakeVerticalSides(ctx, faceData);
         buildFrontBack(ctx, faceData);
     }
 
@@ -119,7 +118,7 @@ public final class ItemLayerModel {
     // Side quads
     // ---------------------------------------------------------------------
 
-    private static void bakeHorizontalSides(LayerContext ctx, FaceData faceData, boolean translucent) {
+    private static void bakeHorizontalSides(LayerContext ctx, FaceData faceData) {
         int width = ctx.sprite.getIconWidth();
         int height = ctx.sprite.getIconHeight();
 
@@ -127,39 +126,23 @@ public final class ItemLayerModel {
             int offset = side == ForgeDirection.DOWN ? 1 : 0;
 
             for (int v = 0; v < height; v++) {
-                if (!translucent) {
-                    int start = -1;
-                    int end = -1;
+                int start = -1;
 
-                    for (int u = 0; u < width; u++) {
-                        if (faceData.get(side, u, v)) {
-                            if (start < 0) start = u;
-                            end = u + 1;
-                        }
-                    }
+                for (int u = 0; u <= width; u++) {
+                    boolean face = u < width && faceData.get(side, u, v);
 
-                    if (start >= 0) {
-                        buildSideQuad(ctx, side, start, v + offset, end - start);
-                    }
-                } else {
-                    int start = -1;
-
-                    for (int u = 0; u <= width; u++) {
-                        boolean face = u < width && faceData.get(side, u, v);
-
-                        if (face && start < 0) {
-                            start = u;
-                        } else if (!face && start >= 0) {
-                            buildSideQuad(ctx, side, start, v + offset, u - start);
-                            start = -1;
-                        }
+                    if (face && start < 0) {
+                        start = u;
+                    } else if (!face && start >= 0) {
+                        buildSideQuad(ctx, side, start, v + offset, u - start);
+                        start = -1;
                     }
                 }
             }
         }
     }
 
-    private static void bakeVerticalSides(LayerContext ctx, FaceData faceData, boolean translucent) {
+    private static void bakeVerticalSides(LayerContext ctx, FaceData faceData) {
         int width = ctx.sprite.getIconWidth();
         int height = ctx.sprite.getIconHeight();
 
@@ -167,32 +150,16 @@ public final class ItemLayerModel {
             int offset = side == ForgeDirection.EAST ? 1 : 0;
 
             for (int u = 0; u < width; u++) {
-                if (!translucent) {
-                    int start = -1;
-                    int end = -1;
+                int start = -1;
 
-                    for (int v = 0; v < height; v++) {
-                        if (faceData.get(side, u, v)) {
-                            if (start < 0) start = v;
-                            end = v + 1;
-                        }
-                    }
+                for (int v = 0; v <= height; v++) {
+                    boolean face = v < height && faceData.get(side, u, v);
 
-                    if (start >= 0) {
-                        buildSideQuad(ctx, side, u + offset, start, end - start);
-                    }
-                } else {
-                    int start = -1;
-
-                    for (int v = 0; v <= height; v++) {
-                        boolean face = v < height && faceData.get(side, u, v);
-
-                        if (face && start < 0) {
-                            start = v;
-                        } else if (!face && start >= 0) {
-                            buildSideQuad(ctx, side, u + offset, start, v - start);
-                            start = -1;
-                        }
+                    if (face && start < 0) {
+                        start = v;
+                    } else if (!face && start >= 0) {
+                        buildSideQuad(ctx, side, u + offset, start, v - start);
+                        start = -1;
                     }
                 }
             }

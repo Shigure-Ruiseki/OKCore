@@ -12,18 +12,26 @@ import com.gtnewhorizon.gtnhlib.client.model.loading.ModelDeserializer.Position.
 import com.gtnewhorizon.gtnhlib.client.model.loading.ResourceLoc;
 import com.gtnewhorizon.gtnhlib.client.model.unbaked.JSONModel;
 
-@Mixin(JSONModel.class)
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+
+@Mixin(value = JSONModel.class, remap = false)
 public interface JSONModelAccessor {
 
-    @Accessor(value = "parentId", remap = false)
+    @Accessor("parentId")
     ResourceLoc.ModelLoc getParentId();
 
-    @Accessor(value = "useAO", remap = false)
+    @Accessor("useAO")
     boolean isUseAO();
 
-    @Accessor(value = "display", remap = false)
+    @Accessor("display")
     Map<Position, ModelDisplay> getDisplay();
 
-    @Accessor(value = "elements", remap = false)
+    @Accessor("elements")
     List<ModelElement> getElements();
+
+    @Accessor("renderType")
+    String getRenderType();
+
+    @Accessor("textures")
+    Object2ObjectMap<String, String> getTextures();
 }

@@ -6,6 +6,8 @@ import net.minecraft.server.MinecraftServer;
 
 import org.apache.logging.log4j.Level;
 
+import com.falsepattern.chunk.api.DataRegistry;
+import com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import cpw.mods.fml.common.Mod;
@@ -20,7 +22,10 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 import cpw.mods.fml.common.event.FMLServerStoppingEvent;
 import ruiseki.okcore.addon.waila.BlockProvider;
+import ruiseki.okcore.block.state.BSSDataManager;
 import ruiseki.okcore.capabilities.CapabilityManager;
+import ruiseki.okcore.client.model.item.property.ItemModelProperties;
+import ruiseki.okcore.command.CommandBlockState;
 import ruiseki.okcore.command.CommandDatapack;
 import ruiseki.okcore.config.ConfigHandler;
 import ruiseki.okcore.data.DatapackLoader;
@@ -74,9 +79,8 @@ public class OKCore extends ModBaseVersionable {
 
     @Override
     protected LiteralArgumentBuilder<ICommandSender> constructBaseCommand(MinecraftServer server) {
-        LiteralArgumentBuilder<ICommandSender> root = super.constructBaseCommand(server);
-        root.then(new CommandDatapack(this, server).make());
-        return root;
+        return super.constructBaseCommand(server).then(new CommandDatapack(this, server).make())
+            .then(new CommandBlockState(this).make());
     }
 
     @Override
@@ -97,6 +101,11 @@ public class OKCore extends ModBaseVersionable {
         CraftingHelpers.load();
         SmeltingHelpers.load();
 
+        if (MinecraftHelpers.isClientSide()) {
+            ModelRegistry.registerModid(Reference.MOD_ID);
+            ItemModelProperties.load();
+        }
+
         if (Mods.Waila.isModLoaded()) {
             BlockProvider.init();
         }
@@ -107,6 +116,9 @@ public class OKCore extends ModBaseVersionable {
     public void init(FMLInitializationEvent event) {
         ForgeRegistryManager.fireRegistryEvents();
         super.init(event);
+
+        // Run After ChunkAPI
+        DataRegistry.registerDataManager(new BSSDataManager(), 1);
     }
 
     @Override

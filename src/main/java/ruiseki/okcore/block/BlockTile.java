@@ -1,7 +1,6 @@
 package ruiseki.okcore.block;
 
 import java.util.ArrayList;
-import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
@@ -18,11 +17,10 @@ import net.minecraft.world.World;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
-
-import lombok.experimental.Delegate;
-import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
-import ruiseki.okcore.block.property.IBlockPropertyProvider;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.IBlockStateNative;
+import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.MinecraftHelpers;
 import ruiseki.okcore.helper.TileHelpers;
@@ -31,16 +29,14 @@ import ruiseki.okcore.item.IInformationProvider;
 import ruiseki.okcore.tileentity.TileEntityNBTStorage;
 import ruiseki.okcore.tileentity.TileEntityOK;
 
-public class BlockTile extends BlockContainer
-    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider {
+public class BlockTile extends BlockContainer implements IBlockGui, IBlockStateNative, IInformationProvider {
 
-    protected Random random;
+    private final BlockStateContainer stateContainer;
+    private IBlockState defaultBlockState;
+
     private Class<? extends TileEntityOK> tileEntity;
 
     private boolean rotatable;
-
-    @Delegate
-    protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 
     /**
      * Make a new blockState instance.
@@ -50,14 +46,38 @@ public class BlockTile extends BlockContainer
      */
     public BlockTile(Material material, Class<? extends TileEntityOK> tileEntity) {
         super(material);
-        this.random = new Random();
         this.tileEntity = tileEntity;
         setHardness(5F);
         setStepSound(Block.soundTypePiston);
+
+        BlockStateContainer.Builder builder = new BlockStateContainer.Builder(this);
+        this.createBlockStateDefinition(builder);
+        this.stateContainer = builder.build();
+        this.registerDefaultState(this.stateContainer.getBaseState());
     }
 
     @Override
-    public IGuiConstructor getGuiProvider(BlockState blockState, World world, BlockPos blockPos) {
+    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        builder.add(MetaProperty.INSTANCE);
+    }
+
+    @Override
+    public BlockStateContainer getStateContainer() {
+        return this.stateContainer;
+    }
+
+    @Override
+    public void registerDefaultState(IBlockState state) {
+        this.defaultBlockState = state;
+    }
+
+    @Override
+    public IBlockState getDefaultState() {
+        return this.defaultBlockState;
+    }
+
+    @Override
+    public IGuiConstructor getGuiProvider(IBlockState blockState, World world, BlockPos blockPos) {
         return TileHelpers.getSafeTile(world, blockPos, IGuiConstructor.class);
     }
 

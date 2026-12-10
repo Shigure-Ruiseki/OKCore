@@ -27,8 +27,6 @@ public final class BlockStateGameTests {
     private static final BooleanProperty MISSING = BooleanProperty.create("missing");
     private static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 2);
 
-    private BlockStateGameTests() {}
-
     @GameTest(timeoutTicks = 40)
     public static void createsEveryListedPropertyCombination(GameTestHelper helper) {
         BlockStateContainer container = createContainer();
@@ -71,7 +69,9 @@ public final class BlockStateGameTests {
 
     @GameTest(timeoutTicks = 40)
     public static void lazilyBuildsStableCompatibilityProperties(GameTestHelper helper) {
-        IBlockState state = createContainer().getValidStates().get(5);
+        IBlockState state = createContainer().getBaseState()
+            .withProperty(ACTIVE, true)
+            .withProperty(LEVEL, 2);
 
         helper.assertEquals(2, state.getPropertyKeys().size());
         helper.assertTrue(state.getPropertyKeys().contains(ACTIVE));

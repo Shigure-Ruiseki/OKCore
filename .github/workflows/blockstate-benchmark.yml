@@ -41,14 +41,14 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Run FastMap benchmark
-        run: ./gradlew --no-daemon fastMapBenchmark
-
-      - name: Run BlockStateStorage benchmark
-        run: ./gradlew --no-daemon blockStateStorageBenchmark
-
-      - name: Run BlockStateContainer benchmark
-        run: ./gradlew --no-daemon blockStateContainerBenchmark
+      - name: Run benchmarks
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p build/benchmark-results
+          ./gradlew --no-daemon fastMapBenchmark 2>&1 | tee build/benchmark-results/fast-map.log
+          ./gradlew --no-daemon blockStateStorageBenchmark 2>&1 | tee build/benchmark-results/block-state-storage.log
+          ./gradlew --no-daemon blockStateContainerBenchmark 2>&1 | tee build/benchmark-results/block-state-container.log
 
       - name: Upload benchmark reports
         if: always()
@@ -56,6 +56,7 @@ jobs:
         with:
           name: blockstate-benchmarks-${{ inputs.benchmark_ref }}-${{ github.run_number }}
           path: |
+            build/benchmark-results/**
             build/reports/**
             build/test-results/**
           if-no-files-found: warn

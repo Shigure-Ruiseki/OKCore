@@ -46,3 +46,12 @@ tasks.register("blockStateStorageBenchmark", JavaExec) {
     mainClass = "ruiseki.okcore.block.state.BlockStateStorageBenchmark"
     jvmArgs "-Djol.magicFieldOffset=true"
 }
+
+tasks.register("blockStateContainerBenchmark", JavaExec) {
+    group = "verification"
+    description = "Benchmarks complete BlockStateContainer construction, retained memory, and state access."
+    dependsOn tasks.named("testClasses")
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = "ruiseki.okcore.block.state.BlockStateContainerBenchmark"
+    jvmArgs "-Djol.magicFieldOffset=true"
+}

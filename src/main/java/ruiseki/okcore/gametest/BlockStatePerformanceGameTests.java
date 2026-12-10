@@ -21,6 +21,7 @@ import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.property.IListedProperty;
+import ruiseki.okcore.block.state.property.IUnlistedProperty;
 import ruiseki.okcore.block.state.property.listed.BooleanProperty;
 import ruiseki.okcore.block.state.property.listed.IntegerProperty;
 
@@ -42,8 +43,6 @@ public final class BlockStatePerformanceGameTests {
     private static final String RESULTS_FILE = "okcore-blockstate-game-benchmarks.csv";
 
     private static volatile Object blackhole;
-
-    private BlockStatePerformanceGameTests() {}
 
     /**
      * This benchmark is skipped during ordinary GameTest runs. CI opts in explicitly using
@@ -140,9 +139,8 @@ public final class BlockStatePerformanceGameTests {
     }
 
     private static BlockStateContainer createContainer(IListedProperty<?>[] properties) {
-        return new BlockStateContainer.Builder(Blocks.stone)
-            .add(properties)
-            .build();
+        // Use the direct constructor so the measurement excludes Builder and Forge event-bus overhead.
+        return new BlockStateContainer(Blocks.stone, properties, new IUnlistedProperty<?>[0]);
     }
 
     private static double medianBuildNs(Scenario scenario) {

@@ -24,9 +24,8 @@ import ruiseki.okcore.datastructure.LazyOptional;
 import ruiseki.okcore.event.OKEventFactory;
 
 @Mixin(Entity.class)
-@Implements({ @Interface(iface = ICapabilitySerializable.class, prefix = "okcorecap$"),
-    @Interface(iface = ICapabilityInternal.class, prefix = "okcoreinternal$") })
-public abstract class MixinEntityCap {
+@Implements(@Interface(iface = ICapabilityInternal.class, prefix = "okcoreinternal$"))
+public abstract class MixinEntityCap implements ICapabilitySerializable {
 
     @Unique
     private CapabilityDispatcher okcore$capabilities;
@@ -66,20 +65,20 @@ public abstract class MixinEntityCap {
         }
     }
 
-    public <T> @NotNull LazyOptional<T> okcorecap$getCapability(@NotNull Capability<T> capability,
+    public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
         @Nullable ForgeDirection facing) {
         return this.okcore$capabilities == null ? LazyOptional.empty()
-            : this.okcore$capabilities.getCapability(capability, facing);
+            : this.okcore$capabilities.okcore$getCapability(capability, facing);
     }
 
-    public NBTTagCompound okcorecap$serializeNBT() {
+    public NBTTagCompound serializeNBT() {
         NBTTagCompound tag = new NBTTagCompound();
         this.okcore$getThis()
             .writeToNBT(tag);
         return tag;
     }
 
-    public void okcorecap$deserializeNBT(NBTTagCompound tag) {
+    public void deserializeNBT(NBTTagCompound tag) {
         this.okcore$getThis()
             .readFromNBT(tag);
     }

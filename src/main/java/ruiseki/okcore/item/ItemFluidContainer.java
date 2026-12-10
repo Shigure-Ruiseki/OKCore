@@ -29,7 +29,7 @@ public class ItemFluidContainer extends ItemBase implements IFluidContainerItem 
     }
 
     @Override
-    public ICapabilityProvider initCapabilities(@Nonnull ItemStack stack, @Nullable NBTTagCompound nbt) {
+    public ICapabilityProvider okcore$initCapabilities(@Nonnull ItemStack stack, @Nullable NBTTagCompound nbt) {
         return new FluidHandlerItemStack(stack, capacity);
     }
 

@@ -17,12 +17,14 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 
 import ruiseki.okcore.block.state.property.IListedProperty;
 import ruiseki.okcore.block.state.property.IProperty;
 import ruiseki.okcore.block.state.property.IUnlistedProperty;
 import ruiseki.okcore.datastructure.BlockPos;
+import ruiseki.okcore.datastructure.fastmap.FastMap;
 import ruiseki.okcore.helper.Helpers;
 
 public class BlockState implements IBlockState {
@@ -36,9 +38,15 @@ public class BlockState implements IBlockState {
     private volatile ImmutableMap<IListedProperty<?>, Comparable<?>> properties;
     private final ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties;
 
-    private FastMap fastMap;
+    private FastMap<BlockState> fastMap;
     private int fastMapIndex = -1;
     private final IBlockState cleanState;
+
+    BlockState(Block blockIn, ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties) {
+        this.block = blockIn;
+        this.unlistedProperties = unlistedProperties;
+        this.cleanState = this;
+    }
 
     BlockState(Block blockIn, ImmutableMap<IListedProperty<?>, Comparable<?>> propertiesIn,
         ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties) {
@@ -48,7 +56,7 @@ public class BlockState implements IBlockState {
         this.cleanState = this;
     }
 
-    public BlockState(Block blockIn, FastMap fastMap, int fastMapIndex,
+    public BlockState(Block blockIn, FastMap<BlockState> fastMap, int fastMapIndex,
         ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties, IBlockState clean) {
         this.block = blockIn;
         this.fastMap = fastMap;
@@ -57,19 +65,9 @@ public class BlockState implements IBlockState {
         this.cleanState = clean == null ? this : clean;
     }
 
-    public void initializeFastMap(FastMap fastMap, int index) {
+    public void initializeFastMap(FastMap<BlockState> fastMap, int index) {
         this.fastMap = fastMap;
         this.fastMapIndex = index;
-        // The constructor map was only needed to calculate the initial index.
-        this.properties = null;
-    }
-
-    ImmutableMap<IListedProperty<?>, Comparable<?>> getInitialProperties() {
-        ImmutableMap<IListedProperty<?>, Comparable<?>> initial = this.properties;
-        if (initial == null) {
-            throw new IllegalStateException("Initial properties have already been compacted");
-        }
-        return initial;
     }
 
     public boolean hasListedProperties() {
@@ -86,7 +84,7 @@ public class BlockState implements IBlockState {
 
     @Override
     public Collection<IProperty<?>> getPropertyKeys() {
-        return this.fastMap.getPropertyKeys();
+        return ImmutableList.<IProperty<?>>copyOf(this.fastMap.getPropertyKeys());
     }
 
     @Override
@@ -102,17 +100,12 @@ public class BlockState implements IBlockState {
 
     @Override
     public <T extends Comparable<T>, V extends T> IBlockState withProperty(IListedProperty<T> property, V value) {
-        int propertyIndex = this.fastMap.getPropertyIndex(property);
-        if (propertyIndex < 0) {
-            throw new IllegalArgumentException(
-                "Cannot set property " + property + " as it does not exist in " + this.block);
-        }
-
-        int currentValueIndex = this.fastMap.getValueIndex(this.fastMapIndex, propertyIndex);
-        if (this.fastMap.isValue(propertyIndex, currentValueIndex, value)) return this;
-
-        BlockState neighbor = this.fastMap.with(this.fastMapIndex, propertyIndex, currentValueIndex, value);
+        BlockState neighbor = this.fastMap.with(this.fastMapIndex, property, value);
         if (neighbor == null) {
+            if (this.fastMap.getPropertyIndex(property) < 0) {
+                throw new IllegalArgumentException(
+                    "Cannot set property " + property + " as it does not exist in " + this.block);
+            }
             throw new IllegalArgumentException(
                 "Cannot set property " + property
                     + " to "

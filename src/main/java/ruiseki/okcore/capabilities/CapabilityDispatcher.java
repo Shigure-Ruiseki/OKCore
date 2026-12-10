@@ -77,9 +77,9 @@ public class CapabilityDispatcher implements INBTSerializable, ICapabilityProvid
     }
 
     @Override
-    public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable ForgeDirection side) {
+    public <T> LazyOptional<T> okcore$getCapability(Capability<T> cap, @Nullable ForgeDirection side) {
         for (ICapabilityProvider c : caps) {
-            LazyOptional<T> ret = c.getCapability(cap, side);
+            LazyOptional<T> ret = c.okcore$getCapability(cap, side);
             // noinspection ConstantConditions
             if (ret == null) {
                 throw new RuntimeException(

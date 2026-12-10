@@ -1,13 +1,14 @@
-
 name: Build and test
 
 on:
   pull_request:
     branches: [ master, main, pre ]
   push:
-    branches: [ master, main, pre ]
+    branches: [ master, main, pre, native-blockstates ]
 
 jobs:
   build-and-test:
     uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/build-and-test.yml@master
+    with:
+      horizonqa: true
     secrets: inherit

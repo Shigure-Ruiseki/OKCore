@@ -30,6 +30,11 @@ public abstract class AbstractListedProperty<T extends Comparable<T>> implements
 
     protected AbstractListedProperty(String name, Class<T> type, Collection<T> allowedValues,
         Function<T, String> nameProvider) {
+        this(name, type, allowedValues, nameProvider, false);
+    }
+
+    protected AbstractListedProperty(String name, Class<T> type, Collection<T> allowedValues,
+        Function<T, String> nameProvider, boolean allowedValuesImmutable) {
         this.name = Objects.requireNonNull(name, "name");
         this.type = Objects.requireNonNull(type, "type");
 
@@ -62,7 +67,8 @@ public abstract class AbstractListedProperty<T extends Comparable<T>> implements
         }
 
         this.valuesByName = Collections.unmodifiableMap(values);
-        this.allowedValues = Collections.unmodifiableList(new ArrayList<>(values.values()));
+        this.allowedValues = allowedValuesImmutable ? List.copyOf(allowedValues)
+            : Collections.unmodifiableList(new ArrayList<>(values.values()));
     }
 
     @Override

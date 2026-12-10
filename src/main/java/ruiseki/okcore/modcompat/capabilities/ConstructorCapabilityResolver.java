@@ -41,7 +41,7 @@ public class ConstructorCapabilityResolver<K, V> implements ICapabilityResolver 
             if (!cachedOptional.isPresent()) {
                 ICapabilityProvider provider = constructor.createProvider(keyObject, valueObject);
                 if (provider != null) {
-                    cachedOptional = provider.getCapability(capability, side);
+                    cachedOptional = provider.okcore$getCapability(capability, side);
                 } else {
                     cachedOptional = LazyOptional.empty();
                 }

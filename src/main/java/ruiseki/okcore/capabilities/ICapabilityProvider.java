@@ -34,7 +34,8 @@ public interface ICapabilityProvider extends CapabilityProvider {
     ICapabilityProvider EMPTY = new ICapabilityProvider() {
 
         @Override
-        public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable ForgeDirection side) {
+        public @NotNull <T> LazyOptional<T> okcore$getCapability(@NotNull Capability<T> cap,
+            @Nullable ForgeDirection side) {
             return LazyOptional.empty();
         }
     };
@@ -51,21 +52,21 @@ public interface ICapabilityProvider extends CapabilityProvider {
      * @return The requested an optional holding the requested capability.
      */
     @NotNull
-    <T> LazyOptional<T> getCapability(@NotNull final Capability<T> cap, final @Nullable ForgeDirection side);
+    <T> LazyOptional<T> okcore$getCapability(@NotNull final Capability<T> cap, final @Nullable ForgeDirection side);
 
     /**
      * Purely added as a bouncer to sided version, to make modders stop complaining about calling with a null value.
      * This should never be OVERRIDDEN, modders should only ever implement the sided version.
      */
     @NotNull
-    default <T> LazyOptional<T> getCapability(@NotNull final Capability<T> cap) {
-        return getCapability(cap, null);
+    default <T> LazyOptional<T> okcore$getCapability(@NotNull final Capability<T> cap) {
+        return okcore$getCapability(cap, null);
     }
 
     @Override
     default @Nullable <T> T getCapability(@NotNull Class<T> capability, @NotNull ForgeDirection side) {
         if (capability == ItemSource.class || capability == ItemSink.class) {
-            return this.getCapability(CapabilityItemHandler.ITEM_HANDLER, side)
+            return this.okcore$getCapability(CapabilityItemHandler.ITEM_HANDLER, side)
                 .map(handler -> capability.cast(new ItemHandlerItemIO(handler)))
                 .orElse(null);
         }

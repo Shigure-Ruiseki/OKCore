@@ -49,7 +49,7 @@ public class IngredientComponentStorageWrapperHandlerEnergyStorage
     @Override
     public LazyOptional<IEnergyStorage> getStorage(ICapabilityProvider capabilityProvider,
         @Nullable ForgeDirection facing) {
-        return capabilityProvider.getCapability(CapabilityEnergy.ENERGY, facing);
+        return capabilityProvider.okcore$getCapability(CapabilityEnergy.ENERGY, facing);
     }
 
     @Override

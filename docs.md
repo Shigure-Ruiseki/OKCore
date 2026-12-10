@@ -1,0 +1,106 @@
+# OKCore Documentation
+
+## About
+
+Standalone core mod/library for Minecraft 1.7.10. OKCore is designed to be reused by other mods and modpacks without being tied to a specific mod ecosystem.
+
+## Requirements
+
+- Minecraft `1.7.10`
+- Forge `10.13.4.1614`
+- [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) `>= 0.11.58`
+- [ChunkAPI](https://github.com/LegacyModdingMC/ChunkAPI) `>= 0.8.0`
+
+Optional integrations include Controlling, Waila, NEI, ModularUI, Baubles-Expanded, EnderIO, Botania, TConstruct, ThermalFoundation, MineFactory Reloaded, Mekanism, Big Reactors, Actually Additions, and Draconic Evolution.
+
+## Features
+
+### Datapacks, recipes, and tags
+
+- Load data from world datapacks and mod jars.
+- Shaped, shapeless, smelting, custom-output, conditional, NBT, tag, and ore-dictionary recipe support.
+- Typed recipe manager, matcher, database, serializers, `ResourceKey`, and `TagKey` APIs.
+- Server-to-client recipe and tag synchronization.
+- Datapack list, enable, disable, and reload commands.
+
+See [Datapacks, Recipes, and Tags](docs/datapack-recipes-tags.md).
+
+### Events
+
+- Datapack/reload and recipe registration/update events.
+- Generic capability attachment events.
+- Player interaction, entity, climbing, ghast targeting, XP, and level events.
+- GUI, slot, tooltip, item-render, keyboard, mouse, and resource-reload events.
+- `OKHooks` and `OKEventFactory` for event dispatch and capability gathering.
+
+See [Events](docs/events.md).
+
+### Capabilities
+
+- Capability injection for entities, item stacks, chunks, and tile entities.
+- Basic and side-aware capability resolvers.
+- Capability constructor/provider registration for mod compatibility.
+
+### NBT and persistence
+
+- `NBTPersist` serialization for objects and components.
+- NBT providers for tile entities and world saved data.
+- World storage, global counters, dirty tracking, and tile-entity storage helpers.
+
+### Networking
+
+- `PacketBase`, `PacketHandler`, `PacketCodec`, and `ExtendedBuffer`.
+- Typed/field-based serialization.
+- Packets for config, recipe/tag sync, GUI, permissions, cooldowns, sounds, and item/entity interaction.
+
+### Configuration
+
+- Forge config handler and property framework.
+- Extended configuration for blocks, items, fluids, entities, mobs, potions, recipes, GUIs, and capabilities.
+- Property callbacks and Forge config GUI support.
+
+### Registries and block states
+
+- Deferred Forge registration with `DeferredRegister`, `RegistryObject`, and `RegistryBuilder`.
+- Central registry management through `ForgeRegistryManager`.
+- Optimized block-state storage, lookup, transitions, mixed-radix states, and immutable views.
+- ChunkAPI block-state data-manager integration.
+- Block-state correctness tests and development-server performance benchmarks.
+
+### GUI, client, and items
+
+- ModularUI components, slots, and synchronized item/fluid values.
+- Item transfer, fluid containers, buckets, cooldowns, and weighted stacks.
+- Particles, renderers, model properties, textures, tooltips, and resource reload helpers.
+- Optional NEI/Waila/client compatibility.
+
+### World generation and JSON
+
+- Retro-generation registry.
+- Extended minable and gas-pocket generators.
+- JSON readers/writers for block, item, and fluid materials.
+
+### Commands and utilities
+
+- Brigadier command base through `CommandMod`.
+- `/okcore datapack ...` management commands.
+- Block-state inspection command.
+- Helpers for crafting, smelting, inventory, language, Minecraft, NBT, and world operations.
+
+## Package overview
+
+```text
+ruiseki.okcore/
+├── capabilities/  client/       command/       config/
+├── data/          event/        helper/        init/
+├── item/          json/         mixins/        modcompat/
+├── network/       persist/      recipe/        registries/
+├── tag/           tileentity/   tracking/      world/
+```
+
+## Related files
+
+- [README](README.md)
+- [Events guide](docs/events.md)
+- [Datapacks, Recipes, and Tags guide](docs/datapack-recipes-tags.md)
+- [License](LICENSE)

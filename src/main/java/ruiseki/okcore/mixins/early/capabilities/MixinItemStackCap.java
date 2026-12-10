@@ -29,10 +29,9 @@ import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.item.IItemStackCap;
 
 @Mixin(ItemStack.class)
-@Implements({ @Interface(iface = ICapabilitySerializable.class, prefix = "okcorecap$"),
-    @Interface(iface = ICapabilityInternal.class, prefix = "okcoreinternal$"),
+@Implements({ @Interface(iface = ICapabilityInternal.class, prefix = "okcoreinternal$"),
     @Interface(iface = IItemStackCap.class, prefix = "okcorenbtcap$") })
-public abstract class MixinItemStackCap {
+public abstract class MixinItemStackCap implements ICapabilitySerializable {
 
     @Unique
     private static final String OKCORE_CAPS_KEY = "OKCaps";
@@ -63,7 +62,7 @@ public abstract class MixinItemStackCap {
 
         ICapabilityProvider provider = null;
         if (item instanceof IItemCapability capItem) {
-            provider = capItem.initCapabilities(stack, this.okcore$capNBT);
+            provider = capItem.okcore$initCapabilities(stack, this.okcore$capNBT);
         }
 
         CapabilityDispatcher dispatcher = OKEventFactory
@@ -136,20 +135,20 @@ public abstract class MixinItemStackCap {
      */
 
     @NotNull
-    public <T> LazyOptional<T> okcorecap$getCapability(@NotNull Capability<T> capability,
+    public <T> LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
         @Nullable ForgeDirection facing) {
         this.okcore$initCapabilitiesLazy();
         return this.okcore$capabilities == null ? LazyOptional.empty()
-            : this.okcore$capabilities.getCapability(capability, facing);
+            : this.okcore$capabilities.okcore$getCapability(capability, facing);
     }
 
-    public NBTTagCompound okcorecap$serializeNBT() {
+    public NBTTagCompound serializeNBT() {
         NBTTagCompound tag = new NBTTagCompound();
         return this.okcore$getThis()
             .writeToNBT(tag);
     }
 
-    public void okcorecap$deserializeNBT(NBTTagCompound tag) {
+    public void deserializeNBT(NBTTagCompound tag) {
         this.okcore$getThis()
             .readFromNBT(tag);
     }

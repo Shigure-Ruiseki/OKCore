@@ -202,7 +202,7 @@ public class FluidHandlerItemStack implements IFluidHandlerItem, ICapabilityProv
     }
 
     @Override
-    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability,
+    public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
         @Nullable ForgeDirection facing) {
         if (capability == CapabilityFluidHandler.FLUID_HANDLER_ITEM) {
             return holder.cast();

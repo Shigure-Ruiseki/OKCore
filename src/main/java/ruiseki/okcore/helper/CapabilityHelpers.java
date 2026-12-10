@@ -35,7 +35,7 @@ public class CapabilityHelpers {
         if (ItemHelpers.isEmpty(stack)) return LazyOptional.empty();
         Object obj = stack;
         if (obj instanceof ICapabilityProvider provider) {
-            return provider.getCapability(capability, side);
+            return provider.okcore$getCapability(capability, side);
         }
         return LazyOptional.empty();
     }
@@ -45,7 +45,7 @@ public class CapabilityHelpers {
         if (ItemHelpers.isEmpty(stack)) return null;
         Object obj = stack;
         if (obj instanceof ICapabilityInternal provider) {
-            return provider.getCapabilities();
+            return provider.okcore$getCapabilities();
         }
         return null;
     }
@@ -70,7 +70,7 @@ public class CapabilityHelpers {
         @Nullable ForgeDirection side) {
         if (tile == null) return LazyOptional.empty();
         if (tile instanceof ICapabilityProvider provider) {
-            return provider.getCapability(capability, side);
+            return provider.okcore$getCapability(capability, side);
         }
         return LazyOptional.empty();
     }
@@ -107,7 +107,7 @@ public class CapabilityHelpers {
     public static CapabilityDispatcher getCapabilities(TileEntity tile) {
         if (tile == null) return null;
         if (tile instanceof ICapabilityInternal provider) {
-            return provider.getCapabilities();
+            return provider.okcore$getCapabilities();
         }
         return null;
     }
@@ -122,7 +122,7 @@ public class CapabilityHelpers {
         @Nullable ForgeDirection side) {
         if (chunk == null) return LazyOptional.empty();
         if (chunk instanceof ICapabilityProvider provider) {
-            return provider.getCapability(capability, side);
+            return provider.okcore$getCapability(capability, side);
         }
         return LazyOptional.empty();
     }
@@ -130,7 +130,7 @@ public class CapabilityHelpers {
     public static CapabilityDispatcher getCapabilities(Chunk chunk) {
         if (chunk == null) return null;
         if (chunk instanceof ICapabilityInternal provider) {
-            return provider.getCapabilities();
+            return provider.okcore$getCapabilities();
         }
         return null;
     }
@@ -145,7 +145,7 @@ public class CapabilityHelpers {
         @Nullable ForgeDirection side) {
         if (entity == null) return LazyOptional.empty();
         if (entity instanceof ICapabilityProvider provider) {
-            return provider.getCapability(capability, side);
+            return provider.okcore$getCapability(capability, side);
         }
         return LazyOptional.empty();
     }
@@ -153,7 +153,7 @@ public class CapabilityHelpers {
     public static CapabilityDispatcher getCapabilities(Entity entity) {
         if (entity == null) return null;
         if (entity instanceof ICapabilityInternal provider) {
-            return provider.getCapabilities();
+            return provider.okcore$getCapabilities();
         }
         return null;
     }

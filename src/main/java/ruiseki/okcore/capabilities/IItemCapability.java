@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>
  * Implementations may override
- * {@link #initCapabilities(ItemStack, NBTTagCompound)}
+ * {@link #okcore$initCapabilities(ItemStack, NBTTagCompound)}
  * to create and return an {@link ICapabilityProvider} containing
  * the capabilities associated with the given item stack.
  * </p>
@@ -65,7 +65,7 @@ public interface IItemCapability {
      * @see ICapabilityProvider
      */
     @Nullable
-    default ICapabilityProvider initCapabilities(ItemStack stack, @Nullable NBTTagCompound nbt) {
+    default ICapabilityProvider okcore$initCapabilities(ItemStack stack, @Nullable NBTTagCompound nbt) {
         return null;
     }
 }

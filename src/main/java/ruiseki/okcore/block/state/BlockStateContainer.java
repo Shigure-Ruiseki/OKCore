@@ -19,14 +19,14 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSortedMap;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.UnmodifiableIterator;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import ruiseki.okcore.block.state.property.IListedProperty;
 import ruiseki.okcore.block.state.property.IProperty;
 import ruiseki.okcore.block.state.property.IUnlistedProperty;
+import ruiseki.okcore.datastructure.fastmap.FastMap;
 import ruiseki.okcore.event.blockstate.BlockStateContainerEvent;
-import ruiseki.okcore.helper.MathHelpers;
 
 public class BlockStateContainer {
 
@@ -55,22 +55,34 @@ public class BlockStateContainer {
         ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties) {
         this.block = blockIn;
 
-        Map<String, IListedProperty<?>> propertyMap = Maps.newHashMap();
+        Map<String, IListedProperty<?>> propertyMap = new Object2ObjectOpenHashMap<>();
         for (IListedProperty<?> property : properties) {
             validateProperty(blockIn, property);
             propertyMap.put(property.getName(), property);
         }
         this.properties = ImmutableSortedMap.copyOf(propertyMap);
 
-        List<BlockState> states = Lists.newArrayList();
-        for (List<Comparable<?>> values : MathHelpers.cartesianProduct(this.getAllowedValues())) {
-            Map<IListedProperty<?>, Comparable<?>> stateValues = MathHelpers
-                .createMap(this.properties.values(), values);
-            states.add(new BlockState(blockIn, ImmutableMap.copyOf(stateValues), unlistedProperties));
+        long stateCount = 1;
+        for (IListedProperty<?> property : this.properties.values()) {
+            stateCount *= property.getAllowedValues()
+                .size();
+            if (stateCount > Integer.MAX_VALUE) {
+                throw new IllegalArgumentException("Too many block states: " + stateCount);
+            }
+        }
+
+        List<BlockState> states = new ArrayList<>((int) stateCount);
+        List<IListedProperty<?>> propertyList = new ArrayList<>(this.properties.values());
+        for (int stateIndex = 0; stateIndex < stateCount; stateIndex++) {
+            states.add(new BlockState(blockIn, unlistedProperties));
         }
 
         this.validStates = ImmutableList.copyOf(states);
-        new FastMap(this.properties.values(), states);
+        FastMap<BlockState> fastMap = new FastMap<>(propertyList, states, false);
+        for (int i = 0; i < states.size(); i++) {
+            states.get(i)
+                .initializeFastMap(fastMap, fastMap.getInputStateIndex(i));
+        }
 
         ImmutableSet.Builder<IUnlistedProperty<?>> unlistedBuilder = ImmutableSet.builder();
         unlistedBuilder.addAll(unlistedProperties.keySet());

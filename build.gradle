@@ -22,27 +22,6 @@ minecraft {
     injectedTags.put("MOD_GROUP", project.modGroup)
 }
 
-tasks.processResources {
-    from(configurations["deploader"]) {
-        rename { "fplib_deploader.jar" }
-    }
-}
-
-
-tasks.register("fastMapBenchmark", JavaExec) {
-    group = "verification"
-    description = "Compares legacy blockstate storage with FastMap memory and lookup performance."
-    dependsOn tasks.named("testClasses")
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = "ruiseki.okcore.block.state.FastMapBenchmark"
-    jvmArgs "-Djol.magicFieldOffset=true"
-}
-
-tasks.register("blockStateStorageBenchmark", JavaExec) {
-    group = "verification"
-    description = "Benchmarks block state storage map capacity strategies."
-    dependsOn tasks.named("testClasses")
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = "ruiseki.okcore.block.state.BlockStateStorageBenchmark"
-    jvmArgs "-Djol.magicFieldOffset=true"
+tasks.named("test") {
+    failOnNoDiscoveredTests = false
 }

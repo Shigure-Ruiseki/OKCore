@@ -186,7 +186,8 @@ public class FluidBucketWrapper implements IFluidHandlerItem, ICapabilityProvide
     }
 
     @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable ForgeDirection side) {
+    public @NotNull <T> LazyOptional<T> okcore$getCapability(@NotNull Capability<T> cap,
+        @Nullable ForgeDirection side) {
         if (cap == CapabilityFluidHandler.FLUID_HANDLER_ITEM) {
             return holder.cast();
         }

@@ -42,7 +42,8 @@ public class DefaultCapabilityProvider<T> implements ICapabilityProvider {
     }
 
     @Override
-    public <T2> @NotNull LazyOptional<T2> getCapability(@NotNull Capability<T2> capability, ForgeDirection facing) {
+    public <T2> @NotNull LazyOptional<T2> okcore$getCapability(@NotNull Capability<T2> capability,
+        ForgeDirection facing) {
         if (this.getCapabilityType() == Objects.requireNonNull(capability, "A given capability is null")) {
             return this.capability.cast();
         }

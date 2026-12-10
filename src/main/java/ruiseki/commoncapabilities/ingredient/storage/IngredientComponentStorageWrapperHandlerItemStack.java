@@ -75,7 +75,7 @@ public class IngredientComponentStorageWrapperHandlerItemStack
     @Override
     public LazyOptional<IItemHandler> getStorage(ICapabilityProvider capabilityProvider,
         @Nullable ForgeDirection facing) {
-        return capabilityProvider.getCapability(CapabilityItemHandler.ITEM_HANDLER, facing);
+        return capabilityProvider.okcore$getCapability(CapabilityItemHandler.ITEM_HANDLER, facing);
     }
 
     @Override
@@ -83,7 +83,7 @@ public class IngredientComponentStorageWrapperHandlerItemStack
         @Nullable ForgeDirection facing) {
         LazyOptional<IItemHandler> storageSlotted = getStorage(capabilityProvider, facing);
         LazyOptional<ISlotlessItemHandler> storageSlotless = capabilityProvider
-            .getCapability(SlotlessItemHandlerConfig.CAPABILITY, facing);
+            .okcore$getCapability(SlotlessItemHandlerConfig.CAPABILITY, facing);
         if (storageSlotted.isPresent()) {
             if (storageSlotless.isPresent()) {
                 return wrapComponentStorage(storageSlotted.orElse(null), storageSlotless.orElse(null));

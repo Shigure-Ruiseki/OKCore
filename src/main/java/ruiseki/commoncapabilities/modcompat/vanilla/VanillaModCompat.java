@@ -199,7 +199,7 @@ public class VanillaModCompat implements IModCompat {
                         return new ICapabilityProvider() {
 
                             @Override
-                            public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability,
+                            public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
                                 @Nullable ForgeDirection facing) {
                                 return capability == CapabilityItemHandler.ITEM_HANDLER
                                     && CapabilityHelpers.getCapability(host.getEntityItem(), capability, facing)
@@ -225,7 +225,7 @@ public class VanillaModCompat implements IModCompat {
                         return new ICapabilityProvider() {
 
                             @Override
-                            public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability,
+                            public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
                                 @Nullable ForgeDirection facing) {
                                 return capability == CapabilityItemHandler.ITEM_HANDLER
                                     && CapabilityHelpers.getCapability(host.getDisplayedItem(), capability, facing)
@@ -268,7 +268,7 @@ public class VanillaModCompat implements IModCompat {
                         return new ICapabilityProvider() {
 
                             @Override
-                            public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability,
+                            public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
                                 @Nullable ForgeDirection facing) {
                                 return capability == CapabilityFluidHandler.FLUID_HANDLER
                                     && CapabilityHelpers.getCapability(host.getEntityItem(), capability, facing)
@@ -294,7 +294,7 @@ public class VanillaModCompat implements IModCompat {
                         return new ICapabilityProvider() {
 
                             @Override
-                            public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability,
+                            public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
                                 @Nullable ForgeDirection facing) {
                                 return capability == CapabilityFluidHandler.FLUID_HANDLER
                                     && CapabilityHelpers.getCapability(host.getDisplayedItem(), capability, facing)
@@ -385,7 +385,7 @@ public class VanillaModCompat implements IModCompat {
                         return new ICapabilityProvider() {
 
                             @Override
-                            public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability,
+                            public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
                                 @Nullable ForgeDirection facing) {
                                 return capability == CapabilityEnergy.ENERGY
                                     && CapabilityHelpers.getCapability(host.getEntityItem(), capability, facing)
@@ -411,7 +411,7 @@ public class VanillaModCompat implements IModCompat {
                         return new ICapabilityProvider() {
 
                             @Override
-                            public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability,
+                            public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
                                 @Nullable ForgeDirection facing) {
                                 return capability == CapabilityEnergy.ENERGY
                                     && CapabilityHelpers.getCapability(host.getDisplayedItem(), capability, facing)

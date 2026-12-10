@@ -153,7 +153,7 @@ public final class IngredientComponent<T, M>
      */
     public <TC> LazyOptional<TC> getCapability(Capability<TC> capability) {
         return capabilityDispatcher == null ? LazyOptional.empty()
-            : capabilityDispatcher.getCapability(capability, null);
+            : capabilityDispatcher.okcore$getCapability(capability, null);
     }
 
     public IngredientComponent<T, M> setTranslationKey(String translationKey) {
@@ -281,7 +281,7 @@ public final class IngredientComponent<T, M>
         @Nullable ForgeDirection facing) {
         // Check IIngredientComponentStorageHandler capability
         LazyOptional<IIngredientComponentStorageHandler> storageHandler = capabilityProvider
-            .getCapability(CAPABILITY_INGREDIENT_COMPONENT_STORAGE_HANDLER, facing);
+            .okcore$getCapability(CAPABILITY_INGREDIENT_COMPONENT_STORAGE_HANDLER, facing);
         if (storageHandler.isPresent()) {
             IIngredientComponentStorage<T, M> storage = storageHandler.orElse(null)
                 .getStorage(this);

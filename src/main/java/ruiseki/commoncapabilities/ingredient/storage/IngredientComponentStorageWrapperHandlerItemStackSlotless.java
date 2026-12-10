@@ -46,7 +46,7 @@ public class IngredientComponentStorageWrapperHandlerItemStackSlotless
     @Override
     public LazyOptional<ISlotlessItemHandler> getStorage(ICapabilityProvider capabilityProvider,
         @Nullable ForgeDirection facing) {
-        return capabilityProvider.getCapability(SlotlessItemHandlerConfig.CAPABILITY, facing);
+        return capabilityProvider.okcore$getCapability(SlotlessItemHandlerConfig.CAPABILITY, facing);
     }
 
     @Override

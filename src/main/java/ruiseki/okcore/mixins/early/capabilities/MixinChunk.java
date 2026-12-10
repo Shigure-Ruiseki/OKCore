@@ -7,7 +7,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Implements;
-import org.spongepowered.asm.mixin.Interface;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,9 +21,8 @@ import ruiseki.okcore.datastructure.LazyOptional;
 import ruiseki.okcore.event.OKEventFactory;
 
 @Mixin(Chunk.class)
-@Implements({ @Interface(iface = ICapabilityProvider.class, prefix = "okcorecap$"),
-    @Interface(iface = ICapabilityInternal.class, prefix = "okcoreinternal$") })
-public abstract class MixinChunk {
+@Implements({ @org.spongepowered.asm.mixin.Interface(iface = ICapabilityInternal.class, prefix = "okcoreinternal$") })
+public abstract class MixinChunk implements ICapabilityProvider {
 
     @Unique
     @Nullable
@@ -36,10 +34,10 @@ public abstract class MixinChunk {
         this.okcore$capabilities = OKEventFactory.gatherCapabilities((Class) Chunk.class, (ICapabilityProvider) this);
     }
 
-    public <T> @NotNull LazyOptional<T> okcorecap$getCapability(@NotNull Capability<T> capability,
+    public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
         @Nullable ForgeDirection facing) {
         return this.okcore$capabilities == null ? LazyOptional.empty()
-            : this.okcore$capabilities.getCapability(capability, facing);
+            : this.okcore$capabilities.okcore$getCapability(capability, facing);
     }
 
     @Inject(method = "onChunkUnload()V", at = @At("HEAD"), remap = false)

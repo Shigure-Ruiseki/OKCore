@@ -339,7 +339,7 @@ public class CapabilityConstructorRegistry {
         }
 
         @Override
-        public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability,
+        public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
             @Nullable ForgeDirection side) {
             return cache.getCapability(capability, side);
         }

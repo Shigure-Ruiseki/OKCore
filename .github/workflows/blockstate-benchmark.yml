@@ -49,6 +49,11 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
+          mkdir -p run/server build/benchmark-results
+          echo "eula=true" > run/eula.txt
+          echo "eula=true" > run/server/eula.txt
+          echo "level-seed=-6202107849386030209\nonline-mode=true\n" > run/server.properties
+          echo "level-seed=-6202107849386030209\nonline-mode=true\n" > run/server/server.properties
           ./gradlew --no-daemon runServer \
             --mcJvmArgs=-Dhorizonqa.mode=ci \
             --mcJvmArgs=-Dhorizonqa.tests=okcore:BlockStatePerformanceGameTests \

@@ -14,14 +14,20 @@ import ruiseki.okcore.block.state.property.listed.BooleanProperty;
 /**
  * End-to-end baseline for the native BlockStateContainer implementation.
  *
- * <p>Unlike FastMapBenchmark, this benchmark measures the actual container
+ * <p>
+ * Unlike FastMapBenchmark, this benchmark measures the actual container
  * construction path, including property sorting, Cartesian-product state
- * creation, FastMap initialization, and the retained object graph.</p>
+ * creation, FastMap initialization, and the retained object graph.
+ * </p>
  *
- * <p>Run explicitly with: ./gradlew blockStateContainerBenchmark</p>
+ * <p>
+ * Run explicitly with: ./gradlew blockStateContainerBenchmark
+ * </p>
  *
- * <p>This is a lightweight repeatable microbenchmark, not a substitute for
- * JMH. Compare results on the same JVM, machine, and runtime configuration.</p>
+ * <p>
+ * This is a lightweight repeatable microbenchmark, not a substitute for
+ * JMH. Compare results on the same JVM, machine, and runtime configuration.
+ * </p>
  */
 public final class BlockStateContainerBenchmark {
 
@@ -38,19 +44,22 @@ public final class BlockStateContainerBenchmark {
     public static void main(String[] args) {
         System.out.println();
         System.out.println("BlockStateContainer end-to-end benchmark (median; JOL retained graph)");
-        System.out.println(
-            "properties,states,container_graph_bytes,build_ns,get_value_ns,with_property_ns");
+        System.out.println("properties,states,container_graph_bytes,build_ns,get_value_ns,with_property_ns");
 
         for (int propertyCount : PROPERTY_COUNTS) {
             BlockStateContainer container = createContainer(propertyCount);
-            int stateCount = container.getValidStates().size();
-            long retainedBytes = GraphLayout.parseInstance(container).totalSize();
+            int stateCount = container.getValidStates()
+                .size();
+            long retainedBytes = GraphLayout.parseInstance(container)
+                .totalSize();
             long buildNs = medianBuildTime(propertyCount);
 
             double getValueNs = Double.NaN;
             double withPropertyNs = Double.NaN;
             if (propertyCount > 0) {
-                BooleanProperty property = (BooleanProperty) container.getProperties().iterator().next();
+                BooleanProperty property = (BooleanProperty) container.getProperties()
+                    .iterator()
+                    .next();
                 List<IBlockState> states = container.getValidStates();
                 getValueNs = benchmarkGetValue(states, property);
                 withPropertyNs = benchmarkWithProperty(states, property);
@@ -82,7 +91,8 @@ public final class BlockStateContainerBenchmark {
 
     private static long medianBuildTime(int propertyCount) {
         for (int i = 0; i < 3; i++) {
-            blackhole += createContainer(propertyCount).getValidStates().size();
+            blackhole += createContainer(propertyCount).getValidStates()
+                .size();
         }
 
         long[] samples = new long[BUILD_ROUNDS];
@@ -90,7 +100,8 @@ public final class BlockStateContainerBenchmark {
             long start = System.nanoTime();
             BlockStateContainer container = createContainer(propertyCount);
             samples[i] = System.nanoTime() - start;
-            blackhole += container.getValidStates().size();
+            blackhole += container.getValidStates()
+                .size();
         }
         Arrays.sort(samples);
         return samples[samples.length / 2];
@@ -105,7 +116,8 @@ public final class BlockStateContainerBenchmark {
         long checksum = 0;
         int size = states.size();
         for (int i = 0; i < iterations; i++) {
-            if (states.get(i % size).getValue(property)) {
+            if (states.get(i % size)
+                .getValue(property)) {
                 checksum++;
             }
         }
@@ -121,7 +133,8 @@ public final class BlockStateContainerBenchmark {
         long checksum = 0;
         int size = states.size();
         for (int i = 0; i < iterations; i++) {
-            IBlockState result = states.get(i % size).withProperty(property, (i & 1) == 0);
+            IBlockState result = states.get(i % size)
+                .withProperty(property, (i & 1) == 0);
             checksum += System.identityHashCode(result);
         }
         blackhole += checksum;

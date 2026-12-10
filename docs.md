@@ -23,7 +23,7 @@ Optional integrations include Controlling, Waila, NEI, ModularUI, Baubles-Expand
 - Server-to-client recipe and tag synchronization.
 - Datapack list, enable, disable, and reload commands.
 
-See [Datapacks, Recipes, and Tags](docs/datapack-recipes-tags.md).
+See [Datapacks, Recipes, and Tags](docs/datapack-recipes-tags.md) for the full guide.
 
 ### Events
 
@@ -33,13 +33,15 @@ See [Datapacks, Recipes, and Tags](docs/datapack-recipes-tags.md).
 - GUI, slot, tooltip, item-render, keyboard, mouse, and resource-reload events.
 - `OKHooks` and `OKEventFactory` for event dispatch and capability gathering.
 
-See [Events](docs/events.md).
+See [Events](docs/events.md) for the full guide.
 
 ### Capabilities
 
 - Capability injection for entities, item stacks, chunks, and tile entities.
 - Basic and side-aware capability resolvers.
 - Capability constructor/provider registration for mod compatibility.
+
+See [Capabilities](docs/capabilities.md) for the full guide.
 
 ### NBT and persistence
 
@@ -103,4 +105,5 @@ ruiseki.okcore/
 - [README](README.md)
 - [Events guide](docs/events.md)
 - [Datapacks, Recipes, and Tags guide](docs/datapack-recipes-tags.md)
+- [Capabilities guide](docs/capabilities.md)
 - [License](LICENSE)

@@ -160,7 +160,7 @@ public final class BlockStatePerformanceGameTests {
     }
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
-    private static double medianGetValueNs(IBlockState state, IList property) {
+    private static double medianGetValueNs(IBlockState state, IListedProperty property) {
         int checksum = 0;
         for (int i = 0; i < OPERATION_WARMUP_ITERATIONS; i++) {
             checksum += state.getValue(property).hashCode();
@@ -183,7 +183,7 @@ public final class BlockStatePerformanceGameTests {
     @SuppressWarnings({ "rawtypes", "unchecked" })
     private static double medianWithPropertyNs(
         IBlockState initialState,
-        IList property,
+        IListedProperty property,
         Comparable<?>[] values) {
         IBlockState state = initialState;
         for (int i = 0; i < OPERATION_WARMUP_ITERATIONS; i++) {

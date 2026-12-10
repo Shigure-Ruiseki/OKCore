@@ -7,7 +7,7 @@ OKCore uses two complementary layers for its native blockstate implementation.
 The Horizon-QA test holders live under `src/main/java/ruiseki/okcore/gametest` so they are visible to the 1.7.10 server runtime and Horizon-QA's ASM discovery.
 
 - `BlockStateGameTests` checks Cartesian state generation, listed-property lookups and transitions, the lazy compatibility properties view, NBT round-trips, unlisted metadata, equality across separate FastMap instances, and invalid property names/values.
-- The holder methods are ordinary in-game server tests. They use Minecraft/Forge runtime classes, but construct their property fixtures independently of registered gameplay blocks.
+- The holder methods are ordinary in-game server tests. Most fixtures construct containers with a vanilla block as an identity only; the world/chunk integration test uses OKCore's registered blockstate test block.
 
 Horizon-QA is declared as `devOnlyNonPublishable` and the `ruiseki/okcore/gametest/**` package is excluded from JAR tasks. The test classes remain available to `runServer` without being shipped in OKCore's release artifacts.
 
@@ -56,7 +56,7 @@ Run the standalone microbenchmarks separately:
 
 ## CI artifacts
 
-The blockstate benchmark workflow uploads:
+The reusable build-and-test workflow runs the correctness holder in Horizon-QA CI mode. The separate blockstate benchmark job selects only the performance holder, so correctness tests are not repeated during the benchmark run. The blockstate benchmark workflow uploads:
 
 - Standalone benchmark logs and Gradle test reports.
 - Horizon-QA's `TEST-horizonqa.xml` and `horizonqa-result.json` under `build/horizonqa`.

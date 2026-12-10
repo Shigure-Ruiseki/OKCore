@@ -43,6 +43,17 @@ jobs:
           ./gradlew --no-daemon blockStateStorageBenchmark 2>&1 | tee build/benchmark-results/block-state-storage.log
           ./gradlew --no-daemon blockStateContainerBenchmark 2>&1 | tee build/benchmark-results/block-state-container.log
 
+      - name: Run Horizon-QA blockstate tests and in-game benchmarks
+        env:
+          OKCORE_GAME_BENCHMARKS_ENABLED: 'true'
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon runServer \
+            --mcJvmArgs=-Dhorizonqa.mode=ci \
+            --mcJvmArgs="-Dhorizonqa.reportDir=${GITHUB_WORKSPACE}/build/horizonqa" \
+            2>&1 | tee build/benchmark-results/horizonqa.log
+
       - name: Upload benchmark reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -52,5 +63,7 @@ jobs:
             build/benchmark-results/**
             build/reports/**
             build/test-results/**
+            build/horizonqa/**
+            run/server/logs/okcore-blockstate-game-benchmarks.csv
           if-no-files-found: warn
           retention-days: 30

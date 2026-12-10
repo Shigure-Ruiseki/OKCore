@@ -51,6 +51,7 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon runServer \
             --mcJvmArgs=-Dhorizonqa.mode=ci \
+            --mcJvmArgs=-Dhorizonqa.tests=okcore:BlockStatePerformanceGameTests \
             --mcJvmArgs="-Dhorizonqa.reportDir=${GITHUB_WORKSPACE}/build/horizonqa" \
             2>&1 | tee build/benchmark-results/horizonqa.log
 

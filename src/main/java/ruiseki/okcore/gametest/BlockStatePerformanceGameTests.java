@@ -48,7 +48,7 @@ public final class BlockStatePerformanceGameTests {
      * This benchmark is skipped during ordinary GameTest runs. CI opts in explicitly using
      * OKCORE_GAME_BENCHMARKS_ENABLED=true.
      */
-    @GameTest(timeoutTicks = 1200, required = false)
+    @GameTest(timeoutTicks = 1200)
     public static void benchmarkBlockStateScenarios(GameTestHelper helper) {
         helper.assumeTrue(isEnabled(), "Set OKCORE_GAME_BENCHMARKS_ENABLED=true to run blockstate benchmarks");
 

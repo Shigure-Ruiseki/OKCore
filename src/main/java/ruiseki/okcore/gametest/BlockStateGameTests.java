@@ -29,7 +29,6 @@ import ruiseki.okcore.helper.BlockStateHelpers;
 public final class BlockStateGameTests {
 
     private static final BooleanProperty ACTIVE = BooleanProperty.create("active");
-    private static final BooleanProperty POWERED = BooleanProperty.create("powered");
     private static final BooleanProperty MISSING = BooleanProperty.create("missing");
     private static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 2);
 

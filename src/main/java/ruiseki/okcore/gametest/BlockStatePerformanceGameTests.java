@@ -76,15 +76,17 @@ public final class BlockStatePerformanceGameTests {
             double getValueNs = medianGetValueNs(initialState, scenario.targetProperty);
             double withPropertyNs = medianWithPropertyNs(initialState, scenario.targetProperty, scenario.values);
 
-            rows.add(String.format(
-                Locale.ROOT,
-                "%s,%d,%d,%.3f,%.3f,%.3f",
-                scenario.name,
-                scenario.properties.length,
-                container.getValidStates().size(),
-                buildNs,
-                getValueNs,
-                withPropertyNs));
+            rows.add(
+                String.format(
+                    Locale.ROOT,
+                    "%s,%d,%d,%.3f,%.3f,%.3f",
+                    scenario.name,
+                    scenario.properties.length,
+                    container.getValidStates()
+                        .size(),
+                    buildNs,
+                    getValueNs,
+                    withPropertyNs));
 
             System.out.println("[OKCore blockstate benchmark] " + rows.get(rows.size() - 1));
         }
@@ -163,7 +165,8 @@ public final class BlockStatePerformanceGameTests {
     private static double medianGetValueNs(IBlockState state, IListedProperty property) {
         int checksum = 0;
         for (int i = 0; i < OPERATION_WARMUP_ITERATIONS; i++) {
-            checksum += state.getValue(property).hashCode();
+            checksum += state.getValue(property)
+                .hashCode();
         }
         blackhole = Integer.valueOf(checksum);
 
@@ -172,7 +175,8 @@ public final class BlockStatePerformanceGameTests {
             checksum = 0;
             long start = System.nanoTime();
             for (int i = 0; i < OPERATION_ITERATIONS; i++) {
-                checksum += state.getValue(property).hashCode();
+                checksum += state.getValue(property)
+                    .hashCode();
             }
             samples[round] = (System.nanoTime() - start) / OPERATION_ITERATIONS;
             blackhole = Integer.valueOf(checksum);
@@ -181,9 +185,7 @@ public final class BlockStatePerformanceGameTests {
     }
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
-    private static double medianWithPropertyNs(
-        IBlockState initialState,
-        IListedProperty property,
+    private static double medianWithPropertyNs(IBlockState initialState, IListedProperty property,
         Comparable<?>[] values) {
         IBlockState state = initialState;
         for (int i = 0; i < OPERATION_WARMUP_ITERATIONS; i++) {
@@ -236,10 +238,7 @@ public final class BlockStatePerformanceGameTests {
         private final IListedProperty<?> targetProperty;
         private final Comparable<?>[] values;
 
-        private Scenario(
-            String name,
-            IListedProperty<?>[] properties,
-            IListedProperty<?> targetProperty,
+        private Scenario(String name, IListedProperty<?>[] properties, IListedProperty<?> targetProperty,
             Comparable<?>[] values) {
             this.name = name;
             this.properties = properties;

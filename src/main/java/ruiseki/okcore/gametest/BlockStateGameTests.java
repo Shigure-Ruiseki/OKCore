@@ -36,11 +36,18 @@ public final class BlockStateGameTests {
     public static void createsEveryListedPropertyCombination(GameTestHelper helper) {
         BlockStateContainer container = createContainer();
 
-        helper.assertEquals(6, container.getValidStates().size());
+        helper.assertEquals(
+            6,
+            container.getValidStates()
+                .size());
         for (IBlockState state : container.getValidStates()) {
             helper.assertNotNull(state);
-            helper.assertTrue(ACTIVE.getAllowedValues().contains(state.getValue(ACTIVE)));
-            helper.assertTrue(LEVEL.getAllowedValues().contains(state.getValue(LEVEL)));
+            helper.assertTrue(
+                ACTIVE.getAllowedValues()
+                    .contains(state.getValue(ACTIVE)));
+            helper.assertTrue(
+                LEVEL.getAllowedValues()
+                    .contains(state.getValue(LEVEL)));
         }
 
         helper.succeed();
@@ -67,8 +74,14 @@ public final class BlockStateGameTests {
             helper.assertSame(state, state.withProperty(LEVEL, state.getValue(LEVEL)));
         }
 
-        helper.assertTrue(throwsIllegalArgument(() -> container.getBaseState().getValue(MISSING)));
-        helper.assertTrue(throwsIllegalArgument(() -> container.getBaseState().withProperty(LEVEL, 99)));
+        helper.assertTrue(
+            throwsIllegalArgument(
+                () -> container.getBaseState()
+                    .getValue(MISSING)));
+        helper.assertTrue(
+            throwsIllegalArgument(
+                () -> container.getBaseState()
+                    .withProperty(LEVEL, 99)));
         helper.succeed();
     }
 
@@ -78,15 +91,31 @@ public final class BlockStateGameTests {
             .withProperty(ACTIVE, true)
             .withProperty(LEVEL, 2);
 
-        helper.assertEquals(2, state.getPropertyKeys().size());
-        helper.assertTrue(state.getPropertyKeys().contains(ACTIVE));
-        helper.assertTrue(state.getPropertyKeys().contains(LEVEL));
+        helper.assertEquals(
+            2,
+            state.getPropertyKeys()
+                .size());
+        helper.assertTrue(
+            state.getPropertyKeys()
+                .contains(ACTIVE));
+        helper.assertTrue(
+            state.getPropertyKeys()
+                .contains(LEVEL));
 
         Object properties = state.getProperties();
-        helper.assertEquals(2, state.getProperties().size());
+        helper.assertEquals(
+            2,
+            state.getProperties()
+                .size());
         helper.assertSame(properties, state.getProperties());
-        helper.assertEquals(Boolean.TRUE, state.getProperties().get(ACTIVE));
-        helper.assertEquals(Integer.valueOf(2), state.getProperties().get(LEVEL));
+        helper.assertEquals(
+            Boolean.TRUE,
+            state.getProperties()
+                .get(ACTIVE));
+        helper.assertEquals(
+            Integer.valueOf(2),
+            state.getProperties()
+                .get(LEVEL));
 
         helper.assertTrue(throwsUnsupportedOperation(state));
         helper.succeed();
@@ -103,7 +132,8 @@ public final class BlockStateGameTests {
         helper.assertEquals("true", serialized.getString("active"));
         helper.assertEquals("2", serialized.getString("level"));
 
-        IBlockState actual = container.getBaseState().deserialize(serialized);
+        IBlockState actual = container.getBaseState()
+            .deserialize(serialized);
         helper.assertEquals(expected, actual);
         helper.assertEquals(expected.hashCode(), actual.hashCode());
         helper.succeed();
@@ -111,18 +141,23 @@ public final class BlockStateGameTests {
 
     @GameTest(timeoutTicks = 40)
     public static void keepsUnlistedPropertiesOutsideListedStateIndex(GameTestHelper helper) {
-        BlockStateContainer container = new BlockStateContainer.Builder(Blocks.stone)
-            .add(MetaProperty.INSTANCE)
+        BlockStateContainer container = new BlockStateContainer.Builder(Blocks.stone).add(MetaProperty.INSTANCE)
             .build();
         IBlockState base = container.getBaseState();
 
-        helper.assertEquals(1, container.getValidStates().size());
+        helper.assertEquals(
+            1,
+            container.getValidStates()
+                .size());
         helper.assertEquals(Integer.valueOf(0), base.getValue(MetaProperty.INSTANCE));
 
         IBlockState changed = base.withProperty(MetaProperty.INSTANCE, 7);
         helper.assertEquals(Integer.valueOf(7), changed.getValue(MetaProperty.INSTANCE));
         helper.assertSame(base, changed.getClean());
-        helper.assertEquals(0, base.getValue(MetaProperty.INSTANCE).intValue());
+        helper.assertEquals(
+            0,
+            base.getValue(MetaProperty.INSTANCE)
+                .intValue());
         helper.succeed();
     }
 
@@ -152,29 +187,17 @@ public final class BlockStateGameTests {
         TestPos position = helper.absolute(1, 1, 1);
         helper.setBlock(1, 1, 1, block, 0);
 
-        IBlockState placed = BlockStateHelpers.getBlockState(
-            helper.getWorld(),
-            position.x(),
-            position.y(),
-            position.z());
+        IBlockState placed = BlockStateHelpers
+            .getBlockState(helper.getWorld(), position.x(), position.y(), position.z());
         IBlockState expected = placed.withProperty(BlockBlockStateTest.COLOR, EnumDye.RED)
             .withProperty(BlockBlockStateTest.FACING, ForgeDirection.EAST);
 
         helper.assertTrue(
-            BlockStateHelpers.setBlockState(
-                helper.getWorld(),
-                position.x(),
-                position.y(),
-                position.z(),
-                expected,
-                3),
+            BlockStateHelpers.setBlockState(helper.getWorld(), position.x(), position.y(), position.z(), expected, 3),
             "Could not store the native blockstate in the chunk");
 
-        IBlockState actual = BlockStateHelpers.getBlockState(
-            helper.getWorld(),
-            position.x(),
-            position.y(),
-            position.z());
+        IBlockState actual = BlockStateHelpers
+            .getBlockState(helper.getWorld(), position.x(), position.y(), position.z());
         helper.assertEquals(EnumDye.RED, actual.getValue(BlockBlockStateTest.COLOR));
         helper.assertEquals(ForgeDirection.EAST, actual.getValue(BlockBlockStateTest.FACING));
         helper.assertBlockPresent(block, 1, 1, 1);
@@ -187,13 +210,13 @@ public final class BlockStateGameTests {
 
         helper.assertTrue(
             throwsIllegalArgument(
-                () -> new BlockStateContainer.Builder(Blocks.stone).add(invalidName).build()));
+                () -> new BlockStateContainer.Builder(Blocks.stone).add(invalidName)
+                    .build()));
         helper.succeed();
     }
 
     private static BlockStateContainer createContainer() {
-        return new BlockStateContainer.Builder(Blocks.stone)
-            .add(ACTIVE)
+        return new BlockStateContainer.Builder(Blocks.stone).add(ACTIVE)
             .add(LEVEL)
             .build();
     }
@@ -209,7 +232,8 @@ public final class BlockStateGameTests {
 
     private static boolean throwsUnsupportedOperation(IBlockState state) {
         try {
-            state.getPropertyKeys().clear();
+            state.getPropertyKeys()
+                .clear();
             return false;
         } catch (UnsupportedOperationException expected) {
             return true;

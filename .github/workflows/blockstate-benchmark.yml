@@ -1,23 +1,16 @@
 name: Blockstate benchmarks
 
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
       benchmark_ref:
         description: Branch containing the blockstate benchmark tasks
-        required: true
-        type: choice
+        required: false
+        type: string
         default: native-blockstates
-        options:
-          - native-blockstates
-          - blockstates-correctness
 
 permissions:
   contents: read
-
-concurrency:
-  group: blockstate-benchmark-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
   benchmark:

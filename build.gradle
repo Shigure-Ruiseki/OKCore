@@ -29,6 +29,12 @@ tasks.processResources {
 }
 
 
+// GameTest holder classes must be visible to Horizon-QA in the development runtime, but are not mod gameplay code.
+// Keep them out of published binary and source JARs.
+tasks.withType(Jar).configureEach {
+    exclude 'ruiseki/okcore/gametest/**'
+}
+
 tasks.register("fastMapBenchmark", JavaExec) {
     group = "verification"
     description = "Compares legacy blockstate storage with FastMap memory and lookup performance."

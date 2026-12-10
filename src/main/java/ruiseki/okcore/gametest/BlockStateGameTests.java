@@ -2,8 +2,10 @@ package ruiseki.okcore.gametest;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizons.horizonqa.api.GameTestHelper;
+import com.gtnewhorizons.horizonqa.api.TestPos;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTest;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
 
@@ -12,6 +14,10 @@ import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.property.listed.BooleanProperty;
 import ruiseki.okcore.block.state.property.listed.IntegerProperty;
 import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
+import ruiseki.okcore.core.block.BlockBlockStateTest;
+import ruiseki.okcore.core.block.BlockBlockStateTestConfig;
+import ruiseki.okcore.enums.EnumDye;
+import ruiseki.okcore.helper.BlockStateHelpers;
 
 /**
  * In-game integration coverage for OKCore's native blockstate implementation.
@@ -133,6 +139,46 @@ public final class BlockStateGameTests {
         helper.assertNotSame(left, right);
         helper.assertEquals(left, right);
         helper.assertEquals(left.hashCode(), right.hashCode());
+        helper.succeed();
+    }
+
+    @GameTest(timeoutTicks = 80)
+    public static void storesAndReadsNativeStateInWorldChunk(GameTestHelper helper) {
+        BlockBlockStateTestConfig config = BlockBlockStateTestConfig._instance;
+        helper.assumeTrue(
+            config != null && config.getInstance() instanceof BlockBlockStateTest,
+            "The OKCore blockstate test block is not registered");
+
+        BlockBlockStateTest block = (BlockBlockStateTest) config.getInstance();
+        TestPos position = helper.absolute(1, 1, 1);
+        helper.setBlock(1, 1, 1, block, 0);
+
+        IBlockState placed = BlockStateHelpers.getBlockState(
+            helper.getWorld(),
+            position.x(),
+            position.y(),
+            position.z());
+        IBlockState expected = placed.withProperty(BlockBlockStateTest.COLOR, EnumDye.RED)
+            .withProperty(BlockBlockStateTest.FACING, ForgeDirection.EAST);
+
+        helper.assertTrue(
+            BlockStateHelpers.setBlockState(
+                helper.getWorld(),
+                position.x(),
+                position.y(),
+                position.z(),
+                expected,
+                3),
+            "Could not store the native blockstate in the chunk");
+
+        IBlockState actual = BlockStateHelpers.getBlockState(
+            helper.getWorld(),
+            position.x(),
+            position.y(),
+            position.z());
+        helper.assertEquals(EnumDye.RED, actual.getValue(BlockBlockStateTest.COLOR));
+        helper.assertEquals(ForgeDirection.EAST, actual.getValue(BlockBlockStateTest.FACING));
+        helper.assertBlockPresent(block, 1, 1, 1);
         helper.succeed();
     }
 

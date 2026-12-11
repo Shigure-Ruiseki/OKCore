@@ -49,6 +49,8 @@ See [Capabilities](docs/capabilities.md) for the full guide.
 - NBT providers for tile entities and world saved data.
 - World storage, global counters, dirty tracking, and tile-entity storage helpers.
 
+See [NBT and Persistence](docs/nbt-persistence.md) for the full guide.
+
 ### Networking
 
 - `PacketBase`, `PacketHandler`, `PacketCodec`, and `ExtendedBuffer`.
@@ -106,4 +108,5 @@ ruiseki.okcore/
 - [Events guide](docs/events.md)
 - [Datapacks, Recipes, and Tags guide](docs/datapack-recipes-tags.md)
 - [Capabilities guide](docs/capabilities.md)
+- [NBT and Persistence guide](docs/nbt-persistence.md)
 - [License](LICENSE)

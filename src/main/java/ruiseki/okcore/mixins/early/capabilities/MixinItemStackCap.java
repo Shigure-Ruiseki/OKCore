@@ -8,8 +8,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.spongepowered.asm.mixin.Implements;
-import org.spongepowered.asm.mixin.Interface;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,9 +27,7 @@ import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.item.IItemStackCap;
 
 @Mixin(ItemStack.class)
-@Implements({ @Interface(iface = ICapabilityInternal.class, prefix = "okcoreinternal$"),
-    @Interface(iface = IItemStackCap.class, prefix = "okcorenbtcap$") })
-public abstract class MixinItemStackCap implements ICapabilitySerializable {
+public abstract class MixinItemStackCap implements ICapabilitySerializable, ICapabilityInternal, IItemStackCap {
 
     @Unique
     private static final String OKCORE_CAPS_KEY = "OKCaps";
@@ -153,13 +149,14 @@ public abstract class MixinItemStackCap implements ICapabilitySerializable {
             .readFromNBT(tag);
     }
 
-    public CapabilityDispatcher okcoreinternal$getCapabilities() {
+    @Override
+    public CapabilityDispatcher okcore$getCapabilities() {
         this.okcore$initCapabilitiesLazy();
         return this.okcore$capabilities;
     }
 
     @Nullable
-    public NBTTagCompound okcorenbtcap$getCapNBT() {
+    public NBTTagCompound okcore$getCapNBT() {
         return this.okcore$capNBT == null ? null : (NBTTagCompound) this.okcore$capNBT.copy();
     }
 

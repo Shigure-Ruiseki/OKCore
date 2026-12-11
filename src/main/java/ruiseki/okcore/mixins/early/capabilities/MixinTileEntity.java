@@ -6,8 +6,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.spongepowered.asm.mixin.Implements;
-import org.spongepowered.asm.mixin.Interface;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,8 +21,7 @@ import ruiseki.okcore.datastructure.LazyOptional;
 import ruiseki.okcore.event.OKEventFactory;
 
 @Mixin(TileEntity.class)
-@Implements(@Interface(iface = ICapabilityInternal.class, prefix = "okcoreinternal$"))
-public abstract class MixinTileEntity implements ICapabilitySerializable {
+public abstract class MixinTileEntity implements ICapabilitySerializable, ICapabilityInternal {
 
     @Unique
     private CapabilityDispatcher okcore$capabilities;
@@ -74,12 +71,13 @@ public abstract class MixinTileEntity implements ICapabilitySerializable {
             .readFromNBT(tag);
     }
 
-    public CapabilityDispatcher okcoreinternal$getCapabilities() {
-        return okcore$capabilities;
-    }
-
     @Unique
     private TileEntity okcore$getThis() {
         return (TileEntity) (Object) this;
+    }
+
+    @Override
+    public CapabilityDispatcher okcore$getCapabilities() {
+        return this.okcore$capabilities;
     }
 }

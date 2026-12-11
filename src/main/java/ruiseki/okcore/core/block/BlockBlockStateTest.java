@@ -29,22 +29,22 @@ public class BlockBlockStateTest extends BlockBase implements IBlockStateModel, 
     protected BlockBlockStateTest() {
         super(Material.rock);
 
-        this.registerDefaultState(
-            this.getDefaultState()
+        this.okcore$registerDefaultState(
+            this.okcore$getDefaultState()
                 .withProperty(COLOR, EnumDye.WHITE)
                 .withProperty(FACING, ForgeDirection.NORTH));
     }
 
     @Override
-    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
-        super.createBlockStateDefinition(builder);
+    public void okcore$createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        super.okcore$createBlockStateDefinition(builder);
         builder.add(COLOR, FACING);
     }
 
     @Override
-    public IBlockState getStateForPlacement(World world, BlockPos pos, ForgeDirection facing, float hitX, float hitY,
-        float hitZ, int meta, EntityLivingBase placer) {
-        return super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer)
+    public IBlockState okcore$getStateForPlacement(World world, BlockPos pos, ForgeDirection facing, float hitX,
+        float hitY, float hitZ, int meta, EntityLivingBase placer) {
+        return super.okcore$getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer)
             .withProperty(FACING, DirectionHelpers.yawToDirection4(placer));
     }
 

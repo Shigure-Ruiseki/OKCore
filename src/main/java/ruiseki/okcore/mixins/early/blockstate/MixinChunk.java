@@ -162,12 +162,12 @@ public class MixinChunk {
 
         IBlockState state;
 
-        if (oldAware && ((IBlockStateNative) oldBlock).isSameBlock(newBlock)) {
+        if (oldAware && ((IBlockStateNative) oldBlock).okcore$isSameBlock(newBlock)) {
             // Preserve the current state when switching between physical blocks that represent the same logical block.
             state = BlockStateHelpers.getBlockState(self.worldObj, pos);
 
             // Allow the native blockstate implementation to react to changes in the underlying block or metadata.
-            IBlockState newState = newNative.onBlockChanged(state, oldBlock, newBlock, oldMeta, newMeta);
+            IBlockState newState = newNative.okcore$onBlockChanged(state, oldBlock, newBlock, oldMeta, newMeta);
             if (newState != null) {
                 state = newState;
             }
@@ -186,15 +186,15 @@ public class MixinChunk {
         } else {
             // A different logical block must receive a fresh state.
             // The old block's stored state must not be reused here.
-            state = newNative.getInitialState(newBlock, newMeta);
+            state = newNative.okcore$getInitialState(newBlock, newMeta);
 
             // Pass the initialized state to the block-change handler.
             okcore$tempState = state;
         }
 
         // Replace the incoming values with the physical representation described by the resolved state.
-        newBlockRef.set(newNative.getBlockFromState(state));
-        newMetaRef.set(newNative.getMetaFromState(state));
+        newBlockRef.set(newNative.okcore$getBlockFromState(state));
+        newMetaRef.set(newNative.okcore$getMetaFromState(state));
     }
 
     /**
@@ -290,7 +290,7 @@ public class MixinChunk {
         if (!oldAware && !newAware) return;
 
         // Same logical block: state is handled by okcore$checkMetaChanged.
-        if (oldAware && newAware && ((IBlockStateNative) oldBlock).isSameBlock(newBlock)) return;
+        if (oldAware && newAware && ((IBlockStateNative) oldBlock).okcore$isSameBlock(newBlock)) return;
 
         ExtendedBlockStorage ebs = EBSHelpers.getEBS(self, y >> 4);
         BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
@@ -315,7 +315,7 @@ public class MixinChunk {
 
         // Direct placement without a cached state.
         if (state == null) {
-            state = newNative.getInitialState(newBlock, newMeta);
+            state = newNative.okcore$getInitialState(newBlock, newMeta);
         }
 
         // Only listed properties require persistent storage.

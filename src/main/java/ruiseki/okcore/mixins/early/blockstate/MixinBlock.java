@@ -3,8 +3,6 @@ package ruiseki.okcore.mixins.early.blockstate;
 import net.minecraft.block.Block;
 
 import org.jetbrains.annotations.Nullable;
-import org.spongepowered.asm.mixin.Implements;
-import org.spongepowered.asm.mixin.Interface;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -13,8 +11,7 @@ import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.IBlockStateNative;
 
 @Mixin(Block.class)
-@Implements({ @Interface(iface = IBlockStateNative.class, prefix = "okcorestate$") })
-public abstract class MixinBlock {
+public abstract class MixinBlock implements IBlockStateNative {
 
     @Unique
     @Nullable
@@ -24,13 +21,14 @@ public abstract class MixinBlock {
     @Nullable
     private IBlockState okcore$defaultState;
 
-    public BlockStateContainer okcorestate$getStateContainer() {
+    @Override
+    public BlockStateContainer okcore$getStateContainer() {
         if (this.okcore$stateContainer == null) {
             Block block = (Block) (Object) this;
 
             BlockStateContainer.Builder builder = new BlockStateContainer.Builder(block);
 
-            ((IBlockStateNative) this).createBlockStateDefinition(builder);
+            ((IBlockStateNative) this).okcore$createBlockStateDefinition(builder);
 
             this.okcore$stateContainer = builder.build();
         }
@@ -38,13 +36,15 @@ public abstract class MixinBlock {
         return this.okcore$stateContainer;
     }
 
-    public void okcorestate$registerDefaultState(IBlockState state) {
+    @Override
+    public void okcore$registerDefaultState(IBlockState state) {
         this.okcore$defaultState = state;
     }
 
-    public IBlockState okcorestate$getDefaultState() {
+    @Override
+    public IBlockState okcore$getDefaultState() {
         if (this.okcore$defaultState == null) {
-            this.okcore$defaultState = this.okcorestate$getStateContainer()
+            this.okcore$defaultState = this.okcore$getStateContainer()
                 .getBaseState();
         }
         return this.okcore$defaultState;

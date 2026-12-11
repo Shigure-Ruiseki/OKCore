@@ -32,9 +32,9 @@ public class BlockLogBase extends BlockBase {
     }
 
     @Override
-    public IBlockState getStateForPlacement(World world, BlockPos pos, ForgeDirection facing, float hitX, float hitY,
-        float hitZ, int meta, EntityLivingBase placer) {
-        return super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer);
+    public IBlockState okcore$getStateForPlacement(World world, BlockPos pos, ForgeDirection facing, float hitX,
+        float hitY, float hitZ, int meta, EntityLivingBase placer) {
+        return super.okcore$getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer);
     }
 
     public void breakBlock(World worldIn, int x, int y, int z, Block blockBroken, int meta) {

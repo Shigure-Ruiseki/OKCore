@@ -55,7 +55,7 @@ public class CapabilityHelpers {
         if (ItemHelpers.isEmpty(stack)) return null;
         Object obj = stack;
         if (obj instanceof IItemStackCap provider) {
-            return provider.getCapNBT();
+            return provider.okcore$getCapNBT();
         }
         return null;
     }

@@ -49,28 +49,28 @@ public abstract class BlockFluidBase extends BlockFluidClassic
         this.fluid = fluid;
 
         BlockStateContainer.Builder builder = new BlockStateContainer.Builder(this);
-        this.createBlockStateDefinition(builder);
+        this.okcore$createBlockStateDefinition(builder);
         this.stateContainer = builder.build();
-        this.registerDefaultState(this.stateContainer.getBaseState());
+        this.okcore$registerDefaultState(this.stateContainer.getBaseState());
     }
 
     @Override
-    public void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+    public void okcore$createBlockStateDefinition(BlockStateContainer.Builder builder) {
         builder.add(MetaProperty.INSTANCE);
     }
 
     @Override
-    public BlockStateContainer getStateContainer() {
+    public BlockStateContainer okcore$getStateContainer() {
         return this.stateContainer;
     }
 
     @Override
-    public void registerDefaultState(IBlockState state) {
+    public void okcore$registerDefaultState(IBlockState state) {
         this.defaultBlockState = state;
     }
 
     @Override
-    public IBlockState getDefaultState() {
+    public IBlockState okcore$getDefaultState() {
         return this.defaultBlockState;
     }
 

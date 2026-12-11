@@ -164,10 +164,10 @@ public class BSSDataManager
         }
 
         try {
-            IBlockState blockState = nativeBlock.getInitialState(packet.func_148880_c(), packet.func_148881_g())
+            IBlockState blockState = nativeBlock.okcore$getInitialState(packet.func_148880_c(), packet.func_148881_g())
                 .deserialize(stateS23.okcore$getState());
 
-            if (blockState.getBlock() != nativeBlock.getBlockFromState(blockState)) {
+            if (blockState.getBlock() != nativeBlock.okcore$getBlockFromState(blockState)) {
                 throw new IllegalStateException("Deserialized BlockState does not match its native block");
             }
 
@@ -186,8 +186,8 @@ public class BSSDataManager
                 rx,
                 y,
                 rz,
-                nativeBlock.getBlockFromState(blockState),
-                nativeBlock.getMetaFromState(blockState));
+                nativeBlock.okcore$getBlockFromState(blockState),
+                nativeBlock.okcore$getMetaFromState(blockState));
 
             chunk.worldObj.markBlockForUpdate((chunk.xPosition << 4) + rx, y, (chunk.zPosition << 4) + rz);
 
@@ -321,7 +321,7 @@ public class BSSDataManager
             }
 
             try {
-                IBlockState state = stateNative.getDefaultState()
+                IBlockState state = stateNative.okcore$getDefaultState()
                     .deserialize(stateNBT);
                 if (BlockStateStorage.shouldStore(state)) {
                     loadedStates.put(loc, state);
@@ -500,7 +500,7 @@ public class BSSDataManager
                     throw new IllegalStateException("Trailing bytes in saved BlockState: " + loc);
                 }
 
-                IBlockState state = stateNative.getDefaultState()
+                IBlockState state = stateNative.okcore$getDefaultState()
                     .deserialize(stateNBT);
 
                 if (BlockStateStorage.shouldStore(state)) {

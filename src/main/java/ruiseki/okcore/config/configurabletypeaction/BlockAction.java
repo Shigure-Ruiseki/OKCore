@@ -159,7 +159,7 @@ public class BlockAction extends ConfigurableTypeAction<BlockConfig, Block> {
         }
 
         if (block instanceof IBlockStateNative provider) {
-            BlockStateContainer container = provider.getStateContainer();
+            BlockStateContainer container = provider.okcore$getStateContainer();
             for (IListedProperty<?> prop : container.getProperties()) {
                 if (prop instanceof BlockProperty<?>blockProperty) {
                     BlockStateHelpers.registerGTNHProperty(container.getBlock(), blockProperty);

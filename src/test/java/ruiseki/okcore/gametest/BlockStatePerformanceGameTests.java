@@ -413,7 +413,7 @@ public final class BlockStatePerformanceGameTests {
 
         EnumDye[] colors = EnumDye.values();
         int nonDefaultColorCount = colors.length - 1;
-        IBlockState defaultState = block.getDefaultState();
+        IBlockState defaultState = block.okcore$getDefaultState();
 
         for (int i = 0; i < entryCount; i++) {
             // Cover unique coordinates in the 16x16x16 section index space.

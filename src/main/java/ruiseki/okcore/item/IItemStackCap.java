@@ -4,5 +4,5 @@ import net.minecraft.nbt.NBTTagCompound;
 
 public interface IItemStackCap {
 
-    NBTTagCompound getCapNBT();
+    NBTTagCompound okcore$getCapNBT();
 }

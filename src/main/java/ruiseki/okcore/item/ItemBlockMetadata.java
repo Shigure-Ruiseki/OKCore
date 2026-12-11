@@ -85,7 +85,7 @@ public class ItemBlockMetadata extends ItemBlock implements IItemCapability, IIt
             ForgeDirection dir = ForgeDirection.getOrientation(metadata);
 
             IBlockState newState = stateNative
-                .getStateForPlacement(world, pos, dir, hitX, hitY, hitZ, metadata, player);
+                .okcore$getStateForPlacement(world, pos, dir, hitX, hitY, hitZ, metadata, player);
             if (!BlockStateHelpers.setBlockState(world, pos, newState)) return false;
 
             IBlockState state = BlockStateHelpers.getBlockState(world, pos);

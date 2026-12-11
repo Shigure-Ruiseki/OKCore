@@ -10,25 +10,25 @@ import ruiseki.okcore.datastructure.BlockPos;
 
 public interface IBlockStateNative {
 
-    BlockStateContainer getStateContainer();
+    BlockStateContainer okcore$getStateContainer();
 
-    default void createBlockStateDefinition(BlockStateContainer.Builder builder) {
+    default void okcore$createBlockStateDefinition(BlockStateContainer.Builder builder) {
         builder.add(MetaProperty.INSTANCE);
     }
 
-    void registerDefaultState(IBlockState state);
+    void okcore$registerDefaultState(IBlockState state);
 
-    IBlockState getDefaultState();
+    IBlockState okcore$getDefaultState();
 
-    default Block getBlockFromState(IBlockState state) {
+    default Block okcore$getBlockFromState(IBlockState state) {
         return (Block) this;
     }
 
-    default int getMetaFromState(IBlockState state) {
+    default int okcore$getMetaFromState(IBlockState state) {
         return state.getValue(MetaProperty.INSTANCE);
     }
 
-    default boolean isSameBlock(Block newBlock) {
+    default boolean okcore$isSameBlock(Block newBlock) {
         return newBlock == this;
     }
 
@@ -48,8 +48,8 @@ public interface IBlockStateNative {
     /// @param block the block instance associated with the initial state
     /// @param meta the metadata associated with the block
     /// @return the initialized block state
-    default IBlockState getInitialState(Block block, int meta) {
-        return this.getDefaultState()
+    default IBlockState okcore$getInitialState(Block block, int meta) {
+        return this.okcore$getDefaultState()
             .withProperty(MetaProperty.INSTANCE, meta);
     }
 
@@ -89,13 +89,14 @@ public interface IBlockStateNative {
     ///
     /// @see isSameBlock
     /// @see getInitialState
-    default IBlockState onBlockChanged(IBlockState state, Block oldBlock, Block newBlock, int oldMeta, int newMeta) {
+    default IBlockState okcore$onBlockChanged(IBlockState state, Block oldBlock, Block newBlock, int oldMeta,
+        int newMeta) {
         return state.withProperty(MetaProperty.INSTANCE, newMeta);
     }
 
-    default IBlockState getStateForPlacement(World world, BlockPos pos, ForgeDirection facing, float hitX, float hitY,
-        float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState()
+    default IBlockState okcore$getStateForPlacement(World world, BlockPos pos, ForgeDirection facing, float hitX,
+        float hitY, float hitZ, int meta, EntityLivingBase placer) {
+        return this.okcore$getDefaultState()
             .withProperty(MetaProperty.INSTANCE, meta);
     }
 }

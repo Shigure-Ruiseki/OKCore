@@ -77,7 +77,7 @@ public class BlockState implements IBlockState {
     public boolean hasDefaultListedProperties() {
         if (!(this.block instanceof IBlockStateNative nativeBlock)) return false;
 
-        IBlockState defaultState = nativeBlock.getDefaultState();
+        IBlockState defaultState = nativeBlock.okcore$getDefaultState();
         return defaultState instanceof BlockState defaultBlockState && this.fastMap == defaultBlockState.fastMap
             && this.fastMapIndex == defaultBlockState.fastMapIndex;
     }

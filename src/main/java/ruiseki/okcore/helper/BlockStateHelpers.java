@@ -31,7 +31,7 @@ import ruiseki.okcore.datastructure.BlockPos;
 public class BlockStateHelpers {
 
     public static IBlockState getAirState() {
-        return ((IBlockStateNative) Blocks.air).getDefaultState();
+        return ((IBlockStateNative) Blocks.air).okcore$getDefaultState();
     }
 
     public static void registerGTNHProperty(Block block, BlockProperty<?> property) {
@@ -49,7 +49,7 @@ public class BlockStateHelpers {
     public static IBlockState getBlockState(IBlockAccess access, BlockPos pos) {
         Block block = pos.getBlock(access);
         if (!(block instanceof IBlockStateNative nativeBlock)) return getAirState();
-        IBlockState state = nativeBlock.getDefaultState();
+        IBlockState state = nativeBlock.okcore$getDefaultState();
         BlockStateStorage storage = IBlockStateIBA.get(access, pos);
         if (storage != null) {
             IBlockState storedState = storage.getBlockState(pos);
@@ -108,8 +108,8 @@ public class BlockStateHelpers {
         // and adjust the stored state through onBlockChanged().
         pos.setBlock(
             world,
-            nativeBlock.getBlockFromState(newState),
-            nativeBlock.getMetaFromState(newState),
+            nativeBlock.okcore$getBlockFromState(newState),
+            nativeBlock.okcore$getMetaFromState(newState),
             flags & ~2);
 
         // Notify save state to chunk.
@@ -134,7 +134,7 @@ public class BlockStateHelpers {
         if (ItemHelpers.isEmpty(stack)) return getAirState();
         if (!(ItemHelpers.getItem(stack) instanceof ItemBlock itemBlock)) return getAirState();
         if (!(itemBlock.field_150939_a instanceof IBlockStateNative nativeBlock)) return getAirState();
-        return nativeBlock.getDefaultState()
+        return nativeBlock.okcore$getDefaultState()
             .resolveUnlistedProperties(stack, world, livingBase);
     }
 

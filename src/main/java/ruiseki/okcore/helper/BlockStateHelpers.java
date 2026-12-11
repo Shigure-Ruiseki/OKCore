@@ -131,7 +131,7 @@ public class BlockStateHelpers {
     @Nullable
     public static IBlockState getBlockState(ItemStack stack, @Nullable World world,
         @Nullable EntityLivingBase livingBase) {
-        if (ItemHelpers.isEmpty(stack)) return getAirState();
+        if (ItemHelpers.isEmpty(stack, false)) return getAirState();
         if (!(ItemHelpers.getItem(stack) instanceof ItemBlock itemBlock)) return getAirState();
         if (!(itemBlock.field_150939_a instanceof IBlockStateNative nativeBlock)) return getAirState();
         return nativeBlock.okcore$getDefaultState()

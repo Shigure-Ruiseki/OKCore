@@ -184,11 +184,19 @@ public class MixinChunk {
                 }
             }
         } else {
-            // A different logical block must receive a fresh state.
-            // The old block's stored state must not be reused here.
-            state = newNative.okcore$getInitialState(newBlock, newMeta);
+            // A different logical block must not inherit the outgoing block's
+            // state. If the caller already wrote a state for the incoming
+            // logical block (for example BlockStateHelpers.setBlockState
+            // before setBlock), keep that state instead of replacing it with
+            // getInitialState().
+            IBlockState existing = storage != null ? storage.getBlockState(pos) : null;
+            if (existing != null && existing.getBlock() instanceof IBlockStateNative existingNative
+                && existingNative.okcore$isSameBlock(newBlock)) {
+                state = existing;
+            } else {
+                state = newNative.okcore$getInitialState(newBlock, newMeta);
+            }
 
-            // Pass the initialized state to the block-change handler.
             okcore$tempState = state;
         }
 

@@ -87,12 +87,20 @@ public class BlockStateHelpers {
 
         if (!(newState.getBlock() instanceof IBlockStateNative nativeBlock)) return false;
 
-        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, BlockStateStorage.shouldStore(newState));
-        if (storage != null) {
-            storage.setBlockState(pos, newState);
-            if (storage.isEmpty()) {
-                BlockStateStorage.removeStorage(ebs);
-            }
+        Block newBlock = nativeBlock.okcore$getBlockFromState(newState);
+        int newMeta = nativeBlock.okcore$getMetaFromState(newState);
+        Block oldBlock = pos.getBlock(world);
+        boolean sameLogical = oldBlock instanceof IBlockStateNative oldNative
+            && oldNative.okcore$isSameBlock(newBlock);
+
+        // Same logical block: persist first so MixinChunk's onBlockChanged()
+        // receives the caller state and can migrate it. Do not write again
+        // after setBlock, or the callback result would be overwritten.
+        // Different logical block: persist after setBlock. MixinChunk clears
+        // the outgoing entry and installs an initial state; writing first
+        // would be treated as the old block's state and discarded.
+        if (sameLogical) {
+            persistListedState(ebs, pos, newState);
         }
 
         // Apply unlisted properties to the world.
@@ -103,14 +111,11 @@ public class BlockStateHelpers {
             ((IUnlistedProperty) entry.getKey()).setValue(world, pos, optional.get());
         }
 
-        // Update the vanilla block and metadata.
-        // This may trigger MixinChunk to handle logical block transitions
-        // and adjust the stored state through onBlockChanged().
-        pos.setBlock(
-            world,
-            nativeBlock.okcore$getBlockFromState(newState),
-            nativeBlock.okcore$getMetaFromState(newState),
-            flags & ~2);
+        pos.setBlock(world, newBlock, newMeta, flags & ~2);
+
+        if (!sameLogical) {
+            persistListedState(EBSHelpers.getEBS(world, pos), pos, newState);
+        }
 
         // Notify save state to chunk.
         pos.getChunk(world)
@@ -121,6 +126,15 @@ public class BlockStateHelpers {
         }
 
         return true;
+    }
+
+    private static void persistListedState(ExtendedBlockStorage ebs, BlockPos pos, IBlockState newState) {
+        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, BlockStateStorage.shouldStore(newState));
+        if (storage == null) return;
+        storage.setBlockState(pos, newState);
+        if (storage.isEmpty()) {
+            BlockStateStorage.removeStorage(ebs);
+        }
     }
 
     @Nullable

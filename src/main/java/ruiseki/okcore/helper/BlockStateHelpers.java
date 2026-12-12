@@ -90,8 +90,7 @@ public class BlockStateHelpers {
         Block newBlock = nativeBlock.okcore$getBlockFromState(newState);
         int newMeta = nativeBlock.okcore$getMetaFromState(newState);
         Block oldBlock = pos.getBlock(world);
-        boolean sameLogical = oldBlock instanceof IBlockStateNative oldNative
-            && oldNative.okcore$isSameBlock(newBlock);
+        boolean sameLogical = oldBlock instanceof IBlockStateNative oldNative && oldNative.okcore$isSameBlock(newBlock);
 
         // Same logical block: persist first so MixinChunk's onBlockChanged()
         // receives the caller state and can migrate it. Do not write again

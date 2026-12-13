@@ -10,11 +10,3 @@ jobs:
   build-and-test:
     uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/build-and-test.yml@master
     secrets: inherit
-
-  blockstate-benchmarks:
-    name: Blockstate benchmarks
-    needs: build-and-test
-    if: ${{ needs.build-and-test.result == 'success' }}
-    uses: ./.github/workflows/blockstate-benchmark.yml
-    with:
-      benchmark_ref: native-blockstates

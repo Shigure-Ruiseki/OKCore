@@ -18,6 +18,7 @@ import ruiseki.okcore.datastructure.LazyOptional;
 import ruiseki.okcore.item.capability.wrapper.ChestHandlerResolver;
 
 @NotNullByDefault
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(TileEntityChest.class)
 public abstract class MixinTileEntityChest extends MixinTileEntity {
 

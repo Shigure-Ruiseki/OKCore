@@ -14,7 +14,7 @@ import com.google.common.collect.MapMaker;
 
 import ruiseki.okcore.network.ExtendedBuffer;
 
-public class ResourceKey<T> implements Comparable<ResourceKey<T>> {
+public final class ResourceKey<T> implements Comparable<ResourceKey<T>> {
 
     private static final ConcurrentMap<ResourceKey.InternKey, ResourceKey<?>> VALUES = new MapMaker().weakValues()
         .makeMap();
@@ -80,8 +80,7 @@ public class ResourceKey<T> implements Comparable<ResourceKey<T>> {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        ResourceKey<?> that = (ResourceKey<?>) o;
+        if (!(o instanceof ResourceKey<?> that)) return false;
         return this.location.equals(that.location) && this.registryName.equals(that.registryName);
     }
 

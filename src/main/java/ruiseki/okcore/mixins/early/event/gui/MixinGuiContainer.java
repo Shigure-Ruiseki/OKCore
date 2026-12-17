@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ruiseki.okcore.event.gui.GuiContainerEvent;
 import ruiseki.okcore.event.gui.SlotRenderEvent;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(GuiContainer.class)
 public abstract class MixinGuiContainer {
 

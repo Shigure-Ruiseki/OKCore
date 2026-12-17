@@ -33,7 +33,7 @@ public class TagHelpers {
     }
 
     public static List<ItemStack> toItemStacks(TagKey<Item> tagKey) {
-        if (tagKey == null) return Collections.emptyList();
+        if (tagKey == null) return new ArrayList<>();
         List<ItemStack> result = new ArrayList<>();
         for (long packed : getManager().getPackedMembers(tagKey)) {
             Item item = getItemFromLong(packed);

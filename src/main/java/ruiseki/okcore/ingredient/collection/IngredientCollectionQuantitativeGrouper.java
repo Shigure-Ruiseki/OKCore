@@ -89,6 +89,7 @@ public class IngredientCollectionQuantitativeGrouper<T, M, I extends IIngredient
     }
 
     @Override
+    @SuppressWarnings("ShortCircuitBoolean") // Both insertions must execute to preserve the grouped quantity.
     public boolean add(T instance) {
         // If an equal instance already exists, add its quantity
         Iterator<T> it = iterator(instance, getQuantifierlessMatchCondition());
@@ -119,7 +120,7 @@ public class IngredientCollectionQuantitativeGrouper<T, M, I extends IIngredient
 
                 long remainingQuantity = newQuantity - remainingAllowedQuantity;
                 return super.add(matcher.withQuantity(existing, maxQuantity))
-                    && super.add(matcher.withQuantity(instance, remainingQuantity));
+                    & super.add(matcher.withQuantity(instance, remainingQuantity));
             }
         }
         return super.add(instance);

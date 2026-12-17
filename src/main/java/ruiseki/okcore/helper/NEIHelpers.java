@@ -33,7 +33,7 @@ public class NEIHelpers {
             }
         }
         if (variations.isEmpty()) {
-            return Collections.singletonList(base);
+            variations.add(base);
         }
         return variations;
     }

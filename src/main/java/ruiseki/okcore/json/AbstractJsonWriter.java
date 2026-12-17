@@ -1,7 +1,8 @@
 package ruiseki.okcore.json;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Collection;
@@ -86,7 +87,7 @@ public abstract class AbstractJsonWriter<T> {
     protected void writeObjectToFile(File target, Object data) throws IOException {
         File parent = target.getParentFile();
         if (parent != null && !parent.exists()) parent.mkdirs();
-        try (Writer writer = new FileWriter(target)) {
+        try (Writer writer = Files.newBufferedWriter(target.toPath(), StandardCharsets.UTF_8)) {
             gson.toJson(data, writer);
         }
     }

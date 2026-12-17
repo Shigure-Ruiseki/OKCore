@@ -20,6 +20,7 @@ public abstract class AbstractCookingRecipe implements IRecipeOK<IInventory> {
     protected final int cookingTime;
     private boolean vanilla = false;
 
+    @SuppressWarnings("TypeParameterUnusedInFormals")
     public AbstractCookingRecipe(IRecipeType<?> type, ResourceLocation id, Ingredient ingredient, ItemStack result,
         float experience, int cookingTime) {
         this.type = type;
@@ -88,9 +89,14 @@ public abstract class AbstractCookingRecipe implements IRecipeOK<IInventory> {
         return vanilla;
     }
 
-    @SuppressWarnings("unchecked")
-    public <T> T setVanilla(boolean vanilla) {
+    public AbstractCookingRecipe setVanilla(boolean vanilla) {
+        /**
+         * Sets whether this recipe is a vanilla recipe.
+         *
+         * @param vanilla true if this is a vanilla recipe, false otherwise
+         * @return this for chaining
+         */
         this.vanilla = vanilla;
-        return (T) this;
+        return this;
     }
 }

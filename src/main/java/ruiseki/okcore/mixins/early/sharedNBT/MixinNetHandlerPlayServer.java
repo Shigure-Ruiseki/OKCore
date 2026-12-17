@@ -14,6 +14,7 @@ import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.item.IItemSharedTag;
 
 @Mixin(NetHandlerPlayServer.class)
+@SuppressWarnings("UnusedMethod")
 public abstract class MixinNetHandlerPlayServer {
 
     @WrapOperation(

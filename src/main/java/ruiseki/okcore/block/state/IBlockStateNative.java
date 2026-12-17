@@ -60,8 +60,8 @@ public interface IBlockStateNative {
     /// existing state to be transferred from the old block to the new block
     /// instead of discarding it and creating a completely new state.
     ///
-    /// Use {@link IBlockState#getValue(ruiseki.okcore.block.state.property.IProperty)} to read properties from the old state, then use
-    /// {@link #okcore$getDefaultState()} and {@link IBlockState#withProperty(ruiseki.okcore.block.state.property.IProperty, Comparable)} to construct a state
+    /// Use {@link IBlockState} to read properties from the old state, then use
+    /// {@link #okcore$getDefaultState()} and {@link IBlockState} to construct a state
     /// compatible with the new block.
     ///
     /// Example:

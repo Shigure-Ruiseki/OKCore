@@ -212,7 +212,6 @@ public class GuiHelpers {
      * @param y      - The position on the y-axis to draw the icon
      * @param width  - The width of the icon
      * @param height - The height of the icon
-     * @param zLevel
      * @param color  - The color the icon will have
      */
     public static void drawSizedIconWithColor(int x, int y, int width, int height, float zLevel, Color color) {

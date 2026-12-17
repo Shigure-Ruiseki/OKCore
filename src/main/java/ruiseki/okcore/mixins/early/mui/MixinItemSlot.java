@@ -17,6 +17,7 @@ import ruiseki.okcore.event.gui.SlotRenderEvent;
 @Mixin(ItemSlot.class)
 public abstract class MixinItemSlot implements SlotRenderEvent.ISlotRenderPosition {
 
+    @SuppressWarnings("UnusedMethod")
     @Inject(method = "draw", at = @At("HEAD"), remap = false, cancellable = true)
     private void okcore$renderPre(ModularGuiContext context, WidgetThemeEntry<?> widgetTheme, CallbackInfo ci) {
         if (MinecraftForge.EVENT_BUS.post(

@@ -60,8 +60,7 @@ public enum CapabilityManager {
                 .replace('/', '.')
                 .intern();
 
-            List<Consumer<Capability<?>>> list = callbacks
-                .computeIfAbsent(capabilityName, k -> Lists.newArrayList());
+            List<Consumer<Capability<?>>> list = callbacks.computeIfAbsent(capabilityName, k -> Lists.newArrayList());
 
             if (entry.getObjectName()
                 .indexOf('(') > 0) {

@@ -35,6 +35,7 @@ import ruiseki.okcore.helper.EBSHelpers;
  * @see BlockStateStorage
  */
 @Mixin(BlockSnapshot.class)
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" }) // Injection handlers and their parameters are consumed by Mixin at runtime.
 public abstract class MixinBlockSnapshot implements IBlockSnapshot {
 
     @Unique

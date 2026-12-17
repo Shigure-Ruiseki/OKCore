@@ -27,7 +27,7 @@ public class BlockSaplingBase extends BlockSapling implements IBlockGui, IBlockS
     private IBlockState defaultBlockState;
 
     @SideOnly(Side.CLIENT)
-    private IIcon blockIcon;
+    private IIcon saplingIcon;
 
     private WorldGeneratorTree treeGenerator;
 
@@ -94,12 +94,12 @@ public class BlockSaplingBase extends BlockSapling implements IBlockGui, IBlockS
     @Override
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister reg) {
-        this.blockIcon = reg.registerIcon(this.getTextureName());
+        this.saplingIcon = reg.registerIcon(this.getTextureName());
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
-        return this.blockIcon;
+        return this.saplingIcon;
     }
 }

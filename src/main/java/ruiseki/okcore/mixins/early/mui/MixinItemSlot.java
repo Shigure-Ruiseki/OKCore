@@ -14,6 +14,7 @@ import com.cleanroommc.modularui.widgets.slot.ItemSlot;
 
 import ruiseki.okcore.event.gui.SlotRenderEvent;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(ItemSlot.class)
 public abstract class MixinItemSlot implements SlotRenderEvent.ISlotRenderPosition {
 

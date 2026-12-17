@@ -192,9 +192,6 @@ public class StringHelpers {
     /**
      * If the list has "hc:*_sapling" and input is "hc:whatever_sapling" then match is true
      *
-     * @param list
-     * @param toMatch
-     * @return
      */
     public static boolean isInList(final List<String> list, ResourceLocation toMatch) {
         if (toMatch == null || list == null) {

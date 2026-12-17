@@ -20,10 +20,10 @@ public class IngredientSerializerEnergy implements IIngredientSerializer<Long, B
 
     @Override
     public Long deserializeInstance(NBTBase tag) throws IllegalArgumentException {
-        if (!(tag instanceof NBTTagLong)) {
+        if (!(tag instanceof NBTTagLong tagLong)) {
             throw new IllegalArgumentException("This deserializer only accepts NBTTagInt");
         }
-        return ((NBTTagLong) tag).func_150291_c();
+        return tagLong.func_150291_c();
     }
 
     @Override
@@ -33,9 +33,9 @@ public class IngredientSerializerEnergy implements IIngredientSerializer<Long, B
 
     @Override
     public Boolean deserializeCondition(NBTBase tag) throws IllegalArgumentException {
-        if (!(tag instanceof NBTTagByte)) {
+        if (!(tag instanceof NBTTagByte tagByte)) {
             throw new IllegalArgumentException("This deserializer only accepts NBTTagByte");
         }
-        return ((NBTTagByte) tag).func_150290_f() == 1;
+        return tagByte.func_150290_f() == 1;
     }
 }

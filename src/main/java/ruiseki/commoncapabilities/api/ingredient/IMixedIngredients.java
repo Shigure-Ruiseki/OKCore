@@ -1,8 +1,8 @@
 package ruiseki.commoncapabilities.api.ingredient;
 
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import net.minecraft.nbt.NBTBase;
@@ -15,7 +15,7 @@ import com.google.common.collect.Maps;
 
 /**
  * A collection of ingredient instances of different types.
- * 
+ *
  * @author rubensworks
  */
 public interface IMixedIngredients extends Comparable<IMixedIngredients> {
@@ -27,7 +27,7 @@ public interface IMixedIngredients extends Comparable<IMixedIngredients> {
 
     /**
      * Get the instances of a certain type.
-     * 
+     *
      * @param ingredientComponent An ingredient component type.
      * @param <T>                 The instance type.
      * @return Instances.
@@ -36,7 +36,7 @@ public interface IMixedIngredients extends Comparable<IMixedIngredients> {
 
     /**
      * Get the first non-empty instance of the given type.
-     * 
+     *
      * @param ingredientComponent An ingredient component type.
      * @param <T>                 The instance type.
      * @return The first non-empty instance, or the empty instance if none could be found.
@@ -54,7 +54,7 @@ public interface IMixedIngredients extends Comparable<IMixedIngredients> {
     /**
      * Check if at least all ingredients from the supplied mixed ingredients are contained in this mixed ingredients.
      * This mixed ingredients could contain more ingredients.
-     * 
+     *
      * @param that The ingredients to look for.
      * @return If at least all ingredients in that are contained in this.
      */
@@ -144,7 +144,7 @@ public interface IMixedIngredients extends Comparable<IMixedIngredients> {
      */
     @SuppressWarnings({ "unchecked", "rawtypes" })
     public static MixedIngredients deserialize(NBTTagCompound tag) throws IllegalArgumentException {
-        Map<IngredientComponent<?, ?>, List<?>> ingredients = Maps.newIdentityHashMap();
+        IdentityHashMap<IngredientComponent<?, ?>, List<?>> ingredients = Maps.newIdentityHashMap();
         if (tag.hasKey("ingredients") && tag.getTag("ingredients") instanceof NBTTagList ingredientsList) {
             for (Object entryObj : ingredientsList.tagList) {
                 if (!(entryObj instanceof NBTTagCompound componentEntry)) continue;
@@ -156,14 +156,12 @@ public interface IMixedIngredients extends Comparable<IMixedIngredients> {
                     throw new IllegalArgumentException("Could not find the ingredient component type " + componentName);
                 }
 
-                NBTBase subTag = componentEntry.getTag("instances");
-                if (!(subTag instanceof NBTTagList)) {
+                if (!(componentEntry.getTag("instances") instanceof NBTTagList instancesTag)) {
                     throw new IllegalArgumentException(
                         "The ingredient component type " + componentName
                             + " did not contain a valid list of instances");
                 }
 
-                NBTTagList instancesTag = (NBTTagList) subTag;
                 IIngredientSerializer serializer = component.getSerializer();
                 List instances = Lists.newArrayList();
                 for (Object instanceTag : instancesTag.tagList) {

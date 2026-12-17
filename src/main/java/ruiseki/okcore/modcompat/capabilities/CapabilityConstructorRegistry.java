@@ -2,6 +2,7 @@ package ruiseki.okcore.modcompat.capabilities;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -42,11 +43,11 @@ import ruiseki.okcore.init.ModBase;
  */
 public class CapabilityConstructorRegistry {
 
-    private final Map<Class<? extends TileEntity>, List<ICapabilityConstructor<?, ? extends TileEntity, ? extends TileEntity>>> capabilityConstructorsTile = Maps
+    private final IdentityHashMap<Class<? extends TileEntity>, List<ICapabilityConstructor<?, ? extends TileEntity, ? extends TileEntity>>> capabilityConstructorsTile = Maps
         .newIdentityHashMap();
-    private final Map<Class<? extends Entity>, List<ICapabilityConstructor<?, ? extends Entity, ? extends Entity>>> capabilityConstructorsEntity = Maps
+    private final IdentityHashMap<Class<? extends Entity>, List<ICapabilityConstructor<?, ? extends Entity, ? extends Entity>>> capabilityConstructorsEntity = Maps
         .newIdentityHashMap();
-    private final Map<Class<? extends Item>, List<ICapabilityConstructor<?, ? extends Item, ? extends ItemStack>>> capabilityConstructorsItem = Maps
+    private final IdentityHashMap<Class<? extends Item>, List<ICapabilityConstructor<?, ? extends Item, ? extends ItemStack>>> capabilityConstructorsItem = Maps
         .newIdentityHashMap();
 
     private Collection<Pair<Class<?>, ICapabilityConstructor<?, ?, ?>>> capabilityConstructorsTileSuper = Sets
@@ -56,9 +57,12 @@ public class CapabilityConstructorRegistry {
     private Collection<Pair<Class<?>, ICapabilityConstructor<?, ?, ?>>> capabilityConstructorsItemSuper = Sets
         .newHashSet();
 
-    private final Map<Class<?>, List<ICapabilityConstructor<?, ?, ?>>> resolvedTileCache = Maps.newIdentityHashMap();
-    private final Map<Class<?>, List<ICapabilityConstructor<?, ?, ?>>> resolvedEntityCache = Maps.newIdentityHashMap();
-    private final Map<Class<?>, List<ICapabilityConstructor<?, ?, ?>>> resolvedItemCache = Maps.newIdentityHashMap();
+    private final IdentityHashMap<Class<?>, List<ICapabilityConstructor<?, ?, ?>>> resolvedTileCache = Maps
+        .newIdentityHashMap();
+    private final IdentityHashMap<Class<?>, List<ICapabilityConstructor<?, ?, ?>>> resolvedEntityCache = Maps
+        .newIdentityHashMap();
+    private final IdentityHashMap<Class<?>, List<ICapabilityConstructor<?, ?, ?>>> resolvedItemCache = Maps
+        .newIdentityHashMap();
 
     protected final ModBase mod;
     protected boolean baked = false;
@@ -148,8 +152,7 @@ public class CapabilityConstructorRegistry {
     private <K, V> List<ICapabilityConstructor<?, ? extends K, ? extends V>> getResolvedConstructors(Class<?> clazz,
         Map<Class<? extends K>, List<ICapabilityConstructor<?, ? extends K, ? extends V>>> exactMap,
         Collection<Pair<Class<?>, ICapabilityConstructor<?, ?, ?>>> inheritableCollection,
-        Map<Class<?>, List<ICapabilityConstructor<?, ?, ?>>> cacheMap, Class<? extends K> baseClass,
-        boolean initialized) {
+        Map<Class<?>, List<ICapabilityConstructor<?, ?, ?>>> cacheMap, boolean initialized) {
 
         return (List) cacheMap.computeIfAbsent(clazz, keyClass -> {
             List<ICapabilityConstructor<?, ?, ?>> matched = Lists.newArrayList();
@@ -179,9 +182,8 @@ public class CapabilityConstructorRegistry {
     protected <T> void onLoad(
         Map<Class<? extends T>, List<ICapabilityConstructor<?, ? extends T, ? extends T>>> allConstructors,
         Collection<Pair<Class<?>, ICapabilityConstructor<?, ?, ?>>> allInheritableConstructors,
-        Map<Class<?>, List<ICapabilityConstructor<?, ?, ?>>> cacheMap, T object, AttachCapabilitiesEvent<?> event,
-        Class<? extends T> baseClass) {
-        onLoad(allConstructors, allInheritableConstructors, cacheMap, object, object, event, baseClass);
+        Map<Class<?>, List<ICapabilityConstructor<?, ?, ?>>> cacheMap, T object, AttachCapabilitiesEvent<?> event) {
+        onLoad(allConstructors, allInheritableConstructors, cacheMap, object, object, event);
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
@@ -189,7 +191,7 @@ public class CapabilityConstructorRegistry {
         Map<Class<? extends K>, List<ICapabilityConstructor<?, ? extends K, ? extends V>>> allConstructors,
         Collection<Pair<Class<?>, ICapabilityConstructor<?, ?, ?>>> allInheritableConstructors,
         Map<Class<?>, List<ICapabilityConstructor<?, ?, ?>>> cacheMap, K keyObject, V valueObject,
-        AttachCapabilitiesEvent<?> event, Class<? extends K> baseClass) {
+        AttachCapabilitiesEvent<?> event) {
 
         boolean initialized = baked || Helpers.isMinecraftInitialized();
         if (!baked && Helpers.isMinecraftInitialized()) {
@@ -201,7 +203,6 @@ public class CapabilityConstructorRegistry {
             allConstructors,
             allInheritableConstructors,
             cacheMap,
-            baseClass,
             initialized);
 
         if (matchedConstructors.isEmpty()) {
@@ -286,8 +287,7 @@ public class CapabilityConstructorRegistry {
                     capabilityConstructorsTileSuper,
                     resolvedTileCache,
                     event.getObject(),
-                    event,
-                    TileEntity.class);
+                    event);
             }
         }
     }
@@ -302,8 +302,7 @@ public class CapabilityConstructorRegistry {
                     capabilityConstructorsEntitySuper,
                     resolvedEntityCache,
                     event.getObject(),
-                    event,
-                    Entity.class);
+                    event);
             }
         }
     }
@@ -320,8 +319,7 @@ public class CapabilityConstructorRegistry {
                     event.getObject()
                         .getItem(),
                     event.getObject(),
-                    event,
-                    Item.class);
+                    event);
             }
         }
     }

@@ -6,6 +6,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagInt;
 import net.minecraftforge.common.util.Constants;
 
+import org.jspecify.annotations.Nullable;
+
 import ruiseki.commoncapabilities.api.ingredient.IIngredientSerializer;
 import ruiseki.okcore.helper.ItemHelpers;
 
@@ -30,13 +32,13 @@ public class IngredientSerializerItemStack implements IIngredientSerializer<Item
     }
 
     @Override
-    public ItemStack deserializeInstance(NBTBase tag) throws IllegalArgumentException {
+    public @Nullable ItemStack deserializeInstance(NBTBase tag) throws IllegalArgumentException {
         if (!(tag instanceof NBTTagCompound stackTag)) {
             throw new IllegalArgumentException("This deserializer only accepts NBTTagCompound");
         }
         if (stackTag.hasNoTags()) return null;
         ItemStack itemStack = ItemStack.loadItemStackFromNBT(stackTag);
-        if (stackTag.hasKey("ExtendedCount", Constants.NBT.TAG_INT)) {
+        if (!ItemHelpers.isEmpty(itemStack) && stackTag.hasKey("ExtendedCount", Constants.NBT.TAG_INT)) {
             ItemHelpers.setCount(itemStack, stackTag.getInteger("ExtendedCount"));
         }
         return itemStack;
@@ -49,9 +51,9 @@ public class IngredientSerializerItemStack implements IIngredientSerializer<Item
 
     @Override
     public Integer deserializeCondition(NBTBase tag) throws IllegalArgumentException {
-        if (!(tag instanceof NBTTagInt)) {
+        if (!(tag instanceof NBTTagInt nbtTagInt)) {
             throw new IllegalArgumentException("This deserializer only accepts NBTTagInt");
         }
-        return ((NBTTagInt) tag).func_150287_d();
+        return nbtTagInt.func_150287_d();
     }
 }

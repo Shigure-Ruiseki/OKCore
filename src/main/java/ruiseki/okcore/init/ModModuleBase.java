@@ -24,7 +24,6 @@ public abstract class ModModuleBase {
     protected final ModBase mod;
     public final String moduleName;
     protected final ICommonProxy moduleProxy;
-    private LiteralArgumentBuilder<ICommandSender> command;
 
     public ModModuleBase(ModBase mod, String moduleName) {
         this.mod = mod;

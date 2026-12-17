@@ -11,6 +11,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
 import org.joml.Vector3d;
+import org.jspecify.annotations.Nullable;
 
 import com.gtnewhorizon.gtnhlib.util.ServerThreadUtil;
 
@@ -112,8 +113,8 @@ public class PacketHandler {
     public void sendToTrackingAndSelf(PacketBase packet, Entity entity) {
         if (entity == null) return;
 
-        if (entity instanceof EntityPlayerMP) {
-            this.sendToPlayer(packet, (EntityPlayerMP) entity);
+        if (entity instanceof EntityPlayerMP playerMP) {
+            this.sendToPlayer(packet, playerMP);
         }
 
         if (entity.worldObj instanceof WorldServer worldServer) {
@@ -215,33 +216,29 @@ public class PacketHandler {
         return networkWrapper.getPacketFrom(packet);
     }
 
+    @SuppressWarnings("FutureReturnValueIgnored")
     @Sharable
     @SideOnly(Side.CLIENT)
     private static final class HandlerClient implements IMessageHandler<PacketBase, IMessage> {
 
         @Override
-        public IMessage onMessage(final PacketBase packet, MessageContext ctx) {
+        public @Nullable IMessage onMessage(final PacketBase packet, MessageContext ctx) {
             final Minecraft mc = Minecraft.getMinecraft();
             if (packet.isAsync()) {
                 packet.actionClient(mc.theWorld, mc.thePlayer);
             } else {
-                mc.func_152344_a(new Runnable() {
-
-                    @Override
-                    public void run() {
-                        packet.actionClient(mc.theWorld, mc.thePlayer);
-                    }
-                });
+                mc.func_152344_a(() -> packet.actionClient(mc.theWorld, mc.thePlayer));
             }
             return null;
         }
     }
 
+    @SuppressWarnings("FutureReturnValueIgnored")
     @Sharable
     private static final class HandlerServer implements IMessageHandler<PacketBase, IMessage> {
 
         @Override
-        public IMessage onMessage(PacketBase packet, MessageContext ctx) {
+        public @Nullable IMessage onMessage(PacketBase packet, MessageContext ctx) {
             if (ctx.side == Side.CLIENT) {
                 // nothing on the client thread
                 return null;

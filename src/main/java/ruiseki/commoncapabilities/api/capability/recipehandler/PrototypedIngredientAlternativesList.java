@@ -7,6 +7,7 @@ import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 
 import ruiseki.commoncapabilities.api.ingredient.IIngredientSerializer;
@@ -43,8 +44,8 @@ public class PrototypedIngredientAlternativesList<T, M> implements IPrototypedIn
 
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof IPrototypedIngredientAlternatives && this.getAlternatives()
-            .equals(((IPrototypedIngredientAlternatives) obj).getAlternatives());
+        return obj instanceof IPrototypedIngredientAlternatives<?, ?>other
+            && Iterables.elementsEqual(this.getAlternatives(), other.getAlternatives());
     }
 
     @Override
@@ -92,12 +93,11 @@ public class PrototypedIngredientAlternativesList<T, M> implements IPrototypedIn
             List<IPrototypedIngredient<T, M>> instances = Lists.newArrayList();
             IIngredientSerializer<T, M> serializer = ingredientComponent.getSerializer();
             for (Object prototypeTag : instancesTag.tagList) {
-                if (!(prototypeTag instanceof NBTTagCompound)) {
+                if (!(prototypeTag instanceof NBTTagCompound safePrototypeTag)) {
                     throw new IllegalArgumentException(
                         "The ingredient component type " + componentName
                             + " did not contain a valid sublist with NBTTagCompunds");
                 }
-                NBTTagCompound safePrototypeTag = (NBTTagCompound) prototypeTag;
                 if (!safePrototypeTag.hasKey("prototype")) {
                     throw new IllegalArgumentException(
                         "The ingredient component type " + componentName

@@ -2,7 +2,7 @@ package ruiseki.commoncapabilities.api.capability.temperature;
 
 /**
  * A default temperature implementation that has a fixed temperature that can't be changed.
- * 
+ *
  * @author rubensworks
  */
 public class DefaultTemperature implements ITemperature {
@@ -19,21 +19,21 @@ public class DefaultTemperature implements ITemperature {
 
     @Override
     public double getTemperature() {
-        return 0;
+        return temperature;
     }
 
     @Override
     public double getMaximumTemperature() {
-        return 0;
+        return temperature;
     }
 
     @Override
     public double getMinimumTemperature() {
-        return 0;
+        return temperature;
     }
 
     @Override
     public double getDefaultTemperature() {
-        return 0;
+        return temperature;
     }
 }

@@ -12,6 +12,7 @@ import org.apache.logging.log4j.Level;
 import com.google.common.collect.Lists;
 
 import lombok.Getter;
+import ruiseki.okcore.OKCore;
 import ruiseki.okcore.config.ConfigProperty;
 import ruiseki.okcore.config.ConfigPropertyCallback;
 import ruiseki.okcore.config.ConfigurableProperty;
@@ -63,8 +64,8 @@ public abstract class ExtendedConfig<C extends ExtendedConfig<C, I>, I>
         this.factory = factory;
         try {
             generateConfigProperties();
-        } catch (IllegalArgumentException | IllegalAccessException e1) {
-            e1.printStackTrace();
+        } catch (IllegalArgumentException | IllegalAccessException e) {
+            OKCore.okLog(Level.ERROR, "Failed to generate config properties for " + namedId, e);
         }
     }
 
@@ -77,9 +78,13 @@ public abstract class ExtendedConfig<C extends ExtendedConfig<C, I>, I>
                 if (annotation.changedCallback() != IChangedCallback.class) {
                     try {
                         changedCallback = annotation.changedCallback()
+                            .getDeclaredConstructor()
                             .newInstance();
-                    } catch (InstantiationException e) {
-                        e.printStackTrace();
+                    } catch (ReflectiveOperationException e) {
+                        OKCore.okLog(
+                            Level.ERROR,
+                            "Failed to instantiate changed callback for config property: " + field.getName(),
+                            e);
                     }
                 }
                 String category = annotation.category();
@@ -271,8 +276,7 @@ public abstract class ExtendedConfig<C extends ExtendedConfig<C, I>, I>
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        ExtendedConfig<?, ?> that = (ExtendedConfig<?, ?>) o;
+        if (!(o instanceof ExtendedConfig<?, ?>that)) return false;
         return getNamedId().equals(that.getNamedId());
     }
 

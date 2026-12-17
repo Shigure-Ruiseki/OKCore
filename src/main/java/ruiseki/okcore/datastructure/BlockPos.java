@@ -40,13 +40,6 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
     private static final long Y_MASK = (1L << NUM_Y_BITS) - 1L;
     private static final long Z_MASK = (1L << NUM_Z_BITS) - 1L;
 
-    private static final int LOCAL_BITS = 4;
-    private static final int LOCAL_MASK = 0xF;
-
-    private static final int LOCAL_Y_SHIFT = 8;
-    private static final int LOCAL_Z_SHIFT = 4;
-    private static final int LOCAL_X_SHIFT = 0;
-
     public BlockPos() {
         super(0, 0, 0);
     }
@@ -98,14 +91,17 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
         super((chunk.xPosition << 4) + (x & 15), y, (chunk.zPosition << 4) + (z & 15));
     }
 
+    @Override
     public int getX() {
         return x;
     }
 
+    @Override
     public int getY() {
         return y;
     }
 
+    @Override
     public int getZ() {
         return z;
     }
@@ -121,6 +117,7 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
     /**
      * Add the given coordinates to the coordinates of this BlockPos
      */
+    @Override
     public BlockPos add(int x, int y, int z) {
         return x == 0 && y == 0 && z == 0 ? this : new BlockPos(this.getX() + x, this.getY() + y, this.getZ() + z);
     }
@@ -142,6 +139,7 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
     /**
      * Offset this BlockPos 1 block up
      */
+    @Override
     public BlockPos up() {
         return this.up(1);
     }
@@ -156,6 +154,7 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
     /**
      * Offset this BlockPos 1 block down
      */
+    @Override
     public BlockPos down() {
         return this.down(1);
     }
@@ -226,6 +225,7 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
     /**
      * Offset this BlockPos 1 block in the given direction
      */
+    @Override
     public BlockPos offset(ForgeDirection facing) {
         return this.offset(facing, 1);
     }
@@ -241,6 +241,7 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
                 this.getZ() + facing.offsetZ * n);
     }
 
+    @Override
     public BlockPos offset(int x, int y, int z) {
         return new BlockPos(this.x + x, this.y + y, this.z + z);
     }
@@ -267,9 +268,9 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
      * Create a BlockPos from a serialized long value (created by toLong)
      */
     public static BlockPos fromLong(long serialized) {
-        int i = (int) (serialized << 64 - X_SHIFT - NUM_X_BITS >> 64 - NUM_X_BITS);
-        int j = (int) (serialized << 64 - Y_SHIFT - NUM_Y_BITS >> 64 - NUM_Y_BITS);
-        int k = (int) (serialized << 64 - NUM_Z_BITS >> 64 - NUM_Z_BITS);
+        int i = (int) (serialized << (64 - X_SHIFT - NUM_X_BITS) >> (64 - NUM_X_BITS));
+        int j = (int) (serialized << (64 - Y_SHIFT - NUM_Y_BITS) >> (64 - NUM_Y_BITS));
+        int k = (int) (serialized << (64 - NUM_Z_BITS) >> (64 - NUM_Z_BITS));
         return new BlockPos(i, j, k);
     }
 
@@ -287,6 +288,7 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
         final int z2) {
         return new Iterable<BlockPos>() {
 
+            @Override
             public Iterator<BlockPos> iterator() {
                 return new AbstractIterator<BlockPos>() {
 
@@ -295,6 +297,7 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
                     private int lastPosY;
                     private int lastPosZ;
 
+                    @Override
                     protected BlockPos computeNext() {
                         if (this.first) {
                             this.first = false;
@@ -391,12 +394,9 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
         return world.getChunkFromBlockCoords(this.getX(), this.getZ());
     }
 
+    @Override
     public boolean equals(int x, int y, int z) {
         return x == getX() && y == getY() && z == getZ();
-    }
-
-    public boolean equals(TileEntity tile) {
-        return tile.xCoord == getX() && tile.yCoord == getY() && tile.zCoord == getZ();
     }
 
     @Override
@@ -479,9 +479,9 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
     }
 
     public long distSqr(BlockPos other) {
-        long dx = this.getX() - other.getX();
-        long dy = this.getY() - other.getY();
-        long dz = this.getZ() - other.getZ();
+        long dx = (long) this.getX() - other.getX();
+        long dy = (long) this.getY() - other.getY();
+        long dz = (long) this.getZ() - other.getZ();
         return dx * dx + dy * dy + dz * dz;
     }
 
@@ -503,39 +503,5 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
     @Override
     public int compareTo(@NotNull BlockPos o) {
         return compareBlockPos(this, o);
-    }
-
-    /**
-     * Packs local coordinates (0-15) into a short.
-     */
-    public short toLocalShort() {
-        return packLocal(x, y, z);
-    }
-
-    /**
-     * Packs local coordinates (0-15) into a short.
-     */
-    public static short packLocal(int x, int y, int z) {
-        return (short) (((y & LOCAL_MASK) << LOCAL_Y_SHIFT) | ((z & LOCAL_MASK) << LOCAL_Z_SHIFT)
-            | ((x & LOCAL_MASK) << LOCAL_X_SHIFT));
-    }
-
-    /**
-     * Unpacks a short into a local BlockPos.
-     */
-    public static BlockPos fromLocalShort(short packed) {
-        return new BlockPos(unpackLocalX(packed), unpackLocalY(packed), unpackLocalZ(packed));
-    }
-
-    public static int unpackLocalX(short packed) {
-        return packed & LOCAL_MASK;
-    }
-
-    public static int unpackLocalY(short packed) {
-        return (packed >>> LOCAL_Y_SHIFT) & LOCAL_MASK;
-    }
-
-    public static int unpackLocalZ(short packed) {
-        return (packed >>> LOCAL_Z_SHIFT) & LOCAL_MASK;
     }
 }

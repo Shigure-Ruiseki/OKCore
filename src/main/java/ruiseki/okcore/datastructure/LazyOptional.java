@@ -36,12 +36,13 @@ public class LazyOptional<T> {
 
     private final NotNullSupplier<T> supplier;
     private final Object lock = new Object();
+
     // null -> not resolved yet
-    // non-null and contains non-null value -> resolved
-    // non-null and contains null -> resolved, but supplier returned null (contract violation)
-    private Mutable<T> resolved;
+    // non-null -> resolved, even if the contained value is null
+    private volatile Mutable<T> resolved;
+
     private final Set<NotNullConsumer<LazyOptional<T>>> listeners = new HashSet<>();
-    private boolean isValid = true;
+    private volatile boolean isValid = true;
 
     private static final LazyOptional<Void> EMPTY = new LazyOptional<>(null);
     private static final Logger LOGGER = LogManager.getLogger();
@@ -82,19 +83,30 @@ public class LazyOptional<T> {
     }
 
     private @Nullable T getValue() {
-        if (!isValid || supplier == null) return null;
-        if (resolved == null) {
+        if (supplier == null || !isValid) return null;
+
+        Mutable<T> value = resolved;
+
+        if (value == null) {
             synchronized (lock) {
-                // resolved == null: Double checked locking to prevent two threads from resolving
-                if (resolved == null) {
+                if (!isValid) return null;
+
+                value = resolved;
+
+                if (value == null) {
                     T temp = supplier.get();
-                    if (temp == null)
+
+                    if (temp == null) {
                         LOGGER.catching(Level.WARN, new NullPointerException("Supplier should not return null value"));
-                    resolved = new MutableObject<>(temp);
+                    }
+
+                    value = new MutableObject<>(temp);
+                    resolved = value;
                 }
             }
         }
-        return resolved.getValue();
+
+        return isValid ? value.getValue() : null;
     }
 
     private T getValueUnsafe() {
@@ -263,8 +275,13 @@ public class LazyOptional<T> {
      * If this {@link LazyOptional} is empty, the listener will be called immediately.
      */
     public void addListener(NotNullConsumer<LazyOptional<T>> listener) {
-        if (isPresent()) this.listeners.add(listener);
-        else listener.accept(this);
+        synchronized (lock) {
+            if (isPresent()) {
+                listeners.add(listener);
+                return;
+            }
+        }
+        listener.accept(this);
     }
 
     /**
@@ -274,7 +291,9 @@ public class LazyOptional<T> {
      * their listener.
      */
     public void removeListener(NotNullConsumer<LazyOptional<T>> listener) {
-        this.listeners.remove(listener);
+        synchronized (lock) {
+            listeners.remove(listener);
+        }
     }
 
     /**
@@ -292,10 +311,13 @@ public class LazyOptional<T> {
      * re-checking them every tick.
      */
     public void invalidate() {
-        if (this.isValid) {
-            this.isValid = false;
-            this.listeners.forEach(e -> e.accept(this));
-            this.listeners.clear();
+        Set<NotNullConsumer<LazyOptional<T>>> listenersToNotify;
+        synchronized (lock) {
+            if (!isValid) return;
+            isValid = false;
+            listenersToNotify = new HashSet<>(listeners);
+            listeners.clear();
         }
+        listenersToNotify.forEach(listener -> listener.accept(this));
     }
 }

@@ -67,6 +67,7 @@ public class PrototypedIngredientAlternativesItemStackTag
         this.quantity = quantity;
     }
 
+    @Override
     public Collection<IPrototypedIngredient<ItemStack, Integer>> getAlternatives() {
         IIngredientMatcher<ItemStack, Integer> matcher = IngredientComponent.ITEMSTACK.getMatcher();
         return this.keys.stream()
@@ -93,10 +94,9 @@ public class PrototypedIngredientAlternativesItemStackTag
 
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof PrototypedIngredientAlternativesItemStackTag
-            && this.keys.equals(((PrototypedIngredientAlternativesItemStackTag) obj).keys)
-            && Objects.equals(this.matchCondition, ((PrototypedIngredientAlternativesItemStackTag) obj).matchCondition)
-            && Objects.equals(this.quantity, ((PrototypedIngredientAlternativesItemStackTag) obj).quantity);
+        return obj instanceof PrototypedIngredientAlternativesItemStackTag other && this.keys.equals(other.keys)
+            && Objects.equals(this.matchCondition, other.matchCondition)
+            && this.quantity == other.quantity;
     }
 
     @Override

@@ -1,7 +1,7 @@
 package ruiseki.commoncapabilities.api.ingredient.storage;
 
 import java.util.Collection;
-import java.util.Map;
+import java.util.IdentityHashMap;
 
 import javax.annotation.Nullable;
 
@@ -11,12 +11,12 @@ import ruiseki.commoncapabilities.api.ingredient.IngredientComponent;
 
 /**
  * Default implementation of {@link IIngredientComponentStorageHandler}.
- * 
+ *
  * @author rubensworks
  */
 public class DefaultIngredientComponentStorageHandler implements IIngredientComponentStorageHandler {
 
-    private final Map<IngredientComponent<?, ?>, IIngredientComponentStorage<?, ?>> storages;
+    private final IdentityHashMap<IngredientComponent<?, ?>, IIngredientComponentStorage<?, ?>> storages;
 
     public DefaultIngredientComponentStorageHandler() {
         this.storages = Maps.newIdentityHashMap();
@@ -36,7 +36,7 @@ public class DefaultIngredientComponentStorageHandler implements IIngredientComp
 
     /**
      * Set the storage for the given ingredient component.
-     * 
+     *
      * @param ingredientComponent The ingredient component.
      * @param storage             The ingredient component storage, or null if it should be removed.
      * @param <T>                 The instance type.

@@ -7,7 +7,7 @@ import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Exact matcher for a void match condition.
- * 
+ *
  * @author rubensworks
  */
 public class IngredientMatcherEnergy implements IIngredientMatcher<Long, Boolean> {
@@ -104,6 +104,6 @@ public class IngredientMatcherEnergy implements IIngredientMatcher<Long, Boolean
 
     @Override
     public int compare(Long o1, Long o2) {
-        return (int) (o1 - o2);
+        return Long.compare(o1, o2);
     }
 }

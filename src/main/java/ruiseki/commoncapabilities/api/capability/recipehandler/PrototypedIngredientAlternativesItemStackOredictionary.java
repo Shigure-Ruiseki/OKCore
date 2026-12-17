@@ -61,6 +61,7 @@ public class PrototypedIngredientAlternativesItemStackOredictionary
         this.quantity = quantity;
     }
 
+    @Override
     public Collection<IPrototypedIngredient<ItemStack, Integer>> getAlternatives() {
         IIngredientMatcher<ItemStack, Integer> matcher = IngredientComponent.ITEMSTACK.getMatcher();
         return this.keys.stream()
@@ -87,12 +88,10 @@ public class PrototypedIngredientAlternativesItemStackOredictionary
 
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof PrototypedIngredientAlternativesItemStackOredictionary
-            && this.keys.equals(((PrototypedIngredientAlternativesItemStackOredictionary) obj).keys)
-            && Objects.equals(
-                this.matchCondition,
-                ((PrototypedIngredientAlternativesItemStackOredictionary) obj).matchCondition)
-            && Objects.equals(this.quantity, ((PrototypedIngredientAlternativesItemStackOredictionary) obj).quantity);
+        return obj instanceof PrototypedIngredientAlternativesItemStackOredictionary other
+            && this.keys.equals(other.keys)
+            && Objects.equals(this.matchCondition, other.matchCondition)
+            && this.quantity == other.quantity;
     }
 
     @Override

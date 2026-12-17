@@ -112,6 +112,10 @@ public class IngredientComponentStorageWrapperHandlerItemStackSlotless
             this.storage = storage;
         }
 
+        public IngredientComponent<ItemStack, Integer> getIngredientComponent() {
+            return ingredientComponent;
+        }
+
         @Override
         public Iterator<ItemStack> getItems() {
             return storage.iterator();

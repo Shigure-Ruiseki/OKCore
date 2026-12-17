@@ -1,11 +1,14 @@
 package ruiseki.okcore.config;
 
 import java.lang.reflect.Field;
+import java.util.List;
 
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 
 import org.apache.logging.log4j.Level;
+
+import com.google.common.base.Splitter;
 
 import ruiseki.okcore.init.ModBase;
 
@@ -132,9 +135,8 @@ public final class ConfigProperty {
         this.value = value;
         try {
             field.set(null, this.value);
-        } catch (IllegalArgumentException | IllegalAccessException e1) {
-            // Won't happen, trust me.
-            e1.printStackTrace();
+        } catch (IllegalArgumentException | IllegalAccessException e) {
+            throw new IllegalStateException("Failed to set config field: " + field.getName(), e);
         }
     }
 
@@ -217,74 +219,81 @@ public final class ConfigProperty {
         String comment = getComment();
 
         Property additionalProperty = null;
-        if (value instanceof Integer) {
-            additionalProperty = config.get(category, name, (Integer) value, comment);
-            if (forceUpdate) {
-                additionalProperty.setValue((Integer) value);
+        switch (value) {
+            case Integer i -> {
+                additionalProperty = config.get(category, name, i, comment);
+                if (forceUpdate) {
+                    additionalProperty.setValue(i);
+                }
+                additionalProperty.comment = getComment();
+                if (forceUpdate) {
+                    getCallback().run(i);
+                } else {
+                    getCallback().run(additionalProperty.getInt());
+                }
             }
-            additionalProperty.comment = getComment();
-            if (forceUpdate) {
-                getCallback().run((Integer) value);
-            } else {
-                getCallback().run(additionalProperty.getInt());
+            case Boolean b -> {
+                additionalProperty = config.get(category, name, b, comment);
+                if (forceUpdate) {
+                    additionalProperty.setValue(b);
+                }
+                additionalProperty.comment = getComment();
+                if (forceUpdate) {
+                    getCallback().run(b);
+                } else {
+                    getCallback().run(additionalProperty.getBoolean(b));
+                }
             }
-        } else if (value instanceof Boolean) {
-            additionalProperty = config.get(category, name, (Boolean) value, comment);
-            if (forceUpdate) {
-                additionalProperty.setValue((Boolean) value);
+            case Double v -> {
+                additionalProperty = config.get(category, name, v, comment);
+                if (forceUpdate) {
+                    additionalProperty.setValue(v);
+                }
+                additionalProperty.comment = getComment();
+                if (forceUpdate) {
+                    getCallback().run(v);
+                } else {
+                    getCallback().run(additionalProperty.getDouble(v));
+                }
             }
-            additionalProperty.comment = getComment();
-            if (forceUpdate) {
-                getCallback().run((Boolean) value);
-            } else {
-                getCallback().run(additionalProperty.getBoolean((Boolean) value));
+            case String s -> {
+                additionalProperty = config.get(category, name, s, comment);
+                if (forceUpdate) {
+                    additionalProperty.setValue(s);
+                }
+                additionalProperty.comment = getComment();
+                if (forceUpdate) {
+                    getCallback().run(s);
+                } else {
+                    getCallback().run(additionalProperty.getString());
+                }
             }
-        } else if (value instanceof Double) {
-            additionalProperty = config.get(category, name, (Double) value, comment);
-            if (forceUpdate) {
-                additionalProperty.setValue((Double) value);
+            case String[] strings -> {
+                additionalProperty = config.get(category, name, strings, comment);
+                if (forceUpdate) {
+                    additionalProperty.setValues(strings);
+                }
+                additionalProperty.comment = getComment();
+                if (forceUpdate) {
+                    getCallback().run(strings);
+                } else {
+                    getCallback().run(additionalProperty.getStringList());
+                }
             }
-            additionalProperty.comment = getComment();
-            if (forceUpdate) {
-                getCallback().run((Double) value);
-            } else {
-                getCallback().run(additionalProperty.getDouble((Double) value));
+            case int[] ints -> {
+                additionalProperty = config.get(category, name, ints, comment);
+                if (forceUpdate) {
+                    additionalProperty.setValues(ints);
+                }
+                additionalProperty.comment = getComment();
+                if (forceUpdate) {
+                    getCallback().run(ints);
+                } else {
+                    getCallback().run(additionalProperty.getIntList());
+                }
             }
-        } else if (value instanceof String) {
-            additionalProperty = config.get(category, name, (String) value, comment);
-            if (forceUpdate) {
-                additionalProperty.setValue((String) value);
-            }
-            additionalProperty.comment = getComment();
-            if (forceUpdate) {
-                getCallback().run((String) value);
-            } else {
-                getCallback().run(additionalProperty.getString());
-            }
-        } else if (value instanceof String[]) {
-            additionalProperty = config.get(category, name, (String[]) value, comment);
-            if (forceUpdate) {
-                additionalProperty.setValues((String[]) value);
-            }
-            additionalProperty.comment = getComment();
-            if (forceUpdate) {
-                getCallback().run((String[]) value);
-            } else {
-                getCallback().run(additionalProperty.getStringList());
-            }
-        } else if (value instanceof int[]) {
-            additionalProperty = config.get(category, name, (int[]) value, comment);
-            if (forceUpdate) {
-                additionalProperty.setValues((int[]) value);
-            }
-            additionalProperty.comment = getComment();
-            if (forceUpdate) {
-                getCallback().run((int[]) value);
-            } else {
-                getCallback().run(additionalProperty.getIntList());
-            }
-        } else {
-            mod.log(Level.ERROR, "Invalid config property class. No match found for '" + name + "': '" + value + "'");
+            case null, default ->
+                mod.log(Level.ERROR, "Invalid config property class. No match found for '" + name + "': '" + value + "'");
         }
         if (additionalProperty != null) {
             additionalProperty.setRequiresWorldRestart(isRequiresWorldRestart());
@@ -318,10 +327,11 @@ public final class ConfigProperty {
             if (stringValue.isEmpty()) {
                 setValue(new int[0]);
             } else {
-                String[] parts = stringValue.split(";");
-                int[] arr = new int[parts.length];
-                for (int i = 0; i < parts.length; i++) {
-                    arr[i] = Integer.parseInt(parts[i]);
+                List<String> parts = Splitter.on(';')
+                    .splitToList(stringValue);
+                int[] arr = new int[parts.size()];
+                for (int i = 0; i < parts.size(); i++) {
+                    arr[i] = Integer.parseInt(parts.get(i));
                 }
                 setValue(arr);
             }

@@ -452,9 +452,9 @@ public class IngredientComponentStorageWrapperHandlerItemStack
             return storage.getSlotContents(slot);
         }
 
-        @Nonnull
         @Override
-        public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (ItemHelpers.isEmpty(stack)) return stack;
             return storage.insert(slot, stack, simulate);
         }
 

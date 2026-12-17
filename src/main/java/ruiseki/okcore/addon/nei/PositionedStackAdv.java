@@ -14,8 +14,7 @@ import codechicken.nei.recipe.GuiRecipe;
 
 public class PositionedStackAdv extends PositionedStack {
 
-    private final List<String> tooltip = new ArrayList<>();
-    public float chance;
+    private final List<String> extraTooltip = new ArrayList<>();
     public boolean showChance = true;
     public int textYOffset = 0;
     public float textScale = 0.8f;
@@ -52,7 +51,7 @@ public class PositionedStackAdv extends PositionedStack {
     }
 
     public List<String> handleTooltip(GuiRecipe<?> guiRecipe, List<String> currenttip) {
-        if (!this.tooltip.isEmpty()) {
+        if (!this.extraTooltip.isEmpty()) {
             for (String tip : this.tooltip) {
                 currenttip.add(tip);
             }

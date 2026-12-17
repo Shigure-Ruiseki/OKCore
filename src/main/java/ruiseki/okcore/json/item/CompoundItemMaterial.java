@@ -95,6 +95,7 @@ public class CompoundItemMaterial extends IngredientMaterial {
         }
     }
 
+    @SuppressWarnings("EmptyCatch") // A malformed tag entry is skipped; other materials remain usable.
     public List<ItemStack> toStacks() {
         if (this.isEmpty()) {
             return new ArrayList<>();

@@ -10,6 +10,8 @@ import net.minecraft.client.audio.SoundPoolEntry;
 import net.minecraft.item.ItemRecord;
 import net.minecraft.util.ResourceLocation;
 
+import org.apache.logging.log4j.Level;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ruiseki.okcore.OKCore;
@@ -164,7 +166,9 @@ public class RecordDataLoader {
                 OKCore._instance.getPacketHandler()
                     .sendToServer(new PacketRecordSoundData(recordName, data));
             }
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            OKCore.okLog(Level.WARN, "Failed to load record audio data for {}", recordName, e);
+        }
     }
 
 }

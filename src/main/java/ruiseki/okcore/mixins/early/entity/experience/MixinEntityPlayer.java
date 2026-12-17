@@ -14,6 +14,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import ruiseki.okcore.entity.experience.IPlayerXp;
 import ruiseki.okcore.event.entity.PlayerXpEvent;
 
+@SuppressWarnings("UnusedMethod")
 @Mixin(EntityPlayer.class)
 public abstract class MixinEntityPlayer implements IPlayerXp {
 

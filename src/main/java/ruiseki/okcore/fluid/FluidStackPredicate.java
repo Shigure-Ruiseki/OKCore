@@ -118,6 +118,7 @@ public interface FluidStackPredicate extends Predicate<FluidStack> {
         return target.negate();
     }
 
+    @SuppressWarnings("AmbiguousMethodReference")
     static @NotNull FluidStackPredicate and(FluidStackPredicate a, FluidStackPredicate b) {
         Objects.requireNonNull(a);
         Objects.requireNonNull(b);

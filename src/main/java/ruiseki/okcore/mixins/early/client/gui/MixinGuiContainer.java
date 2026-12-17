@@ -17,6 +17,7 @@ import ruiseki.okcore.client.gui.component.IWidgetRenderable;
 import ruiseki.okcore.client.gui.container.GuiContainerExtended;
 import ruiseki.okcore.inventory.slot.ISlotBackground;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(GuiContainer.class)
 public abstract class MixinGuiContainer {
 

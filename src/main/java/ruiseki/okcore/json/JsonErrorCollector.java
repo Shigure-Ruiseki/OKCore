@@ -1,12 +1,15 @@
 package ruiseki.okcore.json;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -86,11 +89,12 @@ public class JsonErrorCollector {
         if (errors.isEmpty() || configDir == null) return;
 
         File errorsFile = new File(configDir, "json_errors.txt");
-        try (PrintWriter writer = new PrintWriter(new FileWriter(errorsFile))) {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        try (PrintWriter writer = new PrintWriter(Files.newBufferedWriter(errorsFile.toPath(), StandardCharsets.UTF_8))) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                .withZone(ZoneId.systemDefault());
 
             writer.println("=== OKCore JSON System Errors ===");
-            writer.println("Generated: " + sdf.format(new Date()));
+            writer.println("Generated: " + formatter.format(Instant.now()));
             writer.println("Total Error Count: " + errors.size());
             writer.println();
             writer.println("These errors occurred during JSON loading/validation.");

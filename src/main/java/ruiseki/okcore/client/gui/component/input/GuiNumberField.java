@@ -184,7 +184,7 @@ public class GuiNumberField extends GuiTextFieldExtended {
                     arrowUp.active = false;
                 }
             } catch (NumberFormatException e) {
-
+                // The field may temporarily contain an incomplete number while the user is editing it.
             }
         }
     }

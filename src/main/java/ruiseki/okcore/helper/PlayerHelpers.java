@@ -198,6 +198,7 @@ public class PlayerHelpers {
         return new GameProfile(uuid, name);
     }
 
+    @SuppressWarnings("EmptyCatch") // The fake player's network handler is optional in this headless context.
     public static WeakReference<FakePlayer> initFakePlayer(WorldServer ws, UUID uname, String blockName) {
         GameProfile breakerProfile = new GameProfile(uname, Reference.MOD_ID + ".fake_player." + blockName);
         WeakReference<FakePlayer> fakePlayer;

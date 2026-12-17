@@ -929,7 +929,7 @@ public abstract class NBTClassType<T> {
         try {
             action.persistedFieldAction(provider, field, tag, write);
         } catch (IllegalAccessException e) {
-            e.printStackTrace();
+            OKCore.okLog(Level.ERROR, "NBT persistence operation failed", e);
             throw new RuntimeException(
                 "Could not access field " + fieldName + " in " + provider.getClass() + " " + e.getMessage());
         }
@@ -964,7 +964,7 @@ public abstract class NBTClassType<T> {
                     try {
                         writePersistedField(name, object, tag);
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        OKCore.okLog(Level.ERROR, "NBT persistence operation failed", e);
                         throw new RuntimeException(
                             "Something went from with the field " + field
                                 .getName() + " in " + castTile + ": " + e.getMessage());
@@ -990,7 +990,7 @@ public abstract class NBTClassType<T> {
                     field.set(castTile, object);
                 }
             } catch (IllegalArgumentException e) {
-                e.printStackTrace();
+                OKCore.okLog(Level.ERROR, "NBT persistence operation failed", e);
                 throw new RuntimeException(
                     "Can not read the field " + field.getName()
                         + " as "

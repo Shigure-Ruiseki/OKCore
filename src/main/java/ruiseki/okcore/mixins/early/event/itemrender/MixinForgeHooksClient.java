@@ -22,7 +22,7 @@ import ruiseki.okcore.event.gui.ItemRenderEvent;
 @Mixin(value = ForgeHooksClient.class, remap = false)
 public class MixinForgeHooksClient {
 
-    @SuppressWarnings({"UnusedMethod", "UnusedVariable"})
+    @SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
     @Inject(method = "renderInventoryItem", cancellable = true, at = @At("HEAD"))
     private static void okcore$inventoryRenderEvent(RenderBlocks renderBlocks, TextureManager engine, ItemStack item,
         boolean inColor, float zLevel, float x, float y, CallbackInfoReturnable<Boolean> cir) {
@@ -41,7 +41,7 @@ public class MixinForgeHooksClient {
         }
     }
 
-    @SuppressWarnings({"UnusedMethod", "UnusedVariable"})
+    @SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
     @Inject(method = "renderEntityItem", cancellable = true, at = @At("HEAD"))
     private static void okcore$entityRenderEvent(EntityItem entity, ItemStack item, float bobing, float rotation,
         Random random, TextureManager engine, RenderBlocks renderBlocks, int count,
@@ -62,7 +62,7 @@ public class MixinForgeHooksClient {
         }
     }
 
-    @SuppressWarnings({"UnusedMethod", "UnusedVariable"})
+    @SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
     @Inject(method = "renderEquippedItem", cancellable = true, at = @At("HEAD"))
     private static void okcore$equippedRenderEvent(IItemRenderer.ItemRenderType type, IItemRenderer customRenderer,
         RenderBlocks renderBlocks, EntityLivingBase entity, ItemStack item, CallbackInfo ci) {

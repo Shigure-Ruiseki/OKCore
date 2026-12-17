@@ -269,7 +269,6 @@ public enum EnumDye implements StringRepresentable, ICyclicEnum<EnumDye> {
         return getUnlocalizedName();
     }
 
-    @Override
     /**
      * Returns the stable serialized name rather than the enum constant name.
      *

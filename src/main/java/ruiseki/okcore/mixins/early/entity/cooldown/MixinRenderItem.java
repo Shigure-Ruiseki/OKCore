@@ -19,6 +19,7 @@ import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager;
 import ruiseki.okcore.helper.CooldownHelpers;
 import ruiseki.okcore.helper.ItemHelpers;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(RenderItem.class)
 public abstract class MixinRenderItem {
 

@@ -22,6 +22,7 @@ import ruiseki.okcore.OKCore;
 import ruiseki.okcore.helper.PlayerHelpers;
 import ruiseki.okcore.network.packet.PacketPermissionLevel;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(ServerConfigurationManager.class)
 public class MixinServerConfigurationManager {
 

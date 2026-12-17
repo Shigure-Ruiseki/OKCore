@@ -140,22 +140,6 @@ public class ModelHelpers {
         return quad;
     }
 
-    private Matrix4f getSideRotation(ForgeDirection side) {
-        Matrix4f rotation = new Matrix4f();
-
-        switch (side) {
-            case DOWN -> rotation.rotateX((float) Math.PI);
-            case NORTH -> rotation.rotateY((float) Math.PI);
-            case SOUTH -> {}
-            case WEST -> rotation.rotateY((float) (Math.PI / 2.0));
-            case EAST -> rotation.rotateY((float) (-Math.PI / 2.0));
-            case UP -> rotation.rotateX((float) (-Math.PI / 2.0));
-            default -> throw new IllegalArgumentException("Unsupported facade side: " + side);
-        }
-
-        return rotation;
-    }
-
     public static void fillVertex(ModelQuadViewMutable quad, int index, Vector3f position, IIcon sprite,
         JSONModel.BakedUV uv) {
         quad.setX(index, position.x);

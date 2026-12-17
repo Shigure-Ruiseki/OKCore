@@ -12,7 +12,7 @@ import com.google.common.collect.ImmutableMap;
 
 import ruiseki.okcore.datastructure.StringRepresentable;
 
-/*
+/**
  * Minecraft dye colors in the same ordinal order as AE2's AEColor and vanilla wool:
  * WHITE (0) through BLACK (15), followed by TRANSPARENT (16).
  *

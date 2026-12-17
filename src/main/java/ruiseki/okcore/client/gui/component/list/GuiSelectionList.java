@@ -23,6 +23,7 @@ import ruiseki.okcore.client.gui.IGuiEventListener;
 import ruiseki.okcore.client.gui.container.GuiScreenExtended;
 
 @SideOnly(Side.CLIENT)
+@SuppressWarnings("HidingField") // These dimensions describe the list viewport, not the containing screen.
 public abstract class GuiSelectionList<E extends GuiSelectionList.Entry<E>> extends GuiScreenExtended {
 
     protected static final ResourceLocation OPTIONS_BACKGROUND = new ResourceLocation(
@@ -31,8 +32,8 @@ public abstract class GuiSelectionList<E extends GuiSelectionList.Entry<E>> exte
     protected final Minecraft minecraft;
     protected final int itemHeight;
     private final List<E> children = new TrackedList();
-    protected int listWidth;
-    protected int listHeight;
+    protected int width;
+    protected int height;
     protected int y0;
     protected int y1;
     protected int x1;
@@ -52,8 +53,8 @@ public abstract class GuiSelectionList<E extends GuiSelectionList.Entry<E>> exte
 
     public GuiSelectionList(Minecraft mc, int width, int height, int top, int bottom, int itemHeight) {
         this.minecraft = mc;
-        this.listWidth = width;
-        this.listHeight = height;
+        this.width = width;
+        this.height = height;
         this.y0 = top;
         this.y1 = bottom;
         this.itemHeight = itemHeight;

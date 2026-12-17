@@ -56,7 +56,7 @@ public class PlayerHelpers {
         openGui(player, containerSupplier, buf -> buf.writeBlockPos(pos));
     }
 
-    public static <T extends Container> void openGui(EntityPlayerMP player, IGuiConstructor containerSupplier,
+    public static void openGui(EntityPlayerMP player, IGuiConstructor containerSupplier,
         Consumer<ExtendedBuffer> extraDataWriter) {
         if (player.worldObj.isRemote) return;
 

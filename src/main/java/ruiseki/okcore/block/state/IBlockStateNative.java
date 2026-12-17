@@ -69,7 +69,7 @@ public interface IBlockStateNative {
     /// compatible properties from the old furnace state to the new furnace state.
     ///
     /// ```java
-    /// IBlockState newState = ((IBlockStateNative) newBlock).getDefaultState();
+    /// IBlockState newState = ((IBlockStateNative) newBlock).okcore$getDefaultState();
     ///
     /// newState = newState
     /// .withProperty(CUSTOM_PROPERTY, state.getValue(CUSTOM_PROPERTY))

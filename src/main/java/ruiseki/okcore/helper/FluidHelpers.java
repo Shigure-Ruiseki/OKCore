@@ -759,13 +759,15 @@ public class FluidHelpers {
         if (world.provider.isHellWorld && destMaterial == Material.water) {
             FluidStack result = fluidSource.drain(side, resource, true);
             if (!isEmpty(result)) {
+                float r1 = world.rand.nextFloat();
+                float r2 = world.rand.nextFloat();
                 world.playSoundEffect(
                     (double) x + 0.5D,
                     (double) y + 0.5D,
                     (double) z + 0.5D,
                     "random.fizz",
                     0.5F,
-                    2.6F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.8F);
+                    2.6F + (r1 - r2) * 0.8F);
                 for (int l = 0; l < 8; ++l) {
                     world.spawnParticle(
                         "largesmoke",

@@ -73,7 +73,7 @@ public class NbtPath {
 
             if (!handled) {
                 throw new NbtParseException(
-                    String.format("Failed to parse expression at pos '%s'", pos, nbtPathExpression));
+                    String.format("Failed to parse expression at pos '%s' of '%s'", pos, nbtPathExpression));
             }
         }
 

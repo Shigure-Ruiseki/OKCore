@@ -1,5 +1,7 @@
 package ruiseki.commoncapabilities.ingredient;
 
+import java.util.Objects;
+
 import ruiseki.commoncapabilities.api.ingredient.IIngredientMatcher;
 import ruiseki.okcore.helper.LangHelpers;
 
@@ -37,12 +39,12 @@ public class IngredientMatcherEnergy implements IIngredientMatcher<Long, Boolean
 
     @Override
     public Boolean withoutCondition(Boolean matchCondition, Boolean without) {
-        return matchCondition == without ? false : matchCondition;
+        return Objects.equals(matchCondition, without) ? false : matchCondition;
     }
 
     @Override
     public boolean hasCondition(Boolean matchCondition, Boolean searchCondition) {
-        return matchCondition == searchCondition;
+        return Objects.equals(matchCondition, searchCondition);
     }
 
     @Override

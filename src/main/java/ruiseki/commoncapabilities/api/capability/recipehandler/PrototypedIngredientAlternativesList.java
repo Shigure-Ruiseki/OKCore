@@ -31,6 +31,7 @@ public class PrototypedIngredientAlternativesList<T, M> implements IPrototypedIn
         this.alternatives = alternatives;
     }
 
+    @Override
     public Collection<IPrototypedIngredient<T, M>> getAlternatives() {
         return this.alternatives;
     }

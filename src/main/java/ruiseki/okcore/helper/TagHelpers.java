@@ -3,6 +3,7 @@ package ruiseki.okcore.helper;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import net.minecraft.block.Block;
@@ -16,9 +17,9 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import lombok.NonNull;
 import ruiseki.okcore.datastructure.BlockStack;
 import ruiseki.okcore.datastructure.IUniqueIndex;
 import ruiseki.okcore.tag.Registries;
@@ -157,11 +158,13 @@ public class TagHelpers {
         return pack((IUniqueIndex) item, meta);
     }
 
-    public static long pack(@NonNull BlockStack stack) {
+    public static long pack(@NotNull BlockStack stack) {
+        Objects.requireNonNull(stack, "stack is marked non-null but is null");
         return pack(stack.getBlock(), stack.getMeta());
     }
 
-    public static long pack(@NonNull ItemStack stack) {
+    public static long pack(@NotNull ItemStack stack) {
+        Objects.requireNonNull(stack, "stack is marked non-null but is null");
         return pack((IUniqueIndex) stack.getItem(), stack.getItemDamage());
     }
 

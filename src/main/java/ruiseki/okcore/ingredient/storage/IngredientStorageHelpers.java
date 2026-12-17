@@ -794,7 +794,7 @@ public final class IngredientStorageHelpers {
             if (!matcher.isEmpty(remainderFixup)) {
                 T movedActual = matcher.withQuantity(
                     remainingEffective,
-                    matcher.getQuantity(remainingEffective) - matcher.getQuantity(remainingEffective)
+                    matcher.getQuantity(movedEffective) - matcher.getQuantity(remainingEffective)
                         + matcher.getQuantity(remainderFixup));
                 throw new InconsistentIngredientInsertionException(
                     destination.getComponent(),

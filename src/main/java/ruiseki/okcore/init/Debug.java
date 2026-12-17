@@ -35,7 +35,7 @@ public class Debug {
         for (ExtendedConfig<?, ?> config : configs) {
             // _instance field on ExtendedConfig
             try {
-                config.getClass()
+                var unused = config.getClass()
                     .getField("_instance");
             } catch (NoSuchFieldException e) {
                 log(config + " has no static '_instance' field.");

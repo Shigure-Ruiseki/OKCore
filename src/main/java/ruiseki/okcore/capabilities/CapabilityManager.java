@@ -5,7 +5,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
+import java.util.function.Consumer;
 
 import net.minecraftforge.common.util.EnumHelper;
 
@@ -32,10 +32,10 @@ public enum CapabilityManager {
 
         Capability<?> cap = providers.computeIfAbsent(name, k -> new Capability<T>(name));
 
-        List<Function<Capability<?>, Object>> list = callbacks.remove(name);
+        List<Consumer<Capability<?>>> list = callbacks.remove(name);
         if (list != null) {
-            for (Function<Capability<?>, Object> func : list) {
-                func.apply(cap);
+            for (Consumer<Capability<?>> func : list) {
+                func.accept(cap);
             }
         }
         cap.onRegister();
@@ -43,7 +43,7 @@ public enum CapabilityManager {
 
     // INTERNAL
     private final ConcurrentHashMap<String, Capability<?>> providers = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, List<Function<Capability<?>, Object>>> callbacks = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, List<Consumer<Capability<?>>>> callbacks = new ConcurrentHashMap<>();
 
     public void injectCapabilities(ASMDataTable data) {
         for (ASMDataTable.ASMData entry : data.getAll(CapabilityInject.class.getName())) {
@@ -60,80 +60,70 @@ public enum CapabilityManager {
                 .replace('/', '.')
                 .intern();
 
-            List<Function<Capability<?>, Object>> list = callbacks
+            List<Consumer<Capability<?>>> list = callbacks
                 .computeIfAbsent(capabilityName, k -> Lists.newArrayList());
 
             if (entry.getObjectName()
                 .indexOf('(') > 0) {
-                list.add(new Function<Capability<?>, Object>() {
-
-                    @Override
-                    public Object apply(Capability<?> input) {
-                        try {
-                            for (Method mtd : Class.forName(targetClass)
-                                .getDeclaredMethods()) {
-                                if (targetName.equals(mtd.getName() + Type.getMethodDescriptor(mtd))) {
-                                    if ((mtd.getModifiers() & Modifier.STATIC) != Modifier.STATIC) {
-                                        FMLLog.getLogger()
-                                            .warn(
-                                                "Unable to inject capability {} at {}.{} (Non-Static)",
-                                                capabilityName,
-                                                targetClass,
-                                                targetName);
-                                        return null;
-                                    }
-
-                                    mtd.setAccessible(true);
-                                    mtd.invoke(null, input);
-                                    return null;
+                list.add(input -> {
+                    try {
+                        for (Method mtd : Class.forName(targetClass)
+                            .getDeclaredMethods()) {
+                            if (targetName.equals(mtd.getName() + Type.getMethodDescriptor(mtd))) {
+                                if ((mtd.getModifiers() & Modifier.STATIC) != Modifier.STATIC) {
+                                    FMLLog.getLogger()
+                                        .warn(
+                                            "Unable to inject capability {} at {}.{} (Non-Static)",
+                                            capabilityName,
+                                            targetClass,
+                                            targetName);
+                                    return;
                                 }
+
+                                mtd.setAccessible(true);
+                                mtd.invoke(null, input);
+                                return;
                             }
-                            FMLLog.getLogger()
-                                .warn(
-                                    "Unable to inject capability {} at {}.{} (Method Not Found)",
-                                    capabilityName,
-                                    targetClass,
-                                    targetName);
-                        } catch (Exception e) {
-                            FMLLog.getLogger()
-                                .warn(
-                                    "Unable to inject capability {} at {}.{}",
-                                    capabilityName,
-                                    targetClass,
-                                    targetName,
-                                    e);
                         }
-                        return null;
+                        FMLLog.getLogger()
+                            .warn(
+                                "Unable to inject capability {} at {}.{} (Method Not Found)",
+                                capabilityName,
+                                targetClass,
+                                targetName);
+                    } catch (Exception e) {
+                        FMLLog.getLogger()
+                            .warn(
+                                "Unable to inject capability {} at {}.{}",
+                                capabilityName,
+                                targetClass,
+                                targetName,
+                                e);
                     }
                 });
             } else {
-                list.add(new Function<Capability<?>, Object>() {
-
-                    @Override
-                    public Object apply(Capability<?> input) {
-                        try {
-                            Field field = Class.forName(targetClass)
-                                .getDeclaredField(targetName);
-                            if ((field.getModifiers() & Modifier.STATIC) != Modifier.STATIC) {
-                                FMLLog.getLogger()
-                                    .warn(
-                                        "Unable to inject capability {} at {}.{} (Non-Static)",
-                                        capabilityName,
-                                        targetClass,
-                                        targetName);
-                                return null;
-                            }
-                            EnumHelper.setFailsafeFieldValue(field, null, input);
-                        } catch (Exception e) {
+                list.add(input -> {
+                    try {
+                        Field field = Class.forName(targetClass)
+                            .getDeclaredField(targetName);
+                        if ((field.getModifiers() & Modifier.STATIC) != Modifier.STATIC) {
                             FMLLog.getLogger()
                                 .warn(
-                                    "Unable to inject capability {} at {}.{}",
+                                    "Unable to inject capability {} at {}.{} (Non-Static)",
                                     capabilityName,
                                     targetClass,
-                                    targetName,
-                                    e);
+                                    targetName);
+                            return;
                         }
-                        return null;
+                        EnumHelper.setFailsafeFieldValue(field, null, input);
+                    } catch (Exception e) {
+                        FMLLog.getLogger()
+                            .warn(
+                                "Unable to inject capability {} at {}.{}",
+                                capabilityName,
+                                targetClass,
+                                targetName,
+                                e);
                     }
                 });
             }

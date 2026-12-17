@@ -148,7 +148,7 @@ public class ConfigHandler extends LinkedHashSet<ExtendedConfig<?, ?>> {
             }
         }
 
-        this.removeAll(this);
+        this.clear();
         saveAllConfigs();
     }
 

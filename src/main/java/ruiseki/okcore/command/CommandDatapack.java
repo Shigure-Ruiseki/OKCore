@@ -85,7 +85,8 @@ public class CommandDatapack extends CommandMod {
                             .executes(this::disablePack)));
     }
 
-    @SuppressWarnings("FutureReturnValueIgnored") // CompletableFuture owns completion/error propagation; this executor only schedules the task.
+    @SuppressWarnings("FutureReturnValueIgnored") // CompletableFuture owns completion/error propagation; this executor
+                                                  // only schedules the task.
     private int reloadDatapacks(CommandContext<ICommandSender> context) {
         ICommandSender sender = context.getSource();
 

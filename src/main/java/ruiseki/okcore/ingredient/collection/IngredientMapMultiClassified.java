@@ -1,8 +1,8 @@
 package ruiseki.okcore.ingredient.collection;
 
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;

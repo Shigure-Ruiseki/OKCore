@@ -1,10 +1,10 @@
 package ruiseki.okcore.json;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -72,7 +72,8 @@ public abstract class AbstractJsonReader<T> {
     /**
      * Gets an element by its identifier (name or ID) from the index.
      */
-    @SuppressWarnings({ "unchecked", "TypeParameterUnusedInFormals" }) // Typed convenience accessor over a heterogeneous index.
+    @SuppressWarnings({ "unchecked", "TypeParameterUnusedInFormals" }) // Typed convenience accessor over a
+                                                                       // heterogeneous index.
     public <E> E get(String identifier) {
         return (E) index.get(identifier);
     }

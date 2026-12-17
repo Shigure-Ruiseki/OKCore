@@ -680,10 +680,9 @@ public final class IngredientStorageHelpers {
         return matcher.getEmptyInstance();
     }
 
-    static <T, M> T moveEffectiveSourceExactDestinationExact(
-        IIngredientComponentStorageSlotted<T, M> sourceSlotted, int sourceSlot,
-        IIngredientComponentStorageSlotted<T, M> destinationSlotted, int destinationSlot, T extractedSimulated,
-        T remaining, boolean simulate) throws InconsistentIngredientInsertionException {
+    static <T, M> T moveEffectiveSourceExactDestinationExact(IIngredientComponentStorageSlotted<T, M> sourceSlotted,
+        int sourceSlot, IIngredientComponentStorageSlotted<T, M> destinationSlotted, int destinationSlot,
+        T extractedSimulated, T remaining, boolean simulate) throws InconsistentIngredientInsertionException {
         IIngredientMatcher<T, M> matcher = sourceSlotted.getComponent()
             .getMatcher();
         if (simulate) {

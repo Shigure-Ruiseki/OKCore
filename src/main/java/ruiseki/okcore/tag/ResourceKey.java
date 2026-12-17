@@ -80,7 +80,7 @@ public final class ResourceKey<T> implements Comparable<ResourceKey<T>> {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ResourceKey<?> that)) return false;
+        if (!(o instanceof ResourceKey<?>that)) return false;
         return this.location.equals(that.location) && this.registryName.equals(that.registryName);
     }
 

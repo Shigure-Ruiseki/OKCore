@@ -88,7 +88,8 @@ public class JsonErrorCollector {
         if (errors.isEmpty() || configDir == null) return;
 
         File errorsFile = new File(configDir, "json_errors.txt");
-        try (PrintWriter writer = new PrintWriter(Files.newBufferedWriter(errorsFile.toPath(), StandardCharsets.UTF_8))) {
+        try (PrintWriter writer = new PrintWriter(
+            Files.newBufferedWriter(errorsFile.toPath(), StandardCharsets.UTF_8))) {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
                 .withZone(ZoneId.systemDefault());
 

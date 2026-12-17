@@ -440,7 +440,8 @@ public class IngredientComponentStorageWrapperHandlerItemStack
         /**
          * Compatibility constructor; the component is already available from the storage.
          */
-        @SuppressWarnings("UnusedVariable") // Retained for source compatibility; the storage already exposes its component.
+        @SuppressWarnings("UnusedVariable") // Retained for source compatibility; the storage already exposes its
+                                            // component.
         public ItemStorageWrapperSlotted(IngredientComponent<ItemStack, Integer> ingredientComponent,
             IIngredientComponentStorageSlotted<ItemStack, Integer> storage) {
             this(storage);

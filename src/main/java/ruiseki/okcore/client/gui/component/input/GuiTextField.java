@@ -372,7 +372,12 @@ public class GuiTextField extends GuiWidget {
                     this.getX() + this.width + 1,
                     this.getY() + this.height + 1,
                     i);
-                drawRect(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, BACKGROUND_COLOR);
+                drawRect(
+                    this.getX(),
+                    this.getY(),
+                    this.getX() + this.width,
+                    this.getY() + this.height,
+                    BACKGROUND_COLOR);
             }
 
             int i2 = this.isEditable ? this.textColor : this.textColorUneditable;
@@ -416,7 +421,12 @@ public class GuiTextField extends GuiWidget {
 
             if (flag1) {
                 if (flag2) {
-                    drawRect(k1, i1 - 1, k1 + CURSOR_INSERT_WIDTH, i1 + CURSOR_INSERT_WIDTH + this.fontRenderer.FONT_HEIGHT, CURSOR_INSERT_COLOR);
+                    drawRect(
+                        k1,
+                        i1 - 1,
+                        k1 + CURSOR_INSERT_WIDTH,
+                        i1 + CURSOR_INSERT_WIDTH + this.fontRenderer.FONT_HEIGHT,
+                        CURSOR_INSERT_COLOR);
                 } else {
                     this.fontRenderer.drawStringWithShadow(CURSOR_APPEND_CHARACTER, k1, i1, i2);
                 }

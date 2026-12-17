@@ -221,10 +221,6 @@ public class TagHelpers {
         return pack(obj, meta) == compareTo;
     }
 
-    private static boolean matchesObj(IUniqueIndex obj, long compareTo) {
-        return obj.okcore$getUniqueID() == (int) compareTo;
-    }
-
     public static boolean matchesMeta(int meta, long compareTo) {
         return meta == getMetaFromLong(compareTo);
     }

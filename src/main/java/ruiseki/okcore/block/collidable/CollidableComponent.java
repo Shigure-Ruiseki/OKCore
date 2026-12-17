@@ -63,7 +63,7 @@ public class CollidableComponent<P, B extends Block & ICollidableParent> impleme
         BlockPos pos = new BlockPos(x, y, z);
         // Add bounding boxes for all active components.
         for (IComponent<P, B> component : components) {
-            addComponentCollisionBoxesToList(component, world, pos, mask, list, collidingEntity);
+            addComponentCollisionBoxesToList(component, world, pos, mask, list);
         }
         // Reset block bounds back to full cube
         getBlock().setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);

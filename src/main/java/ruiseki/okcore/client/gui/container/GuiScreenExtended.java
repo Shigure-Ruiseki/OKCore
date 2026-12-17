@@ -65,11 +65,13 @@ public class GuiScreenExtended extends GuiScreen implements IContainerEventHandl
         this.isDragging = dragging;
     }
 
+    @Override
     @Nullable
     public IGuiEventListener getFocused() {
         return this.focused;
     }
 
+    @Override
     public void setFocused(@Nullable IGuiEventListener focused) {
         if (this.focused != null) {
             this.focused.setFocused(false);

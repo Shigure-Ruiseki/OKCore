@@ -60,6 +60,7 @@ public interface FluidStackPredicate extends Predicate<FluidStack> {
         };
     }
 
+    @Override
     default @NotNull FluidStackPredicate negate() {
         return t -> t != null && !FluidStackPredicate.this.test(t);
     }

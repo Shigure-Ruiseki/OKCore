@@ -37,6 +37,7 @@ public class BlockLogBase extends BlockBase {
         return super.okcore$getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer);
     }
 
+    @Override
     public void breakBlock(World worldIn, int x, int y, int z, Block blockBroken, int meta) {
         byte b0 = 4;
         int i1 = b0 + 1;

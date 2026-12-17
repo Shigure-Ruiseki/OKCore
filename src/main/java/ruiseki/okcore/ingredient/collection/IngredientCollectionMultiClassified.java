@@ -163,8 +163,8 @@ public class IngredientCollectionMultiClassified<T, M> extends IngredientCollect
 
     @Override
     public boolean equals(Object obj) {
-        return obj == this || obj instanceof IngredientCollectionMultiClassified
-            && IngredientCollections.equalsCheckedOrdered(this, (IIngredientCollection<T, M>) obj);
+        return obj == this || (obj instanceof IngredientCollectionMultiClassified
+            && IngredientCollections.equalsCheckedOrdered(this, (IIngredientCollection<T, M>) obj));
     }
 
     @Override

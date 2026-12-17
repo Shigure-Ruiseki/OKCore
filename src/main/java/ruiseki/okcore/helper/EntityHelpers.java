@@ -40,14 +40,11 @@ public class EntityHelpers {
     }
 
     public static float getPitchFromFacing(ForgeDirection facing) {
-        switch (facing) {
-            case DOWN:
-                return 90F;
-            case UP:
-                return -90F;
-            default:
-                return 0F;
-        }
+        return switch (facing) {
+            case DOWN -> 90F;
+            case UP -> -90F;
+            default -> 0F;
+        };
     }
 
     public static void setEntityFacing(EntityLivingBase entity, ForgeDirection currentFacing) {

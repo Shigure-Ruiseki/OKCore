@@ -22,6 +22,8 @@ import net.minecraftforge.oredict.OreDictionary;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import com.google.common.base.Splitter;
+
 import cpw.mods.fml.common.registry.GameData;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.datastructure.LazyOptional;
@@ -394,8 +396,9 @@ public class ItemHelpers {
     }
 
     public static ItemStack parseItemStack(String itemStackString) {
-        String[] split = itemStackString.split(":");
-        String itemName = split[0] + ":" + split[1];
+        List<String> split = Splitter.on(':')
+            .splitToList(itemStackString);
+        String itemName = split.get(0) + ":" + split.get(1);
         Item item = GameData.getItemRegistry()
             .getObject(itemName);
 
@@ -404,17 +407,17 @@ public class ItemHelpers {
         }
         int amount = 1;
         int meta = 0;
-        if (split.length > 2) {
+        if (split.size() > 2) {
             try {
-                amount = Integer.parseInt(split[2]);
+                amount = Integer.parseInt(split.get(2));
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("Invalid ItemStack amount: " + split[2]);
+                throw new IllegalArgumentException("Invalid ItemStack amount: " + split.get(2));
             }
-            if (split.length > 3) {
+            if (split.size() > 3) {
                 try {
-                    meta = Integer.parseInt(split[3]);
+                    meta = Integer.parseInt(split.get(3));
                 } catch (NumberFormatException e) {
-                    throw new IllegalArgumentException("Invalid ItemStack meta: " + split[3]);
+                    throw new IllegalArgumentException("Invalid ItemStack meta: " + split.get(3));
                 }
             }
         }

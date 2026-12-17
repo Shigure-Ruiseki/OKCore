@@ -50,8 +50,8 @@ public class ImmutableAxisAlignedBB extends AxisAlignedBB {
 
     public static ImmutableAxisAlignedBB fromBoundingBox(AxisAlignedBB box) {
         if (box == null) return null;
-        if (box instanceof ImmutableAxisAlignedBB) {
-            return (ImmutableAxisAlignedBB) box;
+        if (box instanceof ImmutableAxisAlignedBB immutableAxisAlignedBB) {
+            return immutableAxisAlignedBB;
         }
         return new ImmutableAxisAlignedBB(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
     }
@@ -187,6 +187,7 @@ public class ImmutableAxisAlignedBB extends AxisAlignedBB {
         return this.offset(x, y, z);
     }
 
+    @Override
     public ImmutableAxisAlignedBB copy() {
         return new ImmutableAxisAlignedBB(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
     }

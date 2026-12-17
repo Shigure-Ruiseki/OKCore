@@ -458,7 +458,7 @@ public class GuiHelpers {
                 tooltipY = Math.max(4, tooltipY);
                 int backgroundColor = 0xF0100010;
                 int borderColorStart = 0x505000FF;
-                int borderColorEnd = (borderColorStart & 0xFEFEFE) >> 1 | borderColorStart & 0xFF000000;
+                int borderColorEnd = (borderColorStart & 0xFEFEFE) >> 1 | (borderColorStart & 0xFF000000);
                 RenderTooltipEvent.Color colorEvent = new RenderTooltipEvent.Color(
                     stack,
                     textLines,
@@ -901,7 +901,7 @@ public class GuiHelpers {
             color1,
             zLevel);
         int color2 = 1347420415;
-        int color3 = (color2 & 0xFEFEFE) >> 1 | color2 & 0xFF000000;
+        int color3 = (color2 & 0xFEFEFE) >> 1 | (color2 & 0xFF000000);
         fillGradient(
             xStart - 3,
             yStart - 3 + 1,

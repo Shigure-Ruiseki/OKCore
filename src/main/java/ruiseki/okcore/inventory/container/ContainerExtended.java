@@ -352,7 +352,7 @@ public abstract class ContainerExtended extends Container
                             targetSlot.putStack(calculatedStack);
 
                             // --- Added ---
-                            if (targetSlot instanceof SlotExtended && ((SlotExtended) targetSlot).isPhantom()) {
+                            if (targetSlot instanceof SlotExtended slotExtended && slotExtended.isPhantom()) {
                                 phantomCount += calculatedStack.stackSize - currentSlotCount;
                             }
                         }
@@ -374,7 +374,7 @@ public abstract class ContainerExtended extends Container
         } else if (this.dragEvent != 0) {
             this.func_94533_d();
             return null;
-        } else if (slot instanceof SlotExtended && ((SlotExtended) slot).isPhantom()) {// Phantom slot logic added
+        } else if (slot instanceof SlotExtended slotExtended && slotExtended.isPhantom()) {// Phantom slot logic added
             return slotClickPhantom(slot, clickedButton, clickType, player);
         } else {
             // All other cases are delegated to the original code

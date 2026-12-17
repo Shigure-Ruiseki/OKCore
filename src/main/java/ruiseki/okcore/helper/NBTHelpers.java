@@ -50,10 +50,10 @@ public class NBTHelpers {
 
         if (!parentKey.isEmpty()) {
             NBTBase parentTag = tag.getTag(parentKey);
-            if (!(parentTag instanceof NBTTagCompound)) {
+            if (!(parentTag instanceof NBTTagCompound nBTTagCompound)) {
                 return Optional.empty();
             }
-            tag = (NBTTagCompound) parentTag;
+            tag = nBTTagCompound;
         }
 
         return getTagValue(tag, key, getValue);
@@ -357,12 +357,12 @@ public class NBTHelpers {
         }
 
         NBTBase base = root.getTag(key);
-        if (!(base instanceof NBTTagCompound)) {
+        if (!(base instanceof NBTTagCompound nBTTagCompound)) {
             NBTTagCompound child = new NBTTagCompound();
             root.setTag(key, child);
             return child;
         }
 
-        return (NBTTagCompound) base;
+        return nBTTagCompound;
     }
 }

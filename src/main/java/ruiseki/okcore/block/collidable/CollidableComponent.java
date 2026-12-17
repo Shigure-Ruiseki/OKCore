@@ -101,8 +101,8 @@ public class CollidableComponent<P, B extends Block & ICollidableParent> impleme
             return null;
         }
         double reachDistance;
-        if (player instanceof EntityPlayerMP) {
-            reachDistance = ((EntityPlayerMP) player).theItemInWorldManager.getBlockReachDistance();
+        if (player instanceof EntityPlayerMP entityPlayerMP) {
+            reachDistance = entityPlayerMP.theItemInWorldManager.getBlockReachDistance();
         } else {
             reachDistance = 5;
         }

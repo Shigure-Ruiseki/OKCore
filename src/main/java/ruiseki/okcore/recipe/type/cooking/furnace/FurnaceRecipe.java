@@ -20,6 +20,7 @@ public class FurnaceRecipe extends AbstractCookingRecipe {
         return new ItemStack(Blocks.furnace);
     }
 
+    @Override
     public IRecipeSerializer<?> getSerializer() {
         return RecipeRegistry.SMELTING_RECIPE;
     }

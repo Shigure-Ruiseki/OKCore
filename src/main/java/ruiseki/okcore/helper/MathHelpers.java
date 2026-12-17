@@ -51,13 +51,14 @@ public class MathHelpers extends MathHelper {
     }
 
     private static <T> T[] createArray(Class<? super T> elementType, int length) {
-        return (T[]) (Array.newInstance(elementType, length));
+        return (T[]) Array.newInstance(elementType, length);
     }
 
     static class GetList<T> implements Function<Object[], List<T>> {
 
         private GetList() {}
 
+        @Override
         public List<T> apply(@Nullable Object[] p_apply_1_) {
             return Arrays.asList((T[]) p_apply_1_);
         }
@@ -73,6 +74,7 @@ public class MathHelpers extends MathHelper {
             this.iterables = iterables;
         }
 
+        @Override
         public Iterator<T[]> iterator() {
             return (this.iterables.length <= 0 ? Collections.singletonList(createArray(this.clazz, 0))
                 .iterator() : new Product.ProductIterator<>(this.clazz, this.iterables));
@@ -107,6 +109,7 @@ public class MathHelpers extends MathHelper {
                 Arrays.fill(this.results, null);
             }
 
+            @Override
             public boolean hasNext() {
                 if (this.index == -2) {
                     this.index = 0;
@@ -147,6 +150,7 @@ public class MathHelpers extends MathHelper {
                 }
             }
 
+            @Override
             public T[] next() {
                 if (!this.hasNext()) {
                     throw new NoSuchElementException();

@@ -90,7 +90,7 @@ public class RecipeItemHelpers {
     }
 
     public boolean canCraft(IRecipe recipe, @Nullable IntList matchResult, int craftAmount) {
-        return (new RecipePicker(recipe)).tryPick(craftAmount, matchResult);
+        return new RecipePicker(recipe).tryPick(craftAmount, matchResult);
     }
 
     public int getBiggestCraftableStack(IRecipe recipe, @Nullable IntList matchResult) {
@@ -98,7 +98,7 @@ public class RecipeItemHelpers {
     }
 
     public int getBiggestCraftableStack(IRecipe recipe, int maxAmount, @Nullable IntList matchResult) {
-        return (new RecipePicker(recipe)).tryPickAll(maxAmount, matchResult);
+        return new RecipePicker(recipe).tryPickAll(maxAmount, matchResult);
     }
 
     public void clear() {
@@ -108,22 +108,22 @@ public class RecipeItemHelpers {
     public static List<Ingredient> getRecipeIngredients(IRecipe recipe) {
         List<Ingredient> ingredients = new ArrayList<>();
 
-        if (recipe instanceof ShapedRecipes) {
-            for (ItemStack stack : ((ShapedRecipes) recipe).recipeItems) {
+        if (recipe instanceof ShapedRecipes shapedRecipes) {
+            for (ItemStack stack : shapedRecipes.recipeItems) {
                 if (stack != null) ingredients.add(Ingredient.of(stack));
             }
-        } else if (recipe instanceof ShapelessRecipes) {
-            for (Object obj : ((ShapelessRecipes) recipe).recipeItems) {
+        } else if (recipe instanceof ShapelessRecipes shapelessRecipes) {
+            for (Object obj : shapelessRecipes.recipeItems) {
                 if (obj instanceof ItemStack) {
                     ingredients.add(Ingredient.of(obj));
                 }
             }
-        } else if (recipe instanceof ShapedOreRecipe) {
-            for (Object obj : ((ShapedOreRecipe) recipe).getInput()) {
+        } else if (recipe instanceof ShapedOreRecipe shapedOreRecipe) {
+            for (Object obj : shapedOreRecipe.getInput()) {
                 addObjectToIngredients(ingredients, obj);
             }
-        } else if (recipe instanceof ShapelessOreRecipe) {
-            for (Object obj : ((ShapelessOreRecipe) recipe).getInput()) {
+        } else if (recipe instanceof ShapelessOreRecipe shapelessOreRecipe) {
+            for (Object obj : shapelessOreRecipe.getInput()) {
                 addObjectToIngredients(ingredients, obj);
             }
         } else if (recipe instanceof IRecipeOK<?>recipeOK) {
@@ -140,15 +140,15 @@ public class RecipeItemHelpers {
         if (obj == null) return;
         if (obj instanceof ItemStack) {
             ingredients.add(Ingredient.of(obj));
-        } else if (obj instanceof String) {
-            ingredients.add(Ingredient.fromValues(Stream.of(new Ingredient.OreList((String) obj))));
+        } else if (obj instanceof String string) {
+            ingredients.add(Ingredient.fromValues(Stream.of(new Ingredient.OreList(string))));
         } else if (obj instanceof List) {
             List<ItemStack> list = (List<ItemStack>) obj;
             if (!list.isEmpty()) {
                 ingredients.add(Ingredient.of(list.stream()));
             }
-        } else if (obj instanceof Ingredient) {
-            ingredients.add((Ingredient) obj);
+        } else if (obj instanceof Ingredient ingredient) {
+            ingredients.add(ingredient);
         }
     }
 

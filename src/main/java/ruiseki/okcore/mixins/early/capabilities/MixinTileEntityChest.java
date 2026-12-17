@@ -44,10 +44,12 @@ public abstract class MixinTileEntityChest extends MixinTileEntity {
         okcore$cache.invalidateAll();
     }
 
+    @Override
     public NBTTagCompound serializeNBT() {
         return super.serializeNBT();
     }
 
+    @Override
     public void deserializeNBT(NBTTagCompound tag) {
         super.deserializeNBT(tag);
     }

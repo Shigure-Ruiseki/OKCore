@@ -82,6 +82,7 @@ public abstract class BlockFluidBase extends BlockFluidClassic
     /**
      * @return The associated fluid.
      */
+    @Override
     public Fluid getFluid() {
         return this.fluid;
     }

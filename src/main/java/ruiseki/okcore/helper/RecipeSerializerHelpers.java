@@ -16,6 +16,8 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.google.common.base.Splitter;
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -166,7 +168,10 @@ public class RecipeSerializerHelpers {
                 .getAsString();
 
             if (fluidName.contains(":")) {
-                fluidName = fluidName.split(":")[1];
+                fluidName = Iterables.get(
+                    Splitter.on(':')
+                        .split(fluidName),
+                    1);
             }
 
             Fluid fluid = FluidRegistry.getFluid(fluidName);
@@ -182,8 +187,8 @@ public class RecipeSerializerHelpers {
                         JsonElement element = json.get("nbt");
                         String nbtString = element.isJsonObject() ? GSON.toJson(element) : element.getAsString();
                         NBTBase parsedNbt = JsonToNBT.func_150315_a(nbtString);
-                        if (parsedNbt instanceof NBTTagCompound) {
-                            fluidStack.tag = (NBTTagCompound) parsedNbt;
+                        if (parsedNbt instanceof NBTTagCompound nBTTagCompound) {
+                            fluidStack.tag = nBTTagCompound;
                         }
                     } catch (NBTException e) {
                         throw new JsonSyntaxException("Invalid NBT Entry: " + e.getMessage());
@@ -207,7 +212,10 @@ public class RecipeSerializerHelpers {
         } else {
             String fluidName = element.getAsString();
             if (fluidName.contains(":")) {
-                fluidName = fluidName.split(":")[1];
+                fluidName = Iterables.get(
+                    Splitter.on(':')
+                        .split(fluidName),
+                    1);
             }
             Fluid fluid = FluidRegistry.getFluid(fluidName);
             if (fluid == null) {
@@ -219,9 +227,10 @@ public class RecipeSerializerHelpers {
     }
 
     private static Item getItemFromRegistry(String itemName) {
-        String[] parts = itemName.split(":");
-        if (parts.length == 2) {
-            return GameRegistry.findItem(parts[0], parts[1]);
+        List<String> parts = Splitter.on(':')
+            .splitToList(itemName);
+        if (parts.size() == 2) {
+            return GameRegistry.findItem(parts.get(0), parts.get(1));
         }
         return GameRegistry.findItem("minecraft", itemName);
     }

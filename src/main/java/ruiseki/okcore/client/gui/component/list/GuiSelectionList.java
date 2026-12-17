@@ -219,7 +219,7 @@ public abstract class GuiSelectionList<E extends GuiSelectionList.Entry<E>> exte
                 (int) ((float) (heightRange * heightRange) / (float) this.getMaxPosition()),
                 32,
                 heightRange - 8);
-            int barTop = (int) this.getScrollAmount() * (heightRange - barHeight) / maxScroll + this.y0;
+            int barTop = (int) (this.getScrollAmount() * (heightRange - barHeight) / maxScroll + this.y0);
 
             if (barTop < this.y0) {
                 barTop = this.y0;

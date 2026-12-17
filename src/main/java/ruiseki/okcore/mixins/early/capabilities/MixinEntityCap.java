@@ -62,12 +62,14 @@ public abstract class MixinEntityCap implements ICapabilitySerializable, ICapabi
         }
     }
 
+    @Override
     public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
         @Nullable ForgeDirection facing) {
         return this.okcore$capabilities == null ? LazyOptional.empty()
             : this.okcore$capabilities.okcore$getCapability(capability, facing);
     }
 
+    @Override
     public NBTTagCompound serializeNBT() {
         NBTTagCompound tag = new NBTTagCompound();
         this.okcore$getThis()
@@ -75,6 +77,7 @@ public abstract class MixinEntityCap implements ICapabilitySerializable, ICapabi
         return tag;
     }
 
+    @Override
     public void deserializeNBT(NBTTagCompound tag) {
         this.okcore$getThis()
             .readFromNBT(tag);

@@ -30,7 +30,7 @@ public class IngredientHashSet<T, M> extends IngredientSet<T, M> {
     public IngredientHashSet(IngredientComponent<T, M> component, Iterable<? extends T> iterable) {
         super(
             component,
-            iterable instanceof Collection ? Sets.newHashSetWithExpectedSize(((Collection) iterable).size())
+            iterable instanceof Collection<?>collection ? Sets.newHashSetWithExpectedSize(collection.size())
                 : Sets.newHashSet());
         addAll(iterable);
     }

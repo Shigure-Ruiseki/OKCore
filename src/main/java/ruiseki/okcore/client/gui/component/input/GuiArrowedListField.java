@@ -36,6 +36,7 @@ public class GuiArrowedListField<E> extends GuiTextFieldExtended {
         setActiveElement(0);
     }
 
+    @Override
     public void setListener(IInputListener listener) {
         this.listener = listener;
     }

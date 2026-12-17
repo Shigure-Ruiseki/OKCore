@@ -2,6 +2,7 @@ package ruiseki.okcore.inventory.container;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
@@ -152,7 +153,7 @@ public abstract class ScrollingInventoryContainer<E> extends InventoryContainer
         this.lastSearchString = searchString;
         Pattern pattern;
         try {
-            pattern = Pattern.compile(".*" + searchString.toLowerCase() + ".*");
+            pattern = Pattern.compile(".*" + searchString.toLowerCase(Locale.ROOT) + ".*");
         } catch (PatternSyntaxException e) {
             pattern = Pattern.compile(".*");
         }

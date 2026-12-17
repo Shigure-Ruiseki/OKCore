@@ -104,6 +104,7 @@ public interface IIngredientCollection<T, M> extends IIngredientCollectionLike<T
      * @return An iterator over this collection over all occurrences of the given instance
      *         under the given match conditions.
      */
+    @Override
     public Iterator<T> iterator(T instance, M matchCondition);
 
     /**

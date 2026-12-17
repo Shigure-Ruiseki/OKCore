@@ -32,6 +32,7 @@ public abstract class MixinChunk implements ICapabilityProvider, ICapabilityInte
         this.okcore$capabilities = OKEventFactory.gatherCapabilities((Class) Chunk.class, (ICapabilityProvider) this);
     }
 
+    @Override
     public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
         @Nullable ForgeDirection facing) {
         return this.okcore$capabilities == null ? LazyOptional.empty()

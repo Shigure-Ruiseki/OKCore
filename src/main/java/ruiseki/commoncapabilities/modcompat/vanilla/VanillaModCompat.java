@@ -488,9 +488,8 @@ public class VanillaModCompat implements IModCompat {
                                 @NotNull Capability<T> capability, @NotNull IBlockAccess world, @NotNull BlockPos pos,
                                 @Nullable ForgeDirection side) {
                                 if (capability == RecipeHandlerConfig.CAPABILITY) {
-                                    if (world instanceof World) {
-                                        return LazyOptional
-                                            .of(() -> new VanillaCraftingTableRecipeHandler((World) world))
+                                    if (world instanceof World world1) {
+                                        return LazyOptional.of(() -> new VanillaCraftingTableRecipeHandler(world1))
                                             .cast();
                                     }
                                 }

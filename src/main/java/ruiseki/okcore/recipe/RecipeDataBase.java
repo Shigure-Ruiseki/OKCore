@@ -25,6 +25,7 @@ public abstract class RecipeDataBase implements IRecipeOK<IInventory> {
         }
     }
 
+    @Override
     public ResourceLocation getId() {
         return this.id;
     }

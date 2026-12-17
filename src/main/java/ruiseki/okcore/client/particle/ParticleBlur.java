@@ -144,9 +144,9 @@ public class ParticleBlur extends EntityFX {
         posY += motionY;
         posZ += motionZ;
 
-        motionX *= 0.98000001907348633D;
-        motionY *= 0.98000001907348633D;
-        motionZ *= 0.98000001907348633D;
+        motionX *= 0.9800000190734863;
+        motionY *= 0.9800000190734863;
+        motionZ *= 0.9800000190734863;
     }
 
     /**

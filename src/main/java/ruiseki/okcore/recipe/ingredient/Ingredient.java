@@ -83,6 +83,7 @@ public class Ingredient implements Predicate<ItemStack> {
         return resolved;
     }
 
+    @Override
     public boolean test(@Nullable ItemStack stack) {
         if (this.isEmpty()) {
             return ItemHelpers.isEmpty(stack);
@@ -199,14 +200,14 @@ public class Ingredient implements Predicate<ItemStack> {
     public static Ingredient of(Object input) {
         if (input == null) {
             return EMPTY;
-        } else if (input instanceof Ingredient) {
-            return (Ingredient) input;
-        } else if (input instanceof ItemStack) {
-            return of(new ItemStack[] { (ItemStack) input });
-        } else if (input instanceof Item) {
-            return of(new Item[] { (Item) input });
-        } else if (input instanceof String) {
-            return fromValues(Stream.of(new OreList((String) input)));
+        } else if (input instanceof Ingredient ingredient) {
+            return ingredient;
+        } else if (input instanceof ItemStack itemStack) {
+            return of(new ItemStack[] { itemStack });
+        } else if (input instanceof Item item) {
+            return of(new Item[] { item });
+        } else if (input instanceof String string) {
+            return fromValues(Stream.of(new OreList(string)));
         } else if (input instanceof List<?>list) {
             if (list.isEmpty()) {
                 return EMPTY;
@@ -216,8 +217,8 @@ public class Ingredient implements Predicate<ItemStack> {
                     .map(ItemStack.class::cast);
                 return of(stream);
             }
-        } else if (input instanceof ItemStack[]) {
-            return of((ItemStack[]) input);
+        } else if (input instanceof ItemStack[]array) {
+            return of(array);
         } else {
             throw new IllegalArgumentException(
                 "Cannot convert object of type " + input.getClass()

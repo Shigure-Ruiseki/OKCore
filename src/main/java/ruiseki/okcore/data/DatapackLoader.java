@@ -44,7 +44,9 @@ import ruiseki.okcore.tag.TagManager;
 public class DatapackLoader {
 
     private static final Map<String, ?> EMPTY_ENV = Collections.emptyMap();
-    private static final Runnable END_MARKER = () -> {};
+
+    private static void endMarker() {}
+
     private static final ConcurrentHashMap<URI, Object> FILE_SYSTEM_LOCKS = new ConcurrentHashMap<>();
 
     public static CompletableFuture<Void> loadAllData(MinecraftServer server) {
@@ -134,7 +136,7 @@ public class DatapackLoader {
                 startupTaskQueue.clear();
             }
 
-            startupTaskQueue.offer(END_MARKER);
+            startupTaskQueue.offer(DatapackLoader::endMarker);
         });
 
         CompletableFuture<Void> drainFuture = CompletableFuture
@@ -483,7 +485,7 @@ public class DatapackLoader {
                     .interrupt();
                 throw new CompletionException("Startup task queue consumer was interrupted.", e);
             }
-            if (task == END_MARKER) {
+            if (task == DatapackLoader::endMarker) {
                 OKCore.okLog(Level.INFO, "DataLoader: Received END_MARKER. Executed {} queued task(s).", taskCount);
                 return;
             }

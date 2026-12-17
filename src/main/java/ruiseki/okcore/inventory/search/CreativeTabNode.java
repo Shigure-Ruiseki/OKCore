@@ -1,5 +1,7 @@
 package ruiseki.okcore.inventory.search;
 
+import java.util.Locale;
+
 import net.minecraft.item.Item;
 
 import ruiseki.okcore.inventory.ItemStackKey;
@@ -19,7 +21,7 @@ final class CreativeTabNode implements SearchNode {
 
         return item.getCreativeTab()
             .getTabLabel()
-            .toLowerCase()
-            .contains(tab.toLowerCase());
+            .toLowerCase(Locale.ROOT)
+            .contains(tab.toLowerCase(Locale.ROOT));
     }
 }

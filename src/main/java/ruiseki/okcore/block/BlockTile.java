@@ -93,11 +93,12 @@ public class BlockTile extends BlockContainer implements IBlockGui, IBlockStateN
     @Override
     public TileEntity createNewTileEntity(World world, int meta) {
         try {
-            TileEntityOK tile = tileEntity.newInstance();
+            TileEntityOK tile = tileEntity.getDeclaredConstructor()
+                .newInstance();
             tile.onLoad();
             tile.setRotatable(isRotatable());
             return tile;
-        } catch (InstantiationException | IllegalAccessException e) {
+        } catch (ReflectiveOperationException e) {
             e.printStackTrace();
         }
         return null;

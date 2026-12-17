@@ -51,6 +51,7 @@ public class IngredientCollectionSingleClassified<T, M, C, L extends IIngredient
     /**
      * @return The category type using which this collection classifies.
      */
+    @Override
     public IngredientComponentCategoryType<T, M, C> getCategoryType() {
         return categoryType;
     }
@@ -205,9 +206,10 @@ public class IngredientCollectionSingleClassified<T, M, C, L extends IIngredient
 
     @Override
     public boolean equals(Object obj) {
-        return obj == this || obj instanceof IngredientCollectionSingleClassified
-            && this.getCategoryType() == ((IngredientCollectionSingleClassified) obj).getCategoryType()
-            && IngredientCollections.equalsCheckedOrdered(this, (IIngredientCollection<T, M>) obj);
+        return obj == this
+            || (obj instanceof IngredientCollectionSingleClassified<?, ?, ?, ?>ingredientCollectionSingleClassified
+                && this.getCategoryType() == ingredientCollectionSingleClassified.getCategoryType()
+                && IngredientCollections.equalsCheckedOrdered(this, (IIngredientCollection<T, M>) obj));
     }
 
     @Override

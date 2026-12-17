@@ -56,8 +56,8 @@ public class IngredientCollectionEmpty<T, M> implements IIngredientCollection<T,
 
     @Override
     public boolean equals(Object obj) {
-        return obj == this || obj instanceof IIngredientCollection
-            && IngredientCollections.equalsCheckedOrdered(this, (IIngredientCollection<T, M>) obj);
+        return obj == this || (obj instanceof IIngredientCollection
+            && IngredientCollections.equalsCheckedOrdered(this, (IIngredientCollection<T, M>) obj));
     }
 
     @Override

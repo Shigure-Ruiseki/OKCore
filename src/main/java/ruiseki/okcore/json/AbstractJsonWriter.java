@@ -57,9 +57,9 @@ public abstract class AbstractJsonWriter<T> {
         if (!path.isDirectory()) {
             JsonArray array = new JsonArray();
             for (Object item : collection) {
-                if (item instanceof IJsonMaterial) {
+                if (item instanceof IJsonMaterial iJsonMaterial) {
                     JsonObject json = new JsonObject();
-                    ((IJsonMaterial) item).write(json);
+                    iJsonMaterial.write(json);
                     array.add(json);
                 }
             }

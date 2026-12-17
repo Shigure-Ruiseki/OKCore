@@ -18,13 +18,16 @@ public class SpecialRecipeSerializer<T extends IRecipeOK<?>> implements IRecipeS
         this.constructor = constructor;
     }
 
+    @Override
     public T fromJson(ResourceLocation id, JsonObject json) {
         return this.constructor.apply(id);
     }
 
+    @Override
     public T fromNetwork(ResourceLocation id, ExtendedBuffer buffer) {
         return this.constructor.apply(id);
     }
 
+    @Override
     public void toNetwork(ExtendedBuffer buffer, T recipe) {}
 }

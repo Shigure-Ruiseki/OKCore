@@ -22,6 +22,7 @@ public class ItemModelContext extends ItemContext {
         this.type = type;
     }
 
+    @Override
     public void reset() {
         super.reset();
         this.world = null;

@@ -144,31 +144,13 @@ public class ModelHelpers {
         Matrix4f rotation = new Matrix4f();
 
         switch (side) {
-            case DOWN:
-                rotation.rotateX((float) Math.PI);
-                break;
-
-            case NORTH:
-                rotation.rotateY((float) Math.PI);
-                break;
-
-            case SOUTH:
-                break;
-
-            case WEST:
-                rotation.rotateY((float) (Math.PI / 2.0));
-                break;
-
-            case EAST:
-                rotation.rotateY((float) (-Math.PI / 2.0));
-                break;
-
-            case UP:
-                rotation.rotateX((float) (-Math.PI / 2.0));
-                break;
-
-            default:
-                throw new IllegalArgumentException("Unsupported facade side: " + side);
+            case DOWN -> rotation.rotateX((float) Math.PI);
+            case NORTH -> rotation.rotateY((float) Math.PI);
+            case SOUTH -> {}
+            case WEST -> rotation.rotateY((float) (Math.PI / 2.0));
+            case EAST -> rotation.rotateY((float) (-Math.PI / 2.0));
+            case UP -> rotation.rotateX((float) (-Math.PI / 2.0));
+            default -> throw new IllegalArgumentException("Unsupported facade side: " + side);
         }
 
         return rotation;

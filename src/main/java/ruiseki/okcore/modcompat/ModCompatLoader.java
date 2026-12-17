@@ -97,7 +97,7 @@ public class ModCompatLoader implements IInitListener {
      * @return If it should be loaded.
      */
     public boolean shouldLoadExternalCompat(IExternalCompat compat) {
-        return (compat instanceof IModCompat modCompat && shouldLoadModCompat(modCompat)
+        return ((compat instanceof IModCompat modCompat && shouldLoadModCompat(modCompat))
             || (compat instanceof IApiCompat apiCompat && shouldLoadApiCompat(apiCompat)));
     }
 

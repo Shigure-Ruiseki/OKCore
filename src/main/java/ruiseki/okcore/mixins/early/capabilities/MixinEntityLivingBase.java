@@ -61,10 +61,12 @@ public class MixinEntityLivingBase extends MixinEntityCap {
         return super.okcore$getCapability(capability, side);
     }
 
+    @Override
     public NBTTagCompound serializeNBT() {
         return super.serializeNBT();
     }
 
+    @Override
     public void deserializeNBT(NBTTagCompound tag) {
         super.deserializeNBT(tag);
     }

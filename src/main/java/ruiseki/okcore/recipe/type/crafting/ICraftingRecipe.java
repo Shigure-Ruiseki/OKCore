@@ -10,6 +10,7 @@ import ruiseki.okcore.recipe.RecipeRegistry;
 
 public interface ICraftingRecipe extends IRecipeOK<InventoryCrafting> {
 
+    @Override
     default IRecipeType<?> getType() {
         return RecipeRegistry.CRAFTING;
     }

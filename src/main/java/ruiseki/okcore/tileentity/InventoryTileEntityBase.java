@@ -147,8 +147,8 @@ public abstract class InventoryTileEntityBase extends TileEntityOK implements IS
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
         IItemHandlerModifiable inventory = getItemHandler();
-        if (inventory instanceof INBTSerializable) {
-            ((INBTSerializable) inventory).deserializeNBT(tag.getCompoundTag("Inventory"));
+        if (inventory instanceof INBTSerializable iNBTSerializable) {
+            iNBTSerializable.deserializeNBT(tag.getCompoundTag("Inventory"));
         }
     }
 
@@ -157,8 +157,8 @@ public abstract class InventoryTileEntityBase extends TileEntityOK implements IS
     public void writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
         IItemHandlerModifiable inventory = getItemHandler();
-        if (inventory instanceof INBTSerializable) {
-            NBTTagCompound invTag = ((INBTSerializable) inventory).serializeNBT();
+        if (inventory instanceof INBTSerializable iNBTSerializable) {
+            NBTTagCompound invTag = iNBTSerializable.serializeNBT();
             if (invTag != null) {
                 tag.setTag("Inventory", invTag);
             }

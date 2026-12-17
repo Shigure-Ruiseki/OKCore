@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -78,7 +79,7 @@ public class DatapackManager implements DataManager {
             List<String> lines = Files.readAllLines(configFile.toPath(), StandardCharsets.UTF_8);
             for (String line : lines) {
                 String trimmed = line.trim()
-                    .toLowerCase();
+                    .toLowerCase(Locale.ROOT);
                 if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
                     persistentDisabledPacks.add(trimmed);
                 }
@@ -103,7 +104,7 @@ public class DatapackManager implements DataManager {
                 if (!pack.isEnabled()) {
                     disabledList.add(
                         pack.getName()
-                            .toLowerCase());
+                            .toLowerCase(Locale.ROOT));
                 }
             }
         }
@@ -123,7 +124,7 @@ public class DatapackManager implements DataManager {
 
     public void registerDatapack(String name, DataManager manager, boolean isModJar) {
         Datapack pack = new Datapack(name, manager, isModJar);
-        String lowerName = name.toLowerCase();
+        String lowerName = name.toLowerCase(Locale.ROOT);
 
         if (!isModJar && persistentDisabledPacks.contains(lowerName)) {
             pack.setEnabled(false);
@@ -139,7 +140,7 @@ public class DatapackManager implements DataManager {
     }
 
     public boolean enableDatapack(String name) {
-        Datapack pack = datapackRegistry.get(name.toLowerCase());
+        Datapack pack = datapackRegistry.get(name.toLowerCase(Locale.ROOT));
         if (pack != null && !pack.isEnabled()) {
             pack.setEnabled(true);
             return true;
@@ -148,7 +149,7 @@ public class DatapackManager implements DataManager {
     }
 
     public boolean disableDatapack(String name) {
-        Datapack pack = datapackRegistry.get(name.toLowerCase());
+        Datapack pack = datapackRegistry.get(name.toLowerCase(Locale.ROOT));
         if (pack != null && pack.isEnabled() && !pack.isModJar()) {
             pack.setEnabled(false);
             return true;

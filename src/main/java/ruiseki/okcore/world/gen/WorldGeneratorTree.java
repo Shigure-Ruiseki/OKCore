@@ -120,7 +120,7 @@ public abstract class WorldGeneratorTree extends WorldGenerator {
                             int dx = Math.abs(xOffset - x);
                             int dz = Math.abs(zOffset - z);
 
-                            if ((dx != center || dz != center || rand.nextInt(2) != 0 && var12 != 0)) {
+                            if ((dx != center || dz != center || (rand.nextInt(2) != 0 && var12 != 0))) {
 
                                 block = world.getBlock(xOffset, yOffset, zOffset);
 

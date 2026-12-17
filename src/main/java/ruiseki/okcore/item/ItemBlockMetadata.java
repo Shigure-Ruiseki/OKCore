@@ -43,8 +43,8 @@ public class ItemBlockMetadata extends ItemBlock implements IItemCapability, IIt
         super(block);
         this.setHasSubtypes(true);
         informationProvider = new InformationProviderComponent(block);
-        if (block instanceof IBlockRarityProvider) {
-            rarity = (IBlockRarityProvider) block;
+        if (block instanceof IBlockRarityProvider iBlockRarityProvider) {
+            rarity = iBlockRarityProvider;
         }
     }
 

@@ -130,6 +130,7 @@ public abstract class MixinItemStackCap implements ICapabilitySerializable, ICap
      * CAPABILITY API
      */
 
+    @Override
     @NotNull
     public <T> LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
         @Nullable ForgeDirection facing) {
@@ -138,12 +139,14 @@ public abstract class MixinItemStackCap implements ICapabilitySerializable, ICap
             : this.okcore$capabilities.okcore$getCapability(capability, facing);
     }
 
+    @Override
     public NBTTagCompound serializeNBT() {
         NBTTagCompound tag = new NBTTagCompound();
         return this.okcore$getThis()
             .writeToNBT(tag);
     }
 
+    @Override
     public void deserializeNBT(NBTTagCompound tag) {
         this.okcore$getThis()
             .readFromNBT(tag);
@@ -155,6 +158,7 @@ public abstract class MixinItemStackCap implements ICapabilitySerializable, ICap
         return this.okcore$capabilities;
     }
 
+    @Override
     @Nullable
     public NBTTagCompound okcore$getCapNBT() {
         return this.okcore$capNBT == null ? null : (NBTTagCompound) this.okcore$capNBT.copy();

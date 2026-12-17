@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.base.Splitter;
 import com.google.gson.JsonParseException;
 import com.gtnewhorizon.gtnhlib.client.model.JSONVariant;
 import com.gtnewhorizon.gtnhlib.client.model.Weighted;
@@ -60,7 +61,8 @@ public class MonopartState implements IStateModelMap {
             matchAll = false;
             states = new Object2ObjectOpenHashMap<>();
 
-            for (String c : s.split(",")) {
+            for (String c : Splitter.on(',')
+                .split(s)) {
                 final int eqIndex = c.indexOf("=");
 
                 if (eqIndex == -1) throw new JsonParseException(

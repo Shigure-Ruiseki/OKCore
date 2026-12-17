@@ -18,8 +18,8 @@ public class ClientResourceReloadHandler implements IResourceManagerReloadListen
         IResourceManager manager = Minecraft.getMinecraft()
             .getResourceManager();
 
-        if (manager instanceof IReloadableResourceManager) {
-            ((IReloadableResourceManager) manager).registerReloadListener(INSTANCE);
+        if (manager instanceof IReloadableResourceManager iReloadableResourceManager) {
+            iReloadableResourceManager.registerReloadListener(INSTANCE);
         }
     }
 

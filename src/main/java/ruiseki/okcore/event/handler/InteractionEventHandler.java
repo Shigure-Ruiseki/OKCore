@@ -38,7 +38,7 @@ public final class InteractionEventHandler {
         EntityPlayer player = forge.entityPlayer;
 
         switch (forge.action) {
-            case LEFT_CLICK_BLOCK: {
+            case LEFT_CLICK_BLOCK -> {
                 PlayerInteractEvent.LeftClickBlock event = new PlayerInteractEvent.LeftClickBlock(
                     player,
                     new BlockPos(forge.x, forge.y, forge.z),
@@ -48,11 +48,8 @@ public final class InteractionEventHandler {
                 if (MinecraftForge.EVENT_BUS.post(event)) {
                     forge.setCanceled(true);
                 }
-
-                break;
             }
-
-            case RIGHT_CLICK_BLOCK: {
+            case RIGHT_CLICK_BLOCK -> {
                 PlayerInteractEvent.RightClickBlock event = new PlayerInteractEvent.RightClickBlock(
                     player,
                     new BlockPos(forge.x, forge.y, forge.z),
@@ -69,11 +66,8 @@ public final class InteractionEventHandler {
 
                 forge.useBlock = event.getUseBlock();
                 forge.useItem = event.getUseItem();
-
-                break;
             }
-
-            case RIGHT_CLICK_AIR: {
+            case RIGHT_CLICK_AIR -> {
                 if (player.getCurrentEquippedItem() == null) {
                     if (player.worldObj.isRemote) {
                         MinecraftForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickEmpty(player));
@@ -89,11 +83,8 @@ public final class InteractionEventHandler {
                 }
 
                 forge.useItem = event.getUseItem();
-                break;
             }
-
-            default:
-                break;
+            default -> {}
         }
     }
 

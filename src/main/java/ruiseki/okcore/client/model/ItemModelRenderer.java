@@ -147,38 +147,29 @@ public class ItemModelRenderer implements IItemRenderer {
         EntityLivingBase entity = null;
 
         switch (type) {
-            case ENTITY: {
+            case ENTITY -> {
                 // data[0] = RenderBlocks
                 // data[1] = EntityItem (extends Entity, not EntityLivingBase)
                 Entity renderEntity = (Entity) data[1];
                 world = renderEntity.worldObj;
-                break;
             }
-
-            case EQUIPPED:
-            case EQUIPPED_FIRST_PERSON: {
+            case EQUIPPED, EQUIPPED_FIRST_PERSON -> {
                 // data[0] = RenderBlocks
                 // data[1] = EntityLivingBase
                 entity = (EntityLivingBase) data[1];
                 world = entity.worldObj;
-                break;
             }
-
-            case FIRST_PERSON_MAP: {
+            case FIRST_PERSON_MAP -> {
                 // data[0] = EntityPlayer
                 // data[1] = TextureManager
                 // data[2] = MapData
                 entity = (EntityLivingBase) data[0];
                 world = entity.worldObj;
-                break;
             }
-
-            case INVENTORY:
+            case INVENTORY -> {
                 // data[0] = RenderBlocks
-                break;
-
-            default:
-                break;
+            }
+            default -> {}
         }
 
         context.set(item, world, entity, type);

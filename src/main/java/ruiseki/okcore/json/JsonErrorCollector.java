@@ -18,6 +18,8 @@ import net.minecraft.util.EnumChatFormatting;
 
 import org.apache.logging.log4j.Level;
 
+import com.google.common.base.Splitter;
+
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.Reference;
 
@@ -144,7 +146,8 @@ public class JsonErrorCollector {
                     EnumChatFormatting.RED + " Error in " + EnumChatFormatting.WHITE + info.fileName + ":"));
 
             // Split message by lines to preserve snippet formatting
-            String[] lines = info.message.split("\n");
+            Iterable<String> lines = Splitter.on('\n')
+                .split(info.message);
             for (String line : lines) {
                 sender.addChatMessage(new ChatComponentText(EnumChatFormatting.GRAY + line));
             }

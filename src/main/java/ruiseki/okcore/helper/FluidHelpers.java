@@ -28,6 +28,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import com.google.common.base.Preconditions;
+import com.google.common.base.Splitter;
+import com.google.common.collect.Iterables;
 
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.datastructure.BlockPos;
@@ -171,7 +173,10 @@ public class FluidHelpers {
         String fullName = FluidRegistry.masterFluidReference.inverse()
             .get(fluid);
         if (fullName != null && fullName.contains(":")) {
-            return fullName.split(":")[0];
+            return Iterables.get(
+                Splitter.on(':')
+                    .split(fullName),
+                0);
         }
         return null;
     }
@@ -652,10 +657,10 @@ public class FluidHelpers {
                 .map(tile -> getFluidHandler(tile, side))
                 .orElse(LazyOptional.empty());
         }
-        if (block instanceof IFluidBlock) {
-            return LazyOptional.of(() -> new FluidBlockWrapper((IFluidBlock) block, world, pos));
-        } else if (block instanceof BlockLiquid) {
-            return LazyOptional.of(() -> new BlockLiquidWrapper((BlockLiquid) block, world, pos));
+        if (block instanceof IFluidBlock iFluidBlock) {
+            return LazyOptional.of(() -> new FluidBlockWrapper(iFluidBlock, world, pos));
+        } else if (block instanceof BlockLiquid blockLiquid) {
+            return LazyOptional.of(() -> new BlockLiquidWrapper(blockLiquid, world, pos));
         }
 
         return LazyOptional.empty();
@@ -810,10 +815,10 @@ public class FluidHelpers {
      */
     private static IFluidHandler getFluidBlockHandler(Fluid fluid, World world, BlockPos pos) {
         Block block = fluid.getBlock();
-        if (block instanceof IFluidBlock) {
-            return new FluidBlockWrapper((IFluidBlock) block, world, pos);
-        } else if (block instanceof BlockLiquid) {
-            return new BlockLiquidWrapper((BlockLiquid) block, world, pos);
+        if (block instanceof IFluidBlock iFluidBlock) {
+            return new FluidBlockWrapper(iFluidBlock, world, pos);
+        } else if (block instanceof BlockLiquid blockLiquid) {
+            return new BlockLiquidWrapper(blockLiquid, world, pos);
         } else {
             return new BlockWrapper(block, world, pos);
         }
@@ -949,7 +954,7 @@ public class FluidHelpers {
 
     public static Fluid getFluidType(ItemStack returnMe) {
         FluidStack fs = getFluidContained(returnMe);
-        return (isEmpty(fs)) ? null : fs.getFluid();
+        return isEmpty(fs) ? null : fs.getFluid();
     }
 
     public static boolean tryFillTankFromPosition(World world, BlockPos posSide, ForgeDirection sideOpp,

@@ -77,8 +77,8 @@ public class RenderItemExtendedSlotCount extends RenderItem {
                 GL11.glDisable(GL11.GL_BLEND);
 
                 Tessellator tessellator = Tessellator.instance;
-                int l = 255 - k << 16 | k << 8;
-                int i1 = (255 - k) / 4 << 16 | 16128;
+                int l = (255 - k) << 16 | k << 8;
+                int i1 = ((255 - k) / 4) << 16 | 16128;
 
                 this.renderQuad(tessellator, xPosition + 2, yPosition + 13, 13, 2, 0);
                 this.renderQuad(tessellator, xPosition + 2, yPosition + 13, 12, 1, i1);

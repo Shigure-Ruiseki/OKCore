@@ -10,6 +10,7 @@ public class NbtPathExpressionParseHandlerBooleanRelationalLessThan
         super("<");
     }
 
+    @Override
     protected boolean getRelationalValue(double left, double right) {
         return left < right;
     }

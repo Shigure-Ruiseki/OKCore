@@ -29,6 +29,7 @@ import ruiseki.commoncapabilities.api.ingredient.IngredientComponentCategoryType
  * @param <M> The matching condition parameter.
  * @param <V> The type of mapped values.
  */
+@SuppressWarnings("IdentityHashMapUsage") // Category keys are intentionally compared by identity.
 public class IngredientMapMultiClassified<T, M, V> extends IngredientMapAdapter<T, M, V>
     implements IIngredientMapMutable<T, M, V>,
     IIngredientCollectionLikeMultiClassifiedTrait<T, M, Map.Entry<T, V>, IngredientMapSingleClassified<T, M, V, ?>> {

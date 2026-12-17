@@ -90,6 +90,7 @@ public class VanillaFurnaceRecipeHandler implements IRecipeHandler {
                             MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, input.getValue()));
                     }
                 }));
+        return recipes;
     }
 
     @Nullable

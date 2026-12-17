@@ -21,6 +21,7 @@ import ruiseki.okcore.item.capability.wrapper.EntityHandsInvWrapper;
 import ruiseki.okcore.item.handler.IItemHandler;
 import ruiseki.okcore.item.handler.IItemHandlerModifiable;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(EntityLivingBase.class)
 public class MixinEntityLivingBase extends MixinEntityCap {
 

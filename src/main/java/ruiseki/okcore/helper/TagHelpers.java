@@ -45,7 +45,7 @@ public class TagHelpers {
     }
 
     public static List<BlockStack> toBlockStacks(TagKey<Block> tagKey) {
-        if (tagKey == null) return Collections.emptyList();
+        if (tagKey == null) return new ArrayList<>();
         List<BlockStack> result = new ArrayList<>();
         for (long packed : getManager().getPackedMembers(tagKey)) {
             Block block = getBlockFromLong(packed);

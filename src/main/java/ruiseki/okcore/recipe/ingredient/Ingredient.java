@@ -382,9 +382,9 @@ public class Ingredient implements Predicate<ItemStack> {
 
         @Override
         public Collection<ItemStack> getItems() {
-            if (!OreDictionary.doesOreNameExist(this.ore)) return Collections.emptyList();
+            if (!OreDictionary.doesOreNameExist(this.ore)) return new ArrayList<>();
             List<ItemStack> list = OreDictionary.getOres(this.ore);
-            if (list == null || list.isEmpty()) return Collections.emptyList();
+            if (list == null || list.isEmpty()) return new ArrayList<>();
             return list;
         }
 

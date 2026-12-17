@@ -765,6 +765,10 @@ public class GuiHelpers {
     }
 
     public static void drawFluidTexture(FluidStack fluid, int x, int y, int width, int height) {
+        drawFluidTexture(fluid, x, y, width, height, 0xFFFFFFFF);
+    }
+
+    public static void drawFluidTexture(FluidStack fluid, int x, int y, int width, int height, int tintColor) {
         if (FluidHelpers.isEmpty(fluid) || width <= 0 || height <= 0) {
             return;
         }
@@ -781,11 +785,12 @@ public class GuiHelpers {
         int color = fluid.getFluid()
             .getColor(fluid);
 
-        float red = ((color >> 16) & 0xFF) / 255.0F;
-        float green = ((color >> 8) & 0xFF) / 255.0F;
-        float blue = (color & 0xFF) / 255.0F;
+        float red = ((color >> 16) & 0xFF) * ((tintColor >> 16) & 0xFF) / 65025.0F;
+        float green = ((color >> 8) & 0xFF) * ((tintColor >> 8) & 0xFF) / 65025.0F;
+        float blue = (color & 0xFF) * (tintColor & 0xFF) / 65025.0F;
+        float alpha = ((tintColor >>> 24) & 0xFF) / 255.0F;
 
-        GlStateManager.color(red, green, blue, 1.0F);
+        GlStateManager.color(red, green, blue, alpha);
 
         int remainingHeight = height;
         int offset = 0;

@@ -919,7 +919,7 @@ public abstract class NBTClassType<T> {
                 modifiersField.setAccessible(true);
                 modifiersField.setInt(field, field.getModifiers() & ~Modifier.FINAL);
             } catch (NoSuchFieldException | IllegalAccessException e) {
-                e.printStackTrace();
+                OKCore.okLog(Level.ERROR, "NBT persistence operation failed", e);
             }
             field.setAccessible(true);
         }
@@ -1012,7 +1012,7 @@ public abstract class NBTClassType<T> {
 
     private abstract static class CollectionNBTClassType<C extends Collection> extends NBTClassType<C> {
 
-        protected abstract C createNewCollection();
+        abstract C createNewCollection();
 
         @Override
         public C getDefaultValue() {

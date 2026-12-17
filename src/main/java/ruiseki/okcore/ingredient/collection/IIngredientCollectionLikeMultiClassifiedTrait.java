@@ -111,7 +111,8 @@ public interface IIngredientCollectionLikeMultiClassifiedTrait<T, M, I, L extend
 
         @Override
         public I next() {
-            return lastNext = this.iterator.next();
+            lastNext = this.iterator.next();
+            return lastNext;
         }
 
         @Override

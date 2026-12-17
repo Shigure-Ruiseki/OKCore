@@ -109,7 +109,6 @@ public enum EnumDye implements StringRepresentable, ICyclicEnum<EnumDye> {
         return name;
     }
 
-    @Override
     /**
      * Returns the cached enum constants used by {@link ICyclicEnum}.
      * <p>

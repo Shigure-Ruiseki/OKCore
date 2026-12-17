@@ -97,7 +97,7 @@ public class CompoundItemMaterial extends IngredientMaterial {
 
     public List<ItemStack> toStacks() {
         if (this.isEmpty()) {
-            return Collections.emptyList();
+            return new ArrayList<>();
         }
 
         List<ItemStack> displayStacks = new ArrayList<>();
@@ -127,7 +127,9 @@ public class CompoundItemMaterial extends IngredientMaterial {
                                 displayStacks.add(copy);
                             }
                         }
-                    } catch (Throwable ignored) {}
+                    } catch (RuntimeException ignored) {
+                        // Invalid tag identifiers are skipped so one malformed material does not break the recipe view.
+                    }
                 } else {
                     List<ItemStack> ores = OreDictionary.getOres(tagStr);
                     if (ores != null) {

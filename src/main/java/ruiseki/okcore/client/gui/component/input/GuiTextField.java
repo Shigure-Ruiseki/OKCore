@@ -365,14 +365,14 @@ public class GuiTextField extends GuiWidget {
     public void drawWidget(int mouseX, int mouseY, float partialTicks) {
         if (this.isVisible()) {
             if (this.isBordered()) {
-                int i = this.isFocused() ? -1 : -6250336;
+                int i = this.isFocused() ? BORDER_COLOR_FOCUSED : BORDER_COLOR;
                 drawRect(
                     this.getX() - 1,
                     this.getY() - 1,
                     this.getX() + this.width + 1,
                     this.getY() + this.height + 1,
                     i);
-                drawRect(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, -16777216);
+                drawRect(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, BACKGROUND_COLOR);
             }
 
             int i2 = this.isEditable ? this.textColor : this.textColorUneditable;
@@ -416,9 +416,9 @@ public class GuiTextField extends GuiWidget {
 
             if (flag1) {
                 if (flag2) {
-                    drawRect(k1, i1 - 1, k1 + 1, i1 + 1 + this.fontRenderer.FONT_HEIGHT, -3092272);
+                    drawRect(k1, i1 - 1, k1 + CURSOR_INSERT_WIDTH, i1 + CURSOR_INSERT_WIDTH + this.fontRenderer.FONT_HEIGHT, CURSOR_INSERT_COLOR);
                 } else {
-                    this.fontRenderer.drawStringWithShadow("_", k1, i1, i2);
+                    this.fontRenderer.drawStringWithShadow(CURSOR_APPEND_CHARACTER, k1, i1, i2);
                 }
             }
 

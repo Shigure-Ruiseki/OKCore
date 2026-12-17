@@ -119,7 +119,7 @@ public class IngredientCollectionQuantitativeGrouper<T, M, I extends IIngredient
 
                 long remainingQuantity = newQuantity - remainingAllowedQuantity;
                 return super.add(matcher.withQuantity(existing, maxQuantity))
-                    & super.add(matcher.withQuantity(instance, remainingQuantity));
+                    && super.add(matcher.withQuantity(instance, remainingQuantity));
             }
         }
         return super.add(instance);

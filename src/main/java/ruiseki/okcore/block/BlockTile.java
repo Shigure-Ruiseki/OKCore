@@ -15,8 +15,11 @@ import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+import org.apache.logging.log4j.Level;
+
 import org.jetbrains.annotations.Nullable;
 
+import ruiseki.okcore.OKCore;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.IBlockStateNative;
@@ -99,7 +102,7 @@ public class BlockTile extends BlockContainer implements IBlockGui, IBlockStateN
             tile.setRotatable(isRotatable());
             return tile;
         } catch (ReflectiveOperationException e) {
-            e.printStackTrace();
+            OKCore.okLog(Level.ERROR, "Failed to instantiate tile entity " + tileEntity.getName(), e);
         }
         return null;
     }

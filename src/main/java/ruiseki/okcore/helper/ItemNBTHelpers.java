@@ -186,7 +186,7 @@ public class ItemNBTHelpers {
 
     public static List<String> listKeys(ItemStack stack, String tag) {
         if (!verifyExistance(stack, tag)) {
-            return Collections.emptyList();
+            return new ArrayList<>();
         }
 
         NBTTagCompound nbt = getNBT(stack).getCompoundTag(tag);

@@ -437,6 +437,15 @@ public class IngredientComponentStorageWrapperHandlerItemStack
             this.storage = storage;
         }
 
+        /**
+         * Compatibility constructor; the component is already available from the storage.
+         */
+        public ItemStorageWrapperSlotted(IngredientComponent<ItemStack, Integer> ingredientComponent,
+            IIngredientComponentStorageSlotted<ItemStack, Integer> storage) {
+            this(Objects.requireNonNull(storage));
+            Objects.requireNonNull(ingredientComponent);
+        }
+
         @Override
         public int getSlots() {
             return storage.getSlots();

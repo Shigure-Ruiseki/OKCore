@@ -35,7 +35,7 @@ import ruiseki.okcore.client.renderer.GlStateManager;
  * A helper for rendering.
  *
  * @author rubensworks
- * @modifier okcore
+ * @implNote OKCore helper method.
  */
 @SideOnly(Side.CLIENT)
 public class RenderHelpers {
@@ -125,8 +125,8 @@ public class RenderHelpers {
         int titleHeight = fontRenderer.FONT_HEIGHT;
         fontRenderer.drawString(
             string,
-            Math.round((x + width / 2) / scale - titleLength / 2),
-            Math.round(y / scale - titleHeight / 2),
+            Math.round((x + width / 2) / scale - titleLength / 2f),
+            Math.round(y / scale - titleHeight / 2f),
             color);
         GlStateManager.popMatrix();
     }

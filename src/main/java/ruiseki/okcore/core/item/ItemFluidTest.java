@@ -94,8 +94,8 @@ public class ItemFluidTest extends ItemBase implements IItemToggle {
                     }
                 }
 
-                if (player instanceof EntityPlayerMP playerMP) {
-                    playerMP.inventory.setItemStack(cursorStack);
+                if (player != null) {
+                    player.inventory.setItemStack(cursorStack);
                     OKCore._instance.getPacketHandler()
                         .sendToPlayer(new PacketSyncCursorStack(cursorStack), playerMP);
                 }

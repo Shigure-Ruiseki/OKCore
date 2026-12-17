@@ -66,7 +66,6 @@ public class IngredientComponentStorageWrapperHandlerItemStack
     public IItemHandler wrapStorage(IIngredientComponentStorage<ItemStack, Integer> componentStorage) {
         if (componentStorage instanceof IIngredientComponentStorageSlotted) {
             return new ItemStorageWrapperSlotted(
-                getComponent(),
                 (IIngredientComponentStorageSlotted<ItemStack, Integer>) componentStorage);
         }
         return new ItemStorageWrapper(getComponent(), componentStorage);
@@ -432,12 +431,9 @@ public class IngredientComponentStorageWrapperHandlerItemStack
 
     public static class ItemStorageWrapperSlotted implements IItemHandler {
 
-        private final IngredientComponent<ItemStack, Integer> ingredientComponent;
         private final IIngredientComponentStorageSlotted<ItemStack, Integer> storage;
 
-        public ItemStorageWrapperSlotted(IngredientComponent<ItemStack, Integer> ingredientComponent,
-            IIngredientComponentStorageSlotted<ItemStack, Integer> storage) {
-            this.ingredientComponent = ingredientComponent;
+        public ItemStorageWrapperSlotted(IIngredientComponentStorageSlotted<ItemStack, Integer> storage) {
             this.storage = storage;
         }
 

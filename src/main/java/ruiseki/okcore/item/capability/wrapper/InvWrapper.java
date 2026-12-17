@@ -19,6 +19,7 @@ public class InvWrapper implements IItemHandlerModifiable {
     }
 
     @Override
+    @SuppressWarnings("EqualsGetClass") // Wrapper identity requires the same concrete wrapper type.
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;

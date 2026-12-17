@@ -1,6 +1,7 @@
 package ruiseki.okcore.ingredient.collection;
 
 import java.util.Iterator;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -12,7 +13,6 @@ import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 
 import ruiseki.commoncapabilities.api.ingredient.IngredientComponent;
@@ -32,12 +32,12 @@ public class IngredientCollectionMultiClassified<T, M> extends IngredientCollect
     implements IIngredientCollectionMutable<T, M>,
     IIngredientCollectionLikeMultiClassifiedTrait<T, M, T, IngredientCollectionSingleClassified<T, M, ?, ?>> {
 
-    private final Map<IngredientComponentCategoryType<T, M, ?>, IngredientCollectionSingleClassified<T, M, ?, ?>> classifiedCollections;
+    private final IdentityHashMap<IngredientComponentCategoryType<T, M, ?>, IngredientCollectionSingleClassified<T, M, ?, ?>> classifiedCollections;
 
     public IngredientCollectionMultiClassified(IngredientComponent<T, M> component,
         Supplier<IIngredientCollectionMutable<T, M>> collectionCreator) {
         super(component);
-        this.classifiedCollections = Maps.newIdentityHashMap();
+        this.classifiedCollections = new IdentityHashMap<>();
         for (IngredientComponentCategoryType<T, M, ?> categoryType : component.getCategoryTypes()) {
             this.classifiedCollections.put(
                 categoryType,

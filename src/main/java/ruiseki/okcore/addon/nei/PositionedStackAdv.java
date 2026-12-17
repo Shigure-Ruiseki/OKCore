@@ -15,6 +15,7 @@ import codechicken.nei.recipe.GuiRecipe;
 public class PositionedStackAdv extends PositionedStack {
 
     private final List<String> extraTooltip = new ArrayList<>();
+    private float extraChance;
     public boolean showChance = true;
     public int textYOffset = 0;
     public float textScale = 0.8f;
@@ -52,7 +53,7 @@ public class PositionedStackAdv extends PositionedStack {
 
     public List<String> handleTooltip(GuiRecipe<?> guiRecipe, List<String> currenttip) {
         if (!this.extraTooltip.isEmpty()) {
-            for (String tip : this.tooltip) {
+            for (String tip : this.extraTooltip) {
                 currenttip.add(tip);
             }
         }
@@ -61,22 +62,22 @@ public class PositionedStackAdv extends PositionedStack {
 
     public PositionedStackAdv addToTooltip(List<String> lines) {
         for (String tip : lines) {
-            this.tooltip.add(tip);
+            this.extraTooltip.add(tip);
         }
         return this;
     }
 
     public PositionedStackAdv addToTooltip(String line) {
-        this.tooltip.add(line);
+        this.extraTooltip.add(line);
         return this;
     }
 
     public void drawChance() {
-        if (!showChance || chance > 1.0f || chance <= 0.0f) {
+        if (!showChance || extraChance > 1.0f || extraChance <= 0.0f) {
             return;
         }
 
-        String text = (int) (chance * 100) + "%";
+        String text = (int) (extraChance * 100) + "%";
 
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         int stringWidth = font.getStringWidth(text);
@@ -130,7 +131,7 @@ public class PositionedStackAdv extends PositionedStack {
     }
 
     public PositionedStackAdv setChance(float chance) {
-        this.chance = Math.max(0.0f, Math.min(1.0f, chance));
+        this.extraChance = Math.max(0.0f, Math.min(1.0f, chance));
         return this;
     }
 }

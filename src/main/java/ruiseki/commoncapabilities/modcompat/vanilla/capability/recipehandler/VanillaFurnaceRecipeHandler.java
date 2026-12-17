@@ -67,7 +67,7 @@ public class VanillaFurnaceRecipeHandler implements IRecipeHandler {
             return recipes;
         }
 
-        return recipes = Lists.newArrayList(
+        recipes = Lists.newArrayList(
             Collections2.transform(
                 FurnaceRecipes.smelting()
                     .getSmeltingList()

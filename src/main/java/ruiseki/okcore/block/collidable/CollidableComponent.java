@@ -47,7 +47,7 @@ public class CollidableComponent<P, B extends Block & ICollidableParent> impleme
     }
 
     private void addComponentCollisionBoxesToList(IComponent<P, B> component, World world, BlockPos pos,
-        AxisAlignedBB axisalignedbb, List<AxisAlignedBB> list, Entity collidingEntity) {
+        AxisAlignedBB axisalignedbb, List<AxisAlignedBB> list) {
         for (P position : component.getPossiblePositions()) {
             if (component.isActive(getBlock(), world, pos, position)) {
                 for (AxisAlignedBB bb : component.getBounds(getBlock(), world, pos, position)) {
@@ -182,13 +182,4 @@ public class CollidableComponent<P, B extends Block & ICollidableParent> impleme
         return null;
     }
 
-    private void setBlockBounds(AxisAlignedBB bounds) {
-        getBlock().setBlockBounds(
-            (float) bounds.minX,
-            (float) bounds.minY,
-            (float) bounds.minZ,
-            (float) bounds.maxX,
-            (float) bounds.maxY,
-            (float) bounds.maxZ);
-    }
 }

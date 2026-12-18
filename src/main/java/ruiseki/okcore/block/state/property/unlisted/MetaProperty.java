@@ -7,13 +7,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty;
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait;
-
 import ruiseki.okcore.block.state.property.IUnlistedProperty;
 import ruiseki.okcore.datastructure.BlockPos;
 
-public final class MetaProperty implements IUnlistedProperty<Integer>, BlockProperty<Integer> {
+public final class MetaProperty implements IUnlistedProperty<Integer> {
 
     public static final MetaProperty INSTANCE = new MetaProperty();
 
@@ -57,25 +54,6 @@ public final class MetaProperty implements IUnlistedProperty<Integer>, BlockProp
     }
 
     @Override
-    public String stringify(Integer value) {
-        return this.valueToString(value);
-    }
-
-    @Override
-    public Integer parse(String value) {
-        return this.parseValue(value)
-            .orElseThrow(() -> new IllegalArgumentException("Invalid value '" + value + "' for property '" + NAME + "'"));
-    }
-
-    @Override
-    public boolean hasTrait(BlockPropertyTrait trait) {
-        return switch (trait) {
-            case SupportsWorld, WorldMutable, SupportsStacks -> true;
-            default -> false;
-        };
-    }
-
-    @Override
     public Integer getValue(IBlockAccess world, BlockPos pos) {
         return pos.getBlockMetadata(world);
     }
@@ -93,21 +71,6 @@ public final class MetaProperty implements IUnlistedProperty<Integer>, BlockProp
     @Override
     public void setValue(ItemStack stack, World world, EntityLivingBase livingBase, Integer value) {
         stack.setItemDamage(value);
-    }
-
-    @Override
-    public Integer getValue(IBlockAccess world, int x, int y, int z) {
-        return this.getValue(world, new BlockPos(x, y, z));
-    }
-
-    @Override
-    public void setValue(World world, int x, int y, int z, Integer value) {
-        this.setValue(world, new BlockPos(x, y, z), value);
-    }
-
-    @Override
-    public Integer getValue(ItemStack stack) {
-        return this.getValue(stack, null, null);
     }
 
     @Override

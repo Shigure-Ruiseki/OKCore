@@ -64,7 +64,8 @@ public final class MetaProperty implements IUnlistedProperty<Integer>, BlockProp
     @Override
     public Integer parse(String value) {
         return this.parseValue(value)
-            .orElseThrow(() -> new IllegalArgumentException("Invalid value '" + value + "' for property '" + NAME + "'"));
+            .orElseThrow(
+                () -> new IllegalArgumentException("Invalid value '" + value + "' for property '" + NAME + "'"));
     }
 
     @Override

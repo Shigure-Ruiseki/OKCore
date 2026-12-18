@@ -5,6 +5,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+import org.jetbrains.annotations.Nullable;
+
 import ruiseki.okcore.datastructure.BlockPos;
 
 public interface IUnlistedProperty<T> extends IProperty<T> {
@@ -15,7 +17,7 @@ public interface IUnlistedProperty<T> extends IProperty<T> {
     void setValue(World world, BlockPos pos, T value);
 
     // Item context
-    T getValue(ItemStack stack, IBlockAccess world, EntityLivingBase livingBase);
+    T getValue(ItemStack stack, @Nullable IBlockAccess world, @Nullable EntityLivingBase livingBase);
 
-    void setValue(ItemStack stack, World world, EntityLivingBase livingBase, T value);
+    void setValue(ItemStack stack, @Nullable World world, @Nullable EntityLivingBase livingBase, T value);
 }

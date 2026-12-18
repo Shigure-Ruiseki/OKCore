@@ -7,6 +7,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+import org.jetbrains.annotations.Nullable;
+
 import ruiseki.okcore.block.state.property.IUnlistedProperty;
 import ruiseki.okcore.datastructure.BlockPos;
 
@@ -64,12 +66,12 @@ public final class MetaProperty implements IUnlistedProperty<Integer> {
     }
 
     @Override
-    public Integer getValue(ItemStack stack, IBlockAccess world, EntityLivingBase livingBase) {
+    public Integer getValue(ItemStack stack, @Nullable IBlockAccess world, @Nullable EntityLivingBase livingBase) {
         return stack.getItemDamage();
     }
 
     @Override
-    public void setValue(ItemStack stack, World world, EntityLivingBase livingBase, Integer value) {
+    public void setValue(ItemStack stack, @Nullable World world, @Nullable EntityLivingBase livingBase, Integer value) {
         stack.setItemDamage(value);
     }
 

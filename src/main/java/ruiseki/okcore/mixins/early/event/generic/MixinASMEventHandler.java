@@ -15,6 +15,7 @@ import cpw.mods.fml.common.eventhandler.ASMEventHandler;
 import cpw.mods.fml.common.eventhandler.Event;
 import ruiseki.okcore.event.generic.IGenericEvent;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(value = ASMEventHandler.class)
 public class MixinASMEventHandler {
 

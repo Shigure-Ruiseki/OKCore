@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import ruiseki.okcore.event.entity.LivingClimbEvent;
 
+@SuppressWarnings("UnusedMethod")
 @Mixin(EntityLivingBase.class)
 public abstract class MixinEntityLivingBase {
 

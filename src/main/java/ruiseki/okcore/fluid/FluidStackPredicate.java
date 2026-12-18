@@ -29,6 +29,7 @@ public interface FluidStackPredicate extends Predicate<FluidStack> {
         return null;
     }
 
+    @SuppressWarnings("AmbiguousMethodReference") // Covariant convenience overload for FluidStackPredicate composition.
     default @NotNull FluidStackPredicate and(FluidStackPredicate other) {
         Objects.requireNonNull(other);
 
@@ -117,6 +118,7 @@ public interface FluidStackPredicate extends Predicate<FluidStack> {
         return target.negate();
     }
 
+    @SuppressWarnings("AmbiguousMethodReference")
     static @NotNull FluidStackPredicate and(FluidStackPredicate a, FluidStackPredicate b) {
         Objects.requireNonNull(a);
         Objects.requireNonNull(b);

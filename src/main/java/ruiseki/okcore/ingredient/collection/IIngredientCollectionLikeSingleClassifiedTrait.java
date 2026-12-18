@@ -199,7 +199,8 @@ public interface IIngredientCollectionLikeSingleClassifiedTrait<T, M, I, C, L ex
 
         @Override
         public I next() {
-            return lastInstance = iterator.next();
+            lastInstance = iterator.next();
+            return lastInstance;
         }
 
         @Override

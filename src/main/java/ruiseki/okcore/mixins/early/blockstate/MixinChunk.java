@@ -56,6 +56,8 @@ import ruiseki.okcore.helper.EBSHelpers;
  * </p>
  */
 @Mixin(Chunk.class)
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" }) // Injection handlers and @Local parameters are consumed by
+                                                        // Mixin at runtime.
 public class MixinChunk {
 
     /**

@@ -12,11 +12,13 @@ import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 import net.minecraftforge.oredict.OreDictionary;
 
+import org.apache.logging.log4j.Level;
 import org.jetbrains.annotations.Nullable;
 
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty;
 
 import cpw.mods.fml.common.registry.GameRegistry;
+import ruiseki.okcore.OKCore;
 import ruiseki.okcore.block.BlockTile;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockStateNative;
@@ -72,7 +74,7 @@ public class BlockAction extends ConfigurableTypeAction<BlockConfig, Block> {
                 GameRegistry.registerItem(item, name);
             } catch (InstantiationException | IllegalAccessException | InvocationTargetException
                 | NoSuchMethodException e) {
-                e.printStackTrace();
+                OKCore.okLog(Level.ERROR, "Failed to instantiate custom item for block " + name, e);
             }
         }
 

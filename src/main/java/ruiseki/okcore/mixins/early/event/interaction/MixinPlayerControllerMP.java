@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ruiseki.okcore.event.interaction.InteractionResult;
 import ruiseki.okcore.helper.PlayerHelpers;
 
+@SuppressWarnings("UnusedMethod")
 @Mixin(PlayerControllerMP.class)
 public abstract class MixinPlayerControllerMP {
 

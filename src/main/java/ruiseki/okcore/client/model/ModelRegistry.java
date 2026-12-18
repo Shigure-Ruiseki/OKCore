@@ -119,9 +119,9 @@ public class ModelRegistry {
     @SuppressWarnings("unchecked")
     private void loadModeled() {
         GameData.getItemRegistry().registryObjects.forEach((s, b) -> {
-            if (!(s instanceof String name)) return;
+            if (!(s instanceof String)) return;
             if (!(b instanceof Item item)) return;
-            if (!(b instanceof IItemModelInfo modelInfo)) return;
+            if (!(b instanceof IItemModelInfo)) return;
             MinecraftForgeClient.registerItemRenderer(item, ItemModelRenderer.INSTANCE);
         });
 

@@ -14,6 +14,7 @@ import ruiseki.commoncapabilities.api.ingredient.IngredientComponent;
  * @param <T> The instance type.
  * @param <M> The matching condition parameter.
  */
+@SuppressWarnings("JdkObsolete") // This implementation deliberately exposes linked-list insertion/removal behavior.
 public class IngredientLinkedList<T, M> extends IngredientList<T, M> {
 
     public IngredientLinkedList(IngredientComponent<T, M> component) {

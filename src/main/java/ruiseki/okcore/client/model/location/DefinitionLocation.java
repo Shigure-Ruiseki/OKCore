@@ -43,6 +43,7 @@ public class DefinitionLocation implements ResourceLoc<IDefinitionList> {
     }
 
     @Override
+    @SuppressWarnings("EqualsGetClass") // Resource locations of different concrete types are not equal.
     public boolean equals(Object obj) {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;

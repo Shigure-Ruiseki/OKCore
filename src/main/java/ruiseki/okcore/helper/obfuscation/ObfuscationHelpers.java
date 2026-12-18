@@ -6,7 +6,10 @@ import java.lang.reflect.Modifier;
 import net.minecraft.potion.Potion;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
+import org.apache.logging.log4j.Level;
+
 import cpw.mods.fml.relauncher.ReflectionHelper;
+import ruiseki.okcore.OKCore;
 
 /**
  * Helper for getting private fields or methods.
@@ -17,7 +20,7 @@ import cpw.mods.fml.relauncher.ReflectionHelper;
 public class ObfuscationHelpers {
 
     /**
-     * Set the private static final 'potionTypes' field from @link{net.minecraft.potion.Potion}
+     * Set the private static final 'potionTypes' field from {@link net.minecraft.potion.Potion}
      * 
      * @param potionTypes The panorama path.
      */
@@ -33,7 +36,7 @@ public class ObfuscationHelpers {
             field.setAccessible(true);
             field.set(null, potionTypes);
         } catch (NoSuchFieldException | SecurityException | IllegalAccessException | IllegalArgumentException e) {
-            e.printStackTrace();
+            OKCore.okLog(Level.ERROR, "Failed to update Potion.potionTypes", e);
         }
     }
 

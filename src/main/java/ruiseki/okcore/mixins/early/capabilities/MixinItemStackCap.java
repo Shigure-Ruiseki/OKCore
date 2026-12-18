@@ -26,6 +26,7 @@ import ruiseki.okcore.event.OKEventFactory;
 import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.item.IItemStackCap;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(ItemStack.class)
 public abstract class MixinItemStackCap implements ICapabilitySerializable, ICapabilityInternal, IItemStackCap {
 

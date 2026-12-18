@@ -172,6 +172,7 @@ public class GuiNumberField extends GuiTextFieldExtended {
         return ret;
     }
 
+    @SuppressWarnings("EmptyCatch") // Invalid intermediate text is expected while editing the numeric field.
     protected void updateArrowsState() {
         if (this.arrows && this.isEnabled) {
             arrowDown.active = true;
@@ -184,7 +185,7 @@ public class GuiNumberField extends GuiTextFieldExtended {
                     arrowUp.active = false;
                 }
             } catch (NumberFormatException e) {
-
+                // The field may temporarily contain an incomplete number while the user is editing it.
             }
         }
     }

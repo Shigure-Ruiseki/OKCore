@@ -21,6 +21,7 @@ import ruiseki.okcore.capabilities.ICapabilitySerializable;
 import ruiseki.okcore.datastructure.LazyOptional;
 import ruiseki.okcore.event.OKEventFactory;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(Entity.class)
 public abstract class MixinEntityCap implements ICapabilitySerializable, ICapabilityInternal {
 

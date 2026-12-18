@@ -9,8 +9,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import ruiseki.okcore.datastructure.BlockPos;
-
 /**
  * WorldGenerator for trees.
  *
@@ -32,7 +30,6 @@ public abstract class WorldGeneratorTree extends WorldGenerator {
     public boolean generate(World world, Random rand, int x, int retries, int z) {
         for (int c = 0; c < retries; c++) {
             int y = world.getActualHeight() - 1;
-            BlockPos loopPos = new BlockPos(x, y, z);
             while (world.isAirBlock(x, y, z) && y > 0) {
                 y--;
             }

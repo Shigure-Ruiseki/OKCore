@@ -1,6 +1,7 @@
 package ruiseki.okcore.ingredient.collection;
 
 import java.util.Collection;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -13,7 +14,6 @@ import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 
 import ruiseki.commoncapabilities.api.ingredient.IngredientComponent;
@@ -29,16 +29,17 @@ import ruiseki.commoncapabilities.api.ingredient.IngredientComponentCategoryType
  * @param <M> The matching condition parameter.
  * @param <V> The type of mapped values.
  */
+@SuppressWarnings("IdentityHashMapUsage") // Category keys are intentionally compared by identity.
 public class IngredientMapMultiClassified<T, M, V> extends IngredientMapAdapter<T, M, V>
     implements IIngredientMapMutable<T, M, V>,
     IIngredientCollectionLikeMultiClassifiedTrait<T, M, Map.Entry<T, V>, IngredientMapSingleClassified<T, M, V, ?>> {
 
-    private final Map<IngredientComponentCategoryType<T, M, ?>, IngredientMapSingleClassified<T, M, V, ?>> classifiedMaps;
+    private final IdentityHashMap<IngredientComponentCategoryType<T, M, ?>, IngredientMapSingleClassified<T, M, V, ?>> classifiedMaps;
 
     public IngredientMapMultiClassified(IngredientComponent<T, M> component,
         Supplier<IIngredientMapMutable<T, M, V>> mapCreator) {
         super(component);
-        this.classifiedMaps = Maps.newIdentityHashMap();
+        this.classifiedMaps = new IdentityHashMap<>();
         for (IngredientComponentCategoryType<T, M, ?> categoryType : component.getCategoryTypes()) {
             this.classifiedMaps
                 .put(categoryType, new IngredientMapSingleClassified<>(component, mapCreator, categoryType));

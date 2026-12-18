@@ -23,6 +23,7 @@ import ruiseki.okcore.client.gui.IGuiEventListener;
 import ruiseki.okcore.client.gui.container.GuiScreenExtended;
 
 @SideOnly(Side.CLIENT)
+@SuppressWarnings("HidingField") // These dimensions describe the list viewport, not the containing screen.
 public abstract class GuiSelectionList<E extends GuiSelectionList.Entry<E>> extends GuiScreenExtended {
 
     protected static final ResourceLocation OPTIONS_BACKGROUND = new ResourceLocation(

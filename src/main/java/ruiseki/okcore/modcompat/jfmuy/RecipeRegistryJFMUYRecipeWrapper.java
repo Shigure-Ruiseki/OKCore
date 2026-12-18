@@ -22,6 +22,7 @@ import ruiseki.okcore.recipe.IRecipeType;
  */
 public abstract class RecipeRegistryJFMUYRecipeWrapper<C extends IInventory, R extends IRecipeOK<C>, J extends RecipeRegistryJFMUYRecipeWrapper<C, R, J>> {
 
+    @SuppressWarnings("IdentityHashMapUsage")
     private static final Map<IRecipeOK<?>, RecipeRegistryJFMUYRecipeWrapper<?, ?, ?>> RECIPE_WRAPPERS = Maps
         .newIdentityHashMap();
 

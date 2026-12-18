@@ -13,6 +13,7 @@ import ruiseki.okcore.entity.cooldown.ICooldownHandler;
 import ruiseki.okcore.entity.cooldown.ItemCooldowns;
 import ruiseki.okcore.entity.cooldown.ItemCooldownsServer;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(EntityPlayer.class)
 public abstract class MixinEntityPlayer implements ICooldownHandler {
 
@@ -29,10 +30,11 @@ public abstract class MixinEntityPlayer implements ICooldownHandler {
     @Unique
     private ItemCooldowns okcore$createItemCooldowns() {
         if ((Object) this instanceof EntityPlayerMP) {
-            return this.okcore$itemCooldowm = new ItemCooldownsServer((EntityPlayerMP) (Object) this);
+            this.okcore$itemCooldowm = new ItemCooldownsServer((EntityPlayerMP) (Object) this);
         } else {
-            return this.okcore$itemCooldowm = new ItemCooldowns();
+            this.okcore$itemCooldowm = new ItemCooldowns();
         }
+        return this.okcore$itemCooldowm;
     }
 
     @Override

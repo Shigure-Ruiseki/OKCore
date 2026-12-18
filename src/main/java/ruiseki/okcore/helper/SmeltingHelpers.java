@@ -45,8 +45,12 @@ public class SmeltingHelpers {
             Ingredient ingredient = Ingredient.of(input);
             float experience = getExperience(furnace, output);
 
-            FurnaceRecipe recipe = new FurnaceRecipe(id, ingredient, output, experience, DEFAULT_COOKING_TIME)
-                .setVanilla(true);
+            FurnaceRecipe recipe = (FurnaceRecipe) new FurnaceRecipe(
+                id,
+                ingredient,
+                output,
+                experience,
+                DEFAULT_COOKING_TIME).setVanilla(true);
 
             event.addRecipe(recipe);
         }

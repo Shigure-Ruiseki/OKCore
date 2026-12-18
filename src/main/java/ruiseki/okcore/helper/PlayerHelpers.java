@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.inventory.Container;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.network.NetworkManager;
@@ -56,7 +55,7 @@ public class PlayerHelpers {
         openGui(player, containerSupplier, buf -> buf.writeBlockPos(pos));
     }
 
-    public static <T extends Container> void openGui(EntityPlayerMP player, IGuiConstructor containerSupplier,
+    public static void openGui(EntityPlayerMP player, IGuiConstructor containerSupplier,
         Consumer<ExtendedBuffer> extraDataWriter) {
         if (player.worldObj.isRemote) return;
 
@@ -198,6 +197,7 @@ public class PlayerHelpers {
         return new GameProfile(uuid, name);
     }
 
+    @SuppressWarnings("EmptyCatch") // The fake player's network handler is optional in this headless context.
     public static WeakReference<FakePlayer> initFakePlayer(WorldServer ws, UUID uname, String blockName) {
         GameProfile breakerProfile = new GameProfile(uname, Reference.MOD_ID + ".fake_player." + blockName);
         WeakReference<FakePlayer> fakePlayer;

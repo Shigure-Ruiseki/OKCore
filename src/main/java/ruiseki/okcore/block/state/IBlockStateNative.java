@@ -39,7 +39,7 @@ public interface IBlockStateNative {
     /// external block data, such as when a block is placed, replaced, or restored
     /// from a network update.</p>
     ///
-    /// <p>The default implementation starts with {@link #getDefaultState()} and
+    /// <p>The default implementation starts with {@link #okcore$getDefaultState()} and
     /// initializes the {@link MetaProperty} with the supplied metadata.</p>
     ///
     /// <p>Override this method to initialize additional properties or customize
@@ -56,12 +56,12 @@ public interface IBlockStateNative {
     /// Updates or migrates the block state when the block instance changes but
     /// both block instances represent the same logical block.
     ///
-    /// This method is called when [isSameBlock] returns true. It allows the
+    /// This method is called when {@link #okcore$isSameBlock(Block)} returns true. It allows the
     /// existing state to be transferred from the old block to the new block
     /// instead of discarding it and creating a completely new state.
     ///
-    /// Use [IBlockState#getValue] to read properties from the old state, then use
-    /// [getDefaultState] and [IBlockState#withProperty] to construct a state
+    /// Use {@link IBlockState} to read properties from the old state, then use
+    /// {@link #okcore$getDefaultState()} and {@link IBlockState} to construct a state
     /// compatible with the new block.
     ///
     /// Example:
@@ -69,7 +69,7 @@ public interface IBlockStateNative {
     /// compatible properties from the old furnace state to the new furnace state.
     ///
     /// ```java
-    /// IBlockState newState = ((IBlockStateNative) newBlock).getDefaultState();
+    /// IBlockState newState = ((IBlockStateNative) newBlock).okcore$getDefaultState();
     ///
     /// newState = newState
     /// .withProperty(CUSTOM_PROPERTY, state.getValue(CUSTOM_PROPERTY))
@@ -87,8 +87,8 @@ public interface IBlockStateNative {
     /// @param newMeta the requested metadata of the incoming block
     /// @return the migrated state, or null to preserve the existing state
     ///
-    /// @see isSameBlock
-    /// @see getInitialState
+    /// @see #okcore$isSameBlock(Block)
+    /// @see #okcore$getInitialState(Block, int)
     default IBlockState okcore$onBlockChanged(IBlockState state, Block oldBlock, Block newBlock, int oldMeta,
         int newMeta) {
         return state.withProperty(MetaProperty.INSTANCE, newMeta);

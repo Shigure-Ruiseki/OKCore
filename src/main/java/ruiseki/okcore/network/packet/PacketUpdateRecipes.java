@@ -41,7 +41,9 @@ public class PacketUpdateRecipes extends PacketCodec {
                 if (recipe != null) {
                     this.recipes.add(recipe);
                 }
-            } catch (IOException ignored) {}
+            } catch (IOException e) {
+                // Failed to decode recipe, skip it
+            }
         }
     }
 
@@ -99,6 +101,8 @@ public class PacketUpdateRecipes extends PacketCodec {
         buffer.writeResourceLocation(recipe.getId());
         try {
             serializer.toNetwork(buffer, recipe);
-        } catch (IOException ignore) {}
+        } catch (IOException e) {
+            // Failed to serialize recipe, skip it
+        }
     }
 }

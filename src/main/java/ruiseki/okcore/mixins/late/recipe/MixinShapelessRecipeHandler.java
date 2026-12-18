@@ -22,6 +22,7 @@ import ruiseki.okcore.recipe.ingredient.Ingredient;
 import ruiseki.okcore.recipe.type.crafting.shapless.ShapelessRecipe;
 
 @Mixin(value = ShapelessRecipeHandler.class, remap = false)
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 public abstract class MixinShapelessRecipeHandler extends TemplateRecipeHandler {
 
     @Inject(method = "loadCraftingRecipes(Ljava/lang/String;[Ljava/lang/Object;)V", at = @At("HEAD"))

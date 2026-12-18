@@ -29,6 +29,7 @@ public class KeyboardInputEvent extends GuiScreenEvent {
      * to intercept key events before fallback post-processing.
      */
     @Cancelable
+    @SuppressWarnings("JavaLangClash") // Process is the established event subtype name.
     public static class Process extends KeyboardInputEvent {
 
         public Process(GuiScreen gui) {

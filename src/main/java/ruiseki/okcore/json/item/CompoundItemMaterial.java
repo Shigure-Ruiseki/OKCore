@@ -95,9 +95,10 @@ public class CompoundItemMaterial extends IngredientMaterial {
         }
     }
 
+    @SuppressWarnings("EmptyCatch") // A malformed tag entry is skipped; other materials remain usable.
     public List<ItemStack> toStacks() {
         if (this.isEmpty()) {
-            return Collections.emptyList();
+            return new ArrayList<>();
         }
 
         List<ItemStack> displayStacks = new ArrayList<>();
@@ -127,7 +128,9 @@ public class CompoundItemMaterial extends IngredientMaterial {
                                 displayStacks.add(copy);
                             }
                         }
-                    } catch (Throwable ignored) {}
+                    } catch (RuntimeException ignored) {
+                        // Invalid tag identifiers are skipped so one malformed material does not break the recipe view.
+                    }
                 } else {
                     List<ItemStack> ores = OreDictionary.getOres(tagStr);
                     if (ores != null) {
@@ -187,6 +190,7 @@ public class CompoundItemMaterial extends IngredientMaterial {
     }
 
     @Override
+    @SuppressWarnings("EqualsGetClass") // Material equality is restricted to the same concrete material type.
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;

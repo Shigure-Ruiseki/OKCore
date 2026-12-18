@@ -60,7 +60,8 @@ public abstract class AbstractJsonStreamReader<T> {
     /**
      * Gets an element by its identifier (name or ID) from the index.
      */
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({ "unchecked", "TypeParameterUnusedInFormals" }) // Typed convenience accessor over a
+                                                                       // heterogeneous index.
     public <E> E get(String identifier) {
         return (E) index.get(identifier);
     }

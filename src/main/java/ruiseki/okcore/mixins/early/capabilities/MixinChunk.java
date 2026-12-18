@@ -19,6 +19,7 @@ import ruiseki.okcore.capabilities.ICapabilityProvider;
 import ruiseki.okcore.datastructure.LazyOptional;
 import ruiseki.okcore.event.OKEventFactory;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(Chunk.class)
 public abstract class MixinChunk implements ICapabilityProvider, ICapabilityInternal {
 

@@ -187,7 +187,7 @@ public class DatapackManager implements DataManager {
         private final String type;
         private final Predicate<ResourceLocation> filter;
 
-        public CompositeResourceMap(List<Datapack> packs, String type, Predicate<ResourceLocation> filter) {
+        CompositeResourceMap(List<Datapack> packs, String type, Predicate<ResourceLocation> filter) {
             this.packs = packs;
             this.type = type;
             this.filter = filter;

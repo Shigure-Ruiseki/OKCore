@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.helper.CapabilityHelpers;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(AnvilChunkLoader.class)
 public abstract class MixinAnvilChunkLoader {
 

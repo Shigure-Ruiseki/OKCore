@@ -18,6 +18,7 @@ import ruiseki.okcore.network.packet.PacketUpdateTags;
 import ruiseki.okcore.recipe.RecipeManager;
 import ruiseki.okcore.tag.TagManager;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(ServerConfigurationManager.class)
 public class MixinServerConfigurationManager {
 

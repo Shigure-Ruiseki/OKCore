@@ -33,7 +33,7 @@ public class TagHelpers {
     }
 
     public static List<ItemStack> toItemStacks(TagKey<Item> tagKey) {
-        if (tagKey == null) return Collections.emptyList();
+        if (tagKey == null) return new ArrayList<>();
         List<ItemStack> result = new ArrayList<>();
         for (long packed : getManager().getPackedMembers(tagKey)) {
             Item item = getItemFromLong(packed);
@@ -45,7 +45,7 @@ public class TagHelpers {
     }
 
     public static List<BlockStack> toBlockStacks(TagKey<Block> tagKey) {
-        if (tagKey == null) return Collections.emptyList();
+        if (tagKey == null) return new ArrayList<>();
         List<BlockStack> result = new ArrayList<>();
         for (long packed : getManager().getPackedMembers(tagKey)) {
             Block block = getBlockFromLong(packed);
@@ -219,10 +219,6 @@ public class TagHelpers {
 
     private static boolean matches(IUniqueIndex obj, int meta, long compareTo) {
         return pack(obj, meta) == compareTo;
-    }
-
-    private static boolean matchesObj(IUniqueIndex obj, long compareTo) {
-        return obj.okcore$getUniqueID() == (int) compareTo;
     }
 
     public static boolean matchesMeta(int meta, long compareTo) {

@@ -10,6 +10,8 @@ import net.minecraftforge.client.MinecraftForgeClient;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.gtnewhorizon.gtnhlib.api.IBlockModelProvider;
+import com.gtnewhorizon.gtnhlib.client.model.BakedModelQuadContext;
 import com.gtnewhorizon.gtnhlib.client.model.baked.BakedModel;
 import com.gtnewhorizon.gtnhlib.client.model.loading.ResourceLoc;
 import com.gtnewhorizon.gtnhlib.client.model.unbaked.JSONModel;
@@ -30,6 +32,7 @@ import ruiseki.okcore.client.model.state.StateDeserializer;
 import ruiseki.okcore.client.model.unbaked.BuiltinModelDeserializer;
 import ruiseki.okcore.client.model.unbaked.ItemLayerModel;
 import ruiseki.okcore.event.resource.ResourceEvent;
+import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.Helpers;
 import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.item.IItemModelInfo;
@@ -38,18 +41,32 @@ public class ModelRegistry {
 
     public static ModelRegistry INSTANCE = new ModelRegistry();
 
-    public static BakedModel getBakedModel(IBlockState state) {
-        if (state == null) return MISSING_MODEL.bake();
-        return BLOCKSTATE_MODEL_CACHE.get(state);
+    public static BakedModel getBlockModel(BakedModelQuadContext context) {
+        if (context.getBlockState()
+            .getBlock() instanceof IBlockModelProvider provider) return provider.getModel(context);
+        IBlockState state = BlockStateHelpers.getBlockState(context);
+        if (state != null) return getBakedModel(state);
+        return MISSING_MODEL.bake();
+    }
+
+    public static BakedModel getStackModel(ItemModelContext context) {
+        if (ItemHelpers.isEmpty(context.getStack())) return MISSING_MODEL.bake();
+        Item item = ItemHelpers.getItem(context.getStack());
+        if (item instanceof IItemModelInfo info) return info.getModel(context);
+        return MISSING_MODEL.bake();
     }
 
     public static BakedModel getBakedModel(ItemModelContext context) {
         if (ItemHelpers.isEmpty(context.getStack())) return MISSING_MODEL.bake();
         Item item = ItemHelpers.getItem(context.getStack());
-        if (item instanceof IItemModelInfo info) return info.getModel(context);
         IDefinitionList list = getDefinitionList(item);
         return list.selectModel(context)
             .bake();
+    }
+
+    public static BakedModel getBakedModel(IBlockState state) {
+        if (state == null) return MISSING_MODEL.bake();
+        return BLOCKSTATE_MODEL_CACHE.get(state);
     }
 
     public static JSONModel getJSONModel(ResourceLoc.ModelLoc loc) {

@@ -75,7 +75,7 @@ public class ItemModelRenderer implements IItemRenderer {
         try {
             createContext(itemContext, type, stack, data);
 
-            BakedModel model = ModelRegistry.getBakedModel(this.itemContext);
+            BakedModel model = ModelRegistry.getStackModel(this.itemContext);
             final Tessellator tessellator = TessellatorManager.get();
             RenderHelpers.bindTexture(TextureMap.locationBlocksTexture);
 

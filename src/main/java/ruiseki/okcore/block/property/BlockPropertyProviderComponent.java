@@ -12,8 +12,6 @@ import net.minecraft.item.ItemBlock;
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait;
 import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry;
 
-import ruiseki.okcore.block.state.property.IProperty;
-
 /**
  * Legacy reflection-based property registration component.
  *

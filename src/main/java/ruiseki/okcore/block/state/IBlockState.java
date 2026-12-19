@@ -69,5 +69,5 @@ public interface IBlockState {
 
     NBTTagCompound serialize();
 
-    IBlockState deserialize(NBTTagCompound nbt);
+    IBlockState deserialize(@Nullable NBTTagCompound nbt);
 }

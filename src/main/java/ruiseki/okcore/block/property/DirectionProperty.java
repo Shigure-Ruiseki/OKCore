@@ -9,6 +9,7 @@ import ruiseki.okcore.block.IBlockDirection;
 import ruiseki.okcore.helper.TileHelpers;
 import ruiseki.okcore.tileentity.TileEntityOK;
 
+@Deprecated
 public interface DirectionProperty extends IEnumProperty<ForgeDirection> {
 
     @Override

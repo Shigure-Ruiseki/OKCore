@@ -20,6 +20,7 @@ import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty;
 import cpw.mods.fml.common.registry.GameRegistry;
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.block.BlockTile;
+import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockStateNative;
 import ruiseki.okcore.block.state.property.IListedProperty;
@@ -172,6 +173,10 @@ public class BlockAction extends ConfigurableTypeAction<BlockConfig, Block> {
                     BlockStateHelpers.registerGTNHProperty(container.getBlock(), blockProperty);
                 }
             }
+        }
+
+        if (block instanceof IBlockPropertyProvider provider) {
+            provider.registerProperties();
         }
 
         if (eConfig.getOreDictionaryId() != null) {

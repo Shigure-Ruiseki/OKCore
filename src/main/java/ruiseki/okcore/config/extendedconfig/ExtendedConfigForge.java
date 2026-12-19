@@ -33,6 +33,7 @@ public abstract class ExtendedConfigForge<C extends ExtendedConfig<C, I>, I> ext
     /**
      * @return The registry in which this should be registered.
      */
+    @Override
     public abstract IForgeRegistry<? super I> getRegistry();
 
     public ResourceKey<I> getResourceKey() {

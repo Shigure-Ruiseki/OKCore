@@ -68,17 +68,11 @@ public final class TooltipBuilder {
 
             for (TooltipElement element : this.elements) {
                 switch (element.type) {
-                    case TEXT:
-                        result.add((String) element.value);
-                        break;
-                    case NEW_LINE:
-                        result.add("");
-                        break;
-                    default:
-                        break;
+                    case TEXT -> result.add((String) element.value);
+                    case NEW_LINE -> result.add("");
+                    default -> {}
                 }
             }
-
             return result;
         }
     }

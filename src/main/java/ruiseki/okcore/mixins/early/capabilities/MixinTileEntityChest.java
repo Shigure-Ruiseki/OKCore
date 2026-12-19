@@ -6,8 +6,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
-import org.spongepowered.asm.mixin.Implements;
-import org.spongepowered.asm.mixin.Interface;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,13 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import ruiseki.okcore.capabilities.Capability;
 import ruiseki.okcore.capabilities.CapabilityCache;
-import ruiseki.okcore.capabilities.ICapabilitySerializable;
 import ruiseki.okcore.datastructure.LazyOptional;
 import ruiseki.okcore.item.capability.wrapper.ChestHandlerResolver;
 
 @NotNullByDefault
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(TileEntityChest.class)
-@Implements(@Interface(iface = ICapabilitySerializable.class, prefix = "okcorecap$"))
 public abstract class MixinTileEntityChest extends MixinTileEntity {
 
     @Unique
@@ -35,12 +32,12 @@ public abstract class MixinTileEntityChest extends MixinTileEntity {
     }
 
     @Override
-    public <T> LazyOptional<T> okcorecap$getCapability(Capability<T> capability, @Nullable ForgeDirection facing) {
+    public <T> LazyOptional<T> okcore$getCapability(Capability<T> capability, @Nullable ForgeDirection facing) {
         LazyOptional<T> result = okcore$cache.getCapability(capability, facing);
         if (result.isPresent()) {
             return result;
         }
-        return super.okcorecap$getCapability(capability, facing);
+        return super.okcore$getCapability(capability, facing);
     }
 
     @Inject(method = "invalidate", at = @At("RETURN"))
@@ -48,11 +45,13 @@ public abstract class MixinTileEntityChest extends MixinTileEntity {
         okcore$cache.invalidateAll();
     }
 
-    public NBTTagCompound okcorecap$serializeNBT() {
-        return super.okcorecap$serializeNBT();
+    @Override
+    public NBTTagCompound serializeNBT() {
+        return super.serializeNBT();
     }
 
-    public void okcorecap$deserializeNBT(NBTTagCompound tag) {
-        super.okcorecap$deserializeNBT(tag);
+    @Override
+    public void deserializeNBT(NBTTagCompound tag) {
+        super.deserializeNBT(tag);
     }
 }

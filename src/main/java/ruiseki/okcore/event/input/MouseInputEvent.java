@@ -29,6 +29,7 @@ public class MouseInputEvent extends GuiScreenEvent {
      * to intercept mouse events before fallback post-processing.
      */
     @Cancelable
+    @SuppressWarnings("JavaLangClash") // Process is the established event subtype name.
     public static class Process extends MouseInputEvent {
 
         public Process(GuiScreen gui) {

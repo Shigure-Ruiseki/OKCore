@@ -17,6 +17,10 @@ import cpw.mods.fml.relauncher.SideOnly;
 import lombok.experimental.Delegate;
 import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
 import ruiseki.okcore.block.property.IBlockPropertyProvider;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.IBlockStateNative;
+import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 import ruiseki.okcore.item.IInformationProvider;
 import ruiseki.okcore.world.gen.WorldGeneratorTree;
 
@@ -26,8 +30,11 @@ public class BlockSaplingBase extends BlockSapling
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 
+    private final BlockStateContainer stateContainer;
+    private IBlockState defaultBlockState;
+
     @SideOnly(Side.CLIENT)
-    private IIcon blockIcon;
+    private IIcon saplingIcon;
 
     private WorldGeneratorTree treeGenerator;
 
@@ -39,6 +46,31 @@ public class BlockSaplingBase extends BlockSapling
     public BlockSaplingBase(WorldGeneratorTree treeGenerator) {
         this.treeGenerator = treeGenerator;
         setStepSound(soundTypeGrass);
+
+        BlockStateContainer.Builder builder = new BlockStateContainer.Builder(this);
+        this.okcore$createBlockStateDefinition(builder);
+        this.stateContainer = builder.build();
+        this.okcore$registerDefaultState(this.stateContainer.getBaseState());
+    }
+
+    @Override
+    public void okcore$createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        builder.add(MetaProperty.INSTANCE);
+    }
+
+    @Override
+    public BlockStateContainer okcore$getStateContainer() {
+        return this.stateContainer;
+    }
+
+    @Override
+    public void okcore$registerDefaultState(IBlockState state) {
+        this.defaultBlockState = state;
+    }
+
+    @Override
+    public IBlockState okcore$getDefaultState() {
+        return defaultBlockState;
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
@@ -69,12 +101,12 @@ public class BlockSaplingBase extends BlockSapling
     @Override
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister reg) {
-        this.blockIcon = reg.registerIcon(this.getTextureName());
+        this.saplingIcon = reg.registerIcon(this.getTextureName());
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
-        return this.blockIcon;
+        return this.saplingIcon;
     }
 }

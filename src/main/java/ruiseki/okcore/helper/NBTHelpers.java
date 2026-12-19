@@ -13,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ResourceLocation;
 
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.datastructure.StringRepresentable;
@@ -49,10 +50,10 @@ public class NBTHelpers {
 
         if (!parentKey.isEmpty()) {
             NBTBase parentTag = tag.getTag(parentKey);
-            if (!(parentTag instanceof NBTTagCompound)) {
+            if (!(parentTag instanceof NBTTagCompound nBTTagCompound)) {
                 return Optional.empty();
             }
-            tag = (NBTTagCompound) parentTag;
+            tag = nBTTagCompound;
         }
 
         return getTagValue(tag, key, getValue);
@@ -64,6 +65,10 @@ public class NBTHelpers {
 
     public static Optional<NBTTagCompound> getCompoundTag(NBTTagCompound tag, String key) {
         return getTagValue(tag, key, NBTTagCompound::getCompoundTag);
+    }
+
+    public static Optional<ResourceLocation> getLocation(NBTTagCompound tag, String key) {
+        return getTagValue(tag, key, (nbtTagCompound, s) -> new ResourceLocation(nbtTagCompound.getString(s)));
     }
 
     public static <T> Optional<T> getTagValue(NBTTagCompound tag, String key,
@@ -170,6 +175,15 @@ public class NBTHelpers {
 
     public static NBTTagCompound setBoolean(NBTTagCompound tag, String key, boolean value) {
         tag.setBoolean(key, value);
+        return tag;
+    }
+
+    public static void setLocation(ItemStack stack, String key, ResourceLocation value) {
+        setLocation(getOrCreateTag(stack), key, value);
+    }
+
+    public static NBTTagCompound setLocation(NBTTagCompound tag, String key, ResourceLocation value) {
+        tag.setString(key, value.toString());
         return tag;
     }
 
@@ -343,12 +357,12 @@ public class NBTHelpers {
         }
 
         NBTBase base = root.getTag(key);
-        if (!(base instanceof NBTTagCompound)) {
+        if (!(base instanceof NBTTagCompound nBTTagCompound)) {
             NBTTagCompound child = new NBTTagCompound();
             root.setTag(key, child);
             return child;
         }
 
-        return (NBTTagCompound) base;
+        return nBTTagCompound;
     }
 }

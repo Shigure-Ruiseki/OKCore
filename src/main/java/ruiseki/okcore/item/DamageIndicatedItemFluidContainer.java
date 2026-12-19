@@ -127,7 +127,7 @@ public abstract class DamageIndicatedItemFluidContainer extends ItemFluidContain
     }
 
     @Override
-    public ICapabilityProvider initCapabilities(@NotNull ItemStack stack, NBTTagCompound nbt) {
+    public ICapabilityProvider okcore$initCapabilities(@NotNull ItemStack stack, NBTTagCompound nbt) {
         if (ItemHelpers.isEmpty(stack)) {
             return null;
         }

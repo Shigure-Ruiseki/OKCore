@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import ruiseki.okcore.event.interaction.PlayerInteractEvent;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(Minecraft.class)
 public abstract class MixinMinecraft {
 

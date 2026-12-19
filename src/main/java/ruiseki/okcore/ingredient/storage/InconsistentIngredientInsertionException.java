@@ -38,6 +38,7 @@ public class InconsistentIngredientInsertionException extends Exception {
      * @param <T> The instance type.
      * @return The instance that could not be re-inserted and would be lost.
      */
+    @SuppressWarnings("TypeParameterUnusedInFormals") // The caller knows the component's concrete ingredient type.
     public <T> T getRemainder() {
         return (T) remainder;
     }
@@ -46,12 +47,13 @@ public class InconsistentIngredientInsertionException extends Exception {
      * @param <T> The instance type.
      * @return The instance that was successfully moved.
      */
+    @SuppressWarnings("TypeParameterUnusedInFormals") // The caller knows the component's concrete ingredient type.
     public <T> T getMovedActual() {
         return (T) movedActual;
     }
 
     @Override
-    public String toString() {
+    public String getMessage() {
         return "Source to destination movement failed "
             + "due to inconsistent insertion behaviour by destination in simulation "
             + "and non-simulation: "

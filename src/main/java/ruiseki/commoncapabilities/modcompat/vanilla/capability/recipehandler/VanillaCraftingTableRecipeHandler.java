@@ -80,8 +80,8 @@ public class VanillaCraftingTableRecipeHandler implements IRecipeHandler {
     public static List<IPrototypedIngredient<ItemStack, Integer>> getPrototypesFromObject(@Nullable Object ingredient) {
         List<IPrototypedIngredient<ItemStack, Integer>> prototypes = Lists.newArrayList();
 
-        if (ingredient instanceof ItemStack) {
-            ItemStack stack = (ItemStack) ingredient;
+        if (ingredient instanceof ItemStack stack) {
+
             if (stack != null) {
                 int matchFlags = stack.getItemDamage() == OreDictionary.WILDCARD_VALUE ? ItemMatch.ITEM
                     : ItemMatch.ITEM | ItemMatch.DAMAGE;

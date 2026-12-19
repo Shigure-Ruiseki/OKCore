@@ -19,6 +19,7 @@ import ruiseki.okcore.helper.PacketHelpers;
 import ruiseki.okcore.item.IItemSharedTag;
 
 @Mixin(PacketBuffer.class)
+@SuppressWarnings("UnusedMethod")
 public abstract class MixinPacketBuffer {
 
     @WrapOperation(

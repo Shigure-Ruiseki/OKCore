@@ -67,8 +67,8 @@ public class PacketUseEntityAt extends PacketCodec {
         }
         InteractionResult result = OKHooks.onInteractEntityAt(player, entity, location);
         if (result != null) return;
-        if (entity instanceof IEntityInteractAt) {
-            ((IEntityInteractAt) entity).interactAt(player, location);
+        if (entity instanceof IEntityInteractAt iEntityInteractAt) {
+            iEntityInteractAt.interactAt(player, location);
         }
     }
 }

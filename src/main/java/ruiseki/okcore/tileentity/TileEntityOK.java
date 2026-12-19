@@ -49,7 +49,7 @@ public abstract class TileEntityOK extends TileEntity implements INBTProvider, I
     public TileEntityOK() {
         this.sendUpdateBackoff = (int) Math.round(Math.random() * getUpdateBackoffTicks());
         this.ticking = this instanceof ITickingTile;
-        if (this instanceof ICapabilityInternal internal) this.capabilities = internal.getCapabilities();
+        if (this instanceof ICapabilityInternal internal) this.capabilities = internal.okcore$getCapabilities();
     }
 
     /**
@@ -309,14 +309,15 @@ public abstract class TileEntityOK extends TileEntity implements INBTProvider, I
     }
 
     @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability,
+    public @NotNull <T> LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
         @Nullable ForgeDirection facing) {
         if (capabilityCache.isCapabilityDisabled(capability, facing)) {
             return LazyOptional.empty();
         } else if (capabilityCache.canResolve(capability)) {
             return capabilityCache.getCapability(capability, facing);
         }
-        return this.capabilities == null ? LazyOptional.empty() : this.capabilities.getCapability(capability, facing);
+        return this.capabilities == null ? LazyOptional.empty()
+            : this.capabilities.okcore$getCapability(capability, facing);
     }
 
     public interface ITickingTile {

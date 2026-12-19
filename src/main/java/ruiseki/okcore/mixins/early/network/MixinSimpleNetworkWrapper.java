@@ -2,10 +2,7 @@ package ruiseki.okcore.mixins.early.network;
 
 import java.lang.reflect.Method;
 
-import net.minecraft.network.INetHandler;
-
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 
 import cpw.mods.fml.common.network.FMLEmbeddedChannel;
@@ -39,12 +36,11 @@ public abstract class MixinSimpleNetworkWrapper {
 
     /**
      * @author miozune
-     * @reason Allow registering more than one handler of the same type. Backported from 1.12
+     * @implNote Injected by Forge's network handler registration.
      */
-    @Overwrite(remap = false)
-    private <REQ extends IMessage, REPLY extends IMessage, NH extends INetHandler> void addServerHandlerAfter(
-        FMLEmbeddedChannel channel, String type, IMessageHandler<? super REQ, ? extends REPLY> messageHandler,
-        Class<REQ> requestType) {
+    @SuppressWarnings("UnusedMethod")
+    private <REQ extends IMessage, REPLY extends IMessage> void addServerHandlerAfter(FMLEmbeddedChannel channel,
+        String type, IMessageHandler<? super REQ, ? extends REPLY> messageHandler, Class<REQ> requestType) {
         SimpleChannelHandlerWrapper<REQ, REPLY> handler = getHandlerWrapper(messageHandler, Side.SERVER, requestType);
         channel.pipeline()
             .addAfter(type, generateName(channel.pipeline(), handler), handler);
@@ -52,12 +48,11 @@ public abstract class MixinSimpleNetworkWrapper {
 
     /**
      * @author miozune
-     * @reason Allow registering more than one handler of the same type. Backported from 1.12
+     * @implNote Injected by Forge's network handler registration.
      */
-    @Overwrite(remap = false)
-    private <REQ extends IMessage, REPLY extends IMessage, NH extends INetHandler> void addClientHandlerAfter(
-        FMLEmbeddedChannel channel, String type, IMessageHandler<? super REQ, ? extends REPLY> messageHandler,
-        Class<REQ> requestType) {
+    @SuppressWarnings("UnusedMethod")
+    private <REQ extends IMessage, REPLY extends IMessage> void addClientHandlerAfter(FMLEmbeddedChannel channel,
+        String type, IMessageHandler<? super REQ, ? extends REPLY> messageHandler, Class<REQ> requestType) {
         SimpleChannelHandlerWrapper<REQ, REPLY> handler = getHandlerWrapper(messageHandler, Side.CLIENT, requestType);
         channel.pipeline()
             .addAfter(type, generateName(channel.pipeline(), handler), handler);

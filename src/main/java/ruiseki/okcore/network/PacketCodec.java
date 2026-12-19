@@ -516,11 +516,7 @@ public abstract class PacketCodec extends PacketBase {
 
             @Override
             public Object decode(ExtendedBuffer input) {
-                try {
-                    return input.readFluidStack();
-                } catch (IOException ioexception) {
-                    throw new EncoderException(ioexception);
-                }
+                return input.readFluidStack();
             }
         });
 
@@ -819,11 +815,11 @@ public abstract class PacketCodec extends PacketBase {
     @Override
     public void encode(final ExtendedBuffer output) {
         loopCodecFields((field, action) -> {
-            Object object = null;
+            Object object;
             try {
                 object = field.get(PacketCodec.this);
             } catch (IllegalArgumentException | IllegalAccessException e) {
-                e.printStackTrace();
+                throw new IllegalStateException("Failed to read packet field: " + field.getName(), e);
             }
             action.encode(object, output);
         });
@@ -836,7 +832,7 @@ public abstract class PacketCodec extends PacketBase {
             try {
                 field.set(PacketCodec.this, object);
             } catch (IllegalArgumentException | IllegalAccessException e) {
-                e.printStackTrace();
+                throw new IllegalStateException("Failed to write packet field: " + field.getName(), e);
             }
         });
     }

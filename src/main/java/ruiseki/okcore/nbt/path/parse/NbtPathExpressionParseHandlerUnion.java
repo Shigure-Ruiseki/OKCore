@@ -13,6 +13,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraftforge.common.util.Constants;
 
+import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 
 import ruiseki.okcore.nbt.path.INbtPathExpression;
@@ -37,8 +38,8 @@ public class NbtPathExpressionParseHandlerUnion implements INbtPathExpressionPar
             return HandleResult.INVALID;
         }
 
-        String[] contents = matcher.group(1)
-            .split(",");
+        Iterable<String> contents = Splitter.on(',')
+            .split(matcher.group(1));
 
         List<String> childNames = Lists.newArrayList();
         List<Integer> childIndexes = Lists.newArrayList();

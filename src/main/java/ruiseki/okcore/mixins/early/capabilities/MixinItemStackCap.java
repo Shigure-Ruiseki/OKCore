@@ -8,8 +8,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.spongepowered.asm.mixin.Implements;
-import org.spongepowered.asm.mixin.Interface;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,11 +26,9 @@ import ruiseki.okcore.event.OKEventFactory;
 import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.item.IItemStackCap;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(ItemStack.class)
-@Implements({ @Interface(iface = ICapabilitySerializable.class, prefix = "okcorecap$"),
-    @Interface(iface = ICapabilityInternal.class, prefix = "okcoreinternal$"),
-    @Interface(iface = IItemStackCap.class, prefix = "okcorenbtcap$") })
-public abstract class MixinItemStackCap {
+public abstract class MixinItemStackCap implements ICapabilitySerializable, ICapabilityInternal, IItemStackCap {
 
     @Unique
     private static final String OKCORE_CAPS_KEY = "OKCaps";
@@ -63,7 +59,7 @@ public abstract class MixinItemStackCap {
 
         ICapabilityProvider provider = null;
         if (item instanceof IItemCapability capItem) {
-            provider = capItem.initCapabilities(stack, this.okcore$capNBT);
+            provider = capItem.okcore$initCapabilities(stack, this.okcore$capNBT);
         }
 
         CapabilityDispatcher dispatcher = OKEventFactory
@@ -135,32 +131,37 @@ public abstract class MixinItemStackCap {
      * CAPABILITY API
      */
 
+    @Override
     @NotNull
-    public <T> LazyOptional<T> okcorecap$getCapability(@NotNull Capability<T> capability,
+    public <T> LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
         @Nullable ForgeDirection facing) {
         this.okcore$initCapabilitiesLazy();
         return this.okcore$capabilities == null ? LazyOptional.empty()
-            : this.okcore$capabilities.getCapability(capability, facing);
+            : this.okcore$capabilities.okcore$getCapability(capability, facing);
     }
 
-    public NBTTagCompound okcorecap$serializeNBT() {
+    @Override
+    public NBTTagCompound serializeNBT() {
         NBTTagCompound tag = new NBTTagCompound();
         return this.okcore$getThis()
             .writeToNBT(tag);
     }
 
-    public void okcorecap$deserializeNBT(NBTTagCompound tag) {
+    @Override
+    public void deserializeNBT(NBTTagCompound tag) {
         this.okcore$getThis()
             .readFromNBT(tag);
     }
 
-    public CapabilityDispatcher okcoreinternal$getCapabilities() {
+    @Override
+    public CapabilityDispatcher okcore$getCapabilities() {
         this.okcore$initCapabilitiesLazy();
         return this.okcore$capabilities;
     }
 
+    @Override
     @Nullable
-    public NBTTagCompound okcorenbtcap$getCapNBT() {
+    public NBTTagCompound okcore$getCapNBT() {
         return this.okcore$capNBT == null ? null : (NBTTagCompound) this.okcore$capNBT.copy();
     }
 

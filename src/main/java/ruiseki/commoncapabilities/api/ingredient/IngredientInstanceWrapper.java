@@ -3,7 +3,7 @@ package ruiseki.commoncapabilities.api.ingredient;
 /**
  * A wrapper around an ingredient component instance that properly implements the
  * {@link #equals(Object)}, {@link #hashCode()} and {@link #compareTo(Object)} methods.
- * 
+ *
  * @author rubensworks
  */
 public class IngredientInstanceWrapper<T, M> implements Comparable<IngredientInstanceWrapper<T, M>> {
@@ -25,16 +25,19 @@ public class IngredientInstanceWrapper<T, M> implements Comparable<IngredientIns
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public boolean equals(Object obj) {
-        if (!(obj instanceof IngredientInstanceWrapper)) {
+        if (!(obj instanceof IngredientInstanceWrapper<?, ?>wrapper)) {
             return false;
         }
-        IngredientInstanceWrapper wrapper = (IngredientInstanceWrapper) obj;
+
         if (wrapper.getComponent() != this.getComponent()) {
             return false;
         }
+
         Object thatInstance = wrapper.getInstance();
         IIngredientMatcher<T, M> matcher = getComponent().getMatcher();
+
         return matcher.isInstance(thatInstance) && matcher.matchesExactly(getInstance(), (T) thatInstance);
     }
 

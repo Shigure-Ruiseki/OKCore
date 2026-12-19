@@ -9,7 +9,7 @@ import ruiseki.commoncapabilities.api.ingredient.IIngredientSerializer;
 
 /**
  * Serializer for FluidStacks.
- * 
+ *
  * @author rubensworks
  */
 public class IngredientSerializerFluidStack implements IIngredientSerializer<FluidStack, Integer> {
@@ -21,10 +21,10 @@ public class IngredientSerializerFluidStack implements IIngredientSerializer<Flu
 
     @Override
     public FluidStack deserializeInstance(NBTBase tag) throws IllegalArgumentException {
-        if (!(tag instanceof NBTTagCompound)) {
+        if (!(tag instanceof NBTTagCompound tagCompound)) {
             throw new IllegalArgumentException("This deserializer only accepts NBTTagCompound");
         }
-        return FluidStack.loadFluidStackFromNBT((NBTTagCompound) tag);
+        return FluidStack.loadFluidStackFromNBT(tagCompound);
     }
 
     @Override
@@ -34,9 +34,9 @@ public class IngredientSerializerFluidStack implements IIngredientSerializer<Flu
 
     @Override
     public Integer deserializeCondition(NBTBase tag) throws IllegalArgumentException {
-        if (!(tag instanceof NBTTagInt)) {
+        if (!(tag instanceof NBTTagInt nbtTagInt)) {
             throw new IllegalArgumentException("This deserializer only accepts NBTTagInt");
         }
-        return ((NBTTagInt) tag).func_150287_d();
+        return nbtTagInt.func_150287_d();
     }
 }

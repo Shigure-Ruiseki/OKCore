@@ -43,7 +43,6 @@ public class CapabilityDispatcher implements INBTSerializable, ICapabilityProvid
         this(list, listeners, null);
     }
 
-    @SuppressWarnings("unchecked")
     public CapabilityDispatcher(Map<ResourceLocation, ICapabilityProvider> list, List<Runnable> listeners,
         @Nullable ICapabilityProvider parent) {
         List<ICapabilityProvider> lstCaps = new ArrayList<>();
@@ -51,11 +50,11 @@ public class CapabilityDispatcher implements INBTSerializable, ICapabilityProvid
         List<String> lstNames = new ArrayList<>();
         this.listeners = listeners;
 
-        if (parent != null) // Parents go first!
-        {
+        if (parent != null) {
             lstCaps.add(parent);
-            if (parent instanceof INBTSerializable) {
-                lstWriters.add((INBTSerializable) parent);
+
+            if (parent instanceof INBTSerializable serializable) {
+                lstWriters.add(serializable);
                 lstNames.add("Parent");
             }
         }
@@ -63,23 +62,24 @@ public class CapabilityDispatcher implements INBTSerializable, ICapabilityProvid
         for (Map.Entry<ResourceLocation, ICapabilityProvider> entry : list.entrySet()) {
             ICapabilityProvider prov = entry.getValue();
             lstCaps.add(prov);
-            if (prov instanceof INBTSerializable) {
-                lstWriters.add((INBTSerializable) prov);
+
+            if (prov instanceof INBTSerializable serializable) {
+                lstWriters.add(serializable);
                 lstNames.add(
                     entry.getKey()
                         .toString());
             }
         }
 
-        caps = lstCaps.toArray(new ICapabilityProvider[lstCaps.size()]);
-        writers = lstWriters.toArray(new INBTSerializable[lstWriters.size()]);
-        names = lstNames.toArray(new String[lstNames.size()]);
+        caps = lstCaps.toArray(new ICapabilityProvider[0]);
+        writers = lstWriters.toArray(new INBTSerializable[0]);
+        names = lstNames.toArray(new String[0]);
     }
 
     @Override
-    public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable ForgeDirection side) {
+    public <T> LazyOptional<T> okcore$getCapability(Capability<T> cap, @Nullable ForgeDirection side) {
         for (ICapabilityProvider c : caps) {
-            LazyOptional<T> ret = c.getCapability(cap, side);
+            LazyOptional<T> ret = c.okcore$getCapability(cap, side);
             // noinspection ConstantConditions
             if (ret == null) {
                 throw new RuntimeException(

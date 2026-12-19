@@ -7,6 +7,7 @@ import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 
 import org.apache.logging.log4j.Level;
+import org.jspecify.annotations.Nullable;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
@@ -79,12 +80,12 @@ public class ModCompatLoader implements IInitListener {
         }
     }
 
-    protected String getId(IExternalCompat compat) {
-        if (compat instanceof IModCompat) {
-            return ((IModCompat) compat).getModID();
+    protected @Nullable String getId(IExternalCompat compat) {
+        if (compat instanceof IModCompat modCompat) {
+            return modCompat.getModID();
         }
-        if (compat instanceof IApiCompat) {
-            return ((IApiCompat) compat).getApiID();
+        if (compat instanceof IApiCompat apiCompat) {
+            return apiCompat.getApiID();
         }
         return null;
     }
@@ -96,8 +97,8 @@ public class ModCompatLoader implements IInitListener {
      * @return If it should be loaded.
      */
     public boolean shouldLoadExternalCompat(IExternalCompat compat) {
-        return (compat instanceof IModCompat && shouldLoadModCompat((IModCompat) compat)
-            || (compat instanceof IApiCompat && shouldLoadApiCompat((IApiCompat) compat)));
+        return ((compat instanceof IModCompat modCompat && shouldLoadModCompat(modCompat))
+            || (compat instanceof IApiCompat apiCompat && shouldLoadApiCompat(apiCompat)));
     }
 
     /**

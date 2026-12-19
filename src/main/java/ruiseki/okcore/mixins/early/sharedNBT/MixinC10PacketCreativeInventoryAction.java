@@ -16,6 +16,7 @@ import ruiseki.okcore.helper.PacketHelpers;
 import ruiseki.okcore.item.IItemSharedTag;
 
 @Mixin(C10PacketCreativeInventoryAction.class)
+@SuppressWarnings("UnusedMethod")
 public abstract class MixinC10PacketCreativeInventoryAction {
 
     @WrapOperation(

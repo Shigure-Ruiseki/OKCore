@@ -75,8 +75,8 @@ public class RetroGenRegistry implements IRetroGenRegistry {
     private void setChunkSeed(World world, Chunk chunk) {
         // Based on RWTema's DenseOres retrogen
         random.setSeed(world.getSeed());
-        long xSeed = random.nextLong() >> 2 + 1L;
-        long zSeed = random.nextLong() >> 2 + 1L;
+        long xSeed = random.nextLong() >> (2 + 1L);
+        long zSeed = random.nextLong() >> (2 + 1L);
         long chunkSeed = (xSeed * chunk.xPosition + zSeed * chunk.zPosition) ^ world.getSeed();
         random.setSeed(chunkSeed);
     }

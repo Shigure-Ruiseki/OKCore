@@ -52,6 +52,7 @@ public interface IItemTooltip {
      * @param <T>      the concrete item tooltip type
      * @return this instance for method chaining
      */
+    @SuppressWarnings("TypeParameterUnusedInFormals")
     default <T extends IItemTooltip> T tooltipBuilder(Consumer<TooltipBuilder> consumer) {
         consumer.accept(getTooltipBuilder());
         @SuppressWarnings("unchecked")

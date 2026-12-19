@@ -6,8 +6,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.spongepowered.asm.mixin.Implements;
-import org.spongepowered.asm.mixin.Interface;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,10 +20,9 @@ import ruiseki.okcore.capabilities.ICapabilitySerializable;
 import ruiseki.okcore.datastructure.LazyOptional;
 import ruiseki.okcore.event.OKEventFactory;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(TileEntity.class)
-@Implements({ @Interface(iface = ICapabilitySerializable.class, prefix = "okcorecap$"),
-    @Interface(iface = ICapabilityInternal.class, prefix = "okcoreinternal$") })
-public abstract class MixinTileEntity {
+public abstract class MixinTileEntity implements ICapabilitySerializable, ICapabilityInternal {
 
     @Unique
     private CapabilityDispatcher okcore$capabilities;
@@ -57,30 +54,34 @@ public abstract class MixinTileEntity {
         }
     }
 
-    public <T> @NotNull LazyOptional<T> okcorecap$getCapability(@NotNull Capability<T> capability,
+    @Override
+    public <T> @NotNull LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
         @Nullable ForgeDirection facing) {
         return this.okcore$capabilities == null ? LazyOptional.empty()
-            : this.okcore$capabilities.getCapability(capability, facing);
+            : this.okcore$capabilities.okcore$getCapability(capability, facing);
     }
 
-    public NBTTagCompound okcorecap$serializeNBT() {
+    @Override
+    public NBTTagCompound serializeNBT() {
         NBTTagCompound tag = new NBTTagCompound();
         this.okcore$getThis()
             .writeToNBT(tag);
         return tag;
     }
 
-    public void okcorecap$deserializeNBT(NBTTagCompound tag) {
+    @Override
+    public void deserializeNBT(NBTTagCompound tag) {
         this.okcore$getThis()
             .readFromNBT(tag);
-    }
-
-    public CapabilityDispatcher okcoreinternal$getCapabilities() {
-        return okcore$capabilities;
     }
 
     @Unique
     private TileEntity okcore$getThis() {
         return (TileEntity) (Object) this;
+    }
+
+    @Override
+    public CapabilityDispatcher okcore$getCapabilities() {
+        return this.okcore$capabilities;
     }
 }

@@ -17,6 +17,7 @@ import ruiseki.okcore.event.input.IGuiInputHandle;
 import ruiseki.okcore.event.input.KeyboardInputEvent;
 import ruiseki.okcore.event.input.MouseInputEvent;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(GuiScreen.class)
 public abstract class MixinGuiScreen implements IGuiInputHandle {
 

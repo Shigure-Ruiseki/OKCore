@@ -26,7 +26,8 @@ public class DefaultSidedCapabilityProvider<T> implements ICapabilityProvider {
     }
 
     @Override
-    public <T2> @NotNull LazyOptional<T2> getCapability(@NotNull Capability<T2> capability, ForgeDirection facing) {
+    public <T2> @NotNull LazyOptional<T2> okcore$getCapability(@NotNull Capability<T2> capability,
+        ForgeDirection facing) {
         Pair<Capability<T>, T> value = capabilities.get(facing);
         if (value != null && Objects.requireNonNull(value.getKey(), "A registered capability is null")
             == Objects.requireNonNull(capability, "A given capability is null")) {

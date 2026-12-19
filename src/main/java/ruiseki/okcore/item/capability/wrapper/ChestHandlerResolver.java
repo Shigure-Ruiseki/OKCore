@@ -42,8 +42,8 @@ public class ChestHandlerResolver implements ICapabilityResolver {
 
         return (LazyOptional<T>) getCachedOrResolve(side == null ? ForgeDirection.UNKNOWN : side, cache, () -> {
             Block block = chest.getBlockType();
-            if (block instanceof BlockChest) {
-                IInventory inv = ((BlockChest) block)
+            if (block instanceof BlockChest blockChest) {
+                IInventory inv = blockChest
                     .func_149951_m(chest.getWorldObj(), chest.xCoord, chest.yCoord, chest.zCoord);
                 if (inv != null) {
                     return LazyOptional

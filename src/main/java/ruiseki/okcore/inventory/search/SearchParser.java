@@ -2,6 +2,9 @@ package ruiseki.okcore.inventory.search;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+
+import com.google.common.base.Splitter;
 
 public class SearchParser {
 
@@ -15,9 +18,10 @@ public class SearchParser {
 
         List<SearchNode> orNodes = new ArrayList<>();
 
-        String lowInput = trimmedInput.toLowerCase();
+        String lowInput = trimmedInput.toLowerCase(Locale.ROOT);
 
-        String[] orGroups = lowInput.split("\\|");
+        Iterable<String> orGroups = Splitter.on('|')
+            .split(lowInput);
 
         for (String group : orGroups) {
             group = group.trim();

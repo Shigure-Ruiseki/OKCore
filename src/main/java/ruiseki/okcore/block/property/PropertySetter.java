@@ -2,6 +2,7 @@ package ruiseki.okcore.block.property;
 
 import net.minecraft.world.World;
 
+@Deprecated
 @FunctionalInterface
 public interface PropertySetter<T> {
 

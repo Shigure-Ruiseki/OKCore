@@ -1,9 +1,10 @@
 package ruiseki.okcore.json;
 
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -57,9 +58,9 @@ public abstract class AbstractJsonWriter<T> {
         if (!path.isDirectory()) {
             JsonArray array = new JsonArray();
             for (Object item : collection) {
-                if (item instanceof IJsonMaterial) {
+                if (item instanceof IJsonMaterial iJsonMaterial) {
                     JsonObject json = new JsonObject();
-                    ((IJsonMaterial) item).write(json);
+                    iJsonMaterial.write(json);
                     array.add(json);
                 }
             }
@@ -86,7 +87,7 @@ public abstract class AbstractJsonWriter<T> {
     protected void writeObjectToFile(File target, Object data) throws IOException {
         File parent = target.getParentFile();
         if (parent != null && !parent.exists()) parent.mkdirs();
-        try (Writer writer = new FileWriter(target)) {
+        try (Writer writer = Files.newBufferedWriter(target.toPath(), StandardCharsets.UTF_8)) {
             gson.toJson(data, writer);
         }
     }

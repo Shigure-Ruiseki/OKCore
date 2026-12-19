@@ -11,6 +11,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 import ruiseki.okcore.event.entity.GhastTargetEvent;
 
+@SuppressWarnings("UnusedMethod")
 @Mixin(EntityGhast.class)
 public abstract class MixinEntityGhast {
 

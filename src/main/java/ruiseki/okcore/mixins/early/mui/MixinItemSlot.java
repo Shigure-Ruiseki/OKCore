@@ -14,9 +14,11 @@ import com.cleanroommc.modularui.widgets.slot.ItemSlot;
 
 import ruiseki.okcore.event.gui.SlotRenderEvent;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(ItemSlot.class)
 public abstract class MixinItemSlot implements SlotRenderEvent.ISlotRenderPosition {
 
+    @SuppressWarnings("UnusedMethod")
     @Inject(method = "draw", at = @At("HEAD"), remap = false, cancellable = true)
     private void okcore$renderPre(ModularGuiContext context, WidgetThemeEntry<?> widgetTheme, CallbackInfo ci) {
         if (MinecraftForge.EVENT_BUS.post(

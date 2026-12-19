@@ -105,11 +105,9 @@ public class ItemHandlerHelpers {
         }
 
         if (ItemHelpers.isEmpty(remainder) || remainder.stackSize != stack.stackSize) {
-            world.playSoundAtEntity(
-                player,
-                "random.pop",
-                0.2F,
-                ((world.rand.nextFloat() - world.rand.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+            float r1 = world.rand.nextFloat();
+            float r2 = world.rand.nextFloat();
+            world.playSoundAtEntity(player, "random.pop", 0.2F, ((r1 - r2) * 0.7F + 1.0F) * 2.0F);
         }
 
         if (!ItemHelpers.isEmpty(remainder) && !world.isRemote) {

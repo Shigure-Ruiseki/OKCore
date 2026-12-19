@@ -12,8 +12,6 @@ import com.google.common.collect.Maps;
  */
 public class RegistryManager {
 
-    private RegistryManager instance = null;
-
     private Map<Class<? extends IRegistry>, IRegistry> registries;
 
     /**

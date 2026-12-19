@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 
 /**
  * Abstract implementation of mixed ingredients.
- * 
+ *
  * @author rubensworks
  */
 public abstract class MixedIngredientsAdapter implements IMixedIngredients {
@@ -30,8 +30,7 @@ public abstract class MixedIngredientsAdapter implements IMixedIngredients {
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof IMixedIngredients) {
-            IMixedIngredients that = (IMixedIngredients) obj;
+        if (obj instanceof IMixedIngredients that) {
             if (MixedIngredientsAdapter.identitySetsEqual(this.getComponents(), that.getComponents())) {
                 for (IngredientComponent<?, ?> component : getComponents()) {
                     List<?> thisInstances = this.getInstances(component);
@@ -106,7 +105,7 @@ public abstract class MixedIngredientsAdapter implements IMixedIngredients {
 
     /**
      * Compare two collections with comparable elements.
-     * 
+     *
      * @param a   A first collection.
      * @param b   A second collection.
      * @param <T> The type of the elements.
@@ -130,7 +129,7 @@ public abstract class MixedIngredientsAdapter implements IMixedIngredients {
 
     /**
      * Compare two collections with a custom comparator.
-     * 
+     *
      * @param a          A first collection.
      * @param b          A second collection.
      * @param comparator The element comparator.

@@ -93,6 +93,7 @@ public class BlockMaterial extends AbstractJsonMaterial {
     }
 
     @Override
+    @SuppressWarnings("EqualsGetClass") // Material equality is restricted to the same concrete material type.
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;

@@ -47,7 +47,7 @@ public class CollidableComponent<P, B extends Block & ICollidableParent> impleme
     }
 
     private void addComponentCollisionBoxesToList(IComponent<P, B> component, World world, BlockPos pos,
-        AxisAlignedBB axisalignedbb, List<AxisAlignedBB> list, Entity collidingEntity) {
+        AxisAlignedBB axisalignedbb, List<AxisAlignedBB> list) {
         for (P position : component.getPossiblePositions()) {
             if (component.isActive(getBlock(), world, pos, position)) {
                 for (AxisAlignedBB bb : component.getBounds(getBlock(), world, pos, position)) {
@@ -63,7 +63,7 @@ public class CollidableComponent<P, B extends Block & ICollidableParent> impleme
         BlockPos pos = new BlockPos(x, y, z);
         // Add bounding boxes for all active components.
         for (IComponent<P, B> component : components) {
-            addComponentCollisionBoxesToList(component, world, pos, mask, list, collidingEntity);
+            addComponentCollisionBoxesToList(component, world, pos, mask, list);
         }
         // Reset block bounds back to full cube
         getBlock().setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
@@ -101,8 +101,8 @@ public class CollidableComponent<P, B extends Block & ICollidableParent> impleme
             return null;
         }
         double reachDistance;
-        if (player instanceof EntityPlayerMP) {
-            reachDistance = ((EntityPlayerMP) player).theItemInWorldManager.getBlockReachDistance();
+        if (player instanceof EntityPlayerMP entityPlayerMP) {
+            reachDistance = entityPlayerMP.theItemInWorldManager.getBlockReachDistance();
         } else {
             reachDistance = 5;
         }
@@ -182,13 +182,4 @@ public class CollidableComponent<P, B extends Block & ICollidableParent> impleme
         return null;
     }
 
-    private void setBlockBounds(AxisAlignedBB bounds) {
-        getBlock().setBlockBounds(
-            (float) bounds.minX,
-            (float) bounds.minY,
-            (float) bounds.minZ,
-            (float) bounds.maxX,
-            (float) bounds.maxY,
-            (float) bounds.maxZ);
-    }
 }

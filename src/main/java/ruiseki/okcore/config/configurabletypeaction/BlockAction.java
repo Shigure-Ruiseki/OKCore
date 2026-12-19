@@ -12,14 +12,23 @@ import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 import net.minecraftforge.oredict.OreDictionary;
 
+import org.apache.logging.log4j.Level;
 import org.jetbrains.annotations.Nullable;
 
+import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty;
+
 import cpw.mods.fml.common.registry.GameRegistry;
+import ruiseki.okcore.OKCore;
 import ruiseki.okcore.block.BlockTile;
 import ruiseki.okcore.block.property.IBlockPropertyProvider;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.IBlockStateNative;
+import ruiseki.okcore.block.state.property.IListedProperty;
+import ruiseki.okcore.block.state.property.IUnlistedProperty;
 import ruiseki.okcore.config.ConfigurableType;
 import ruiseki.okcore.config.extendedconfig.BlockConfig;
 import ruiseki.okcore.config.extendedconfig.ExtendedConfig;
+import ruiseki.okcore.helper.BlockStateHelpers;
 
 /**
  * The action used for {@link BlockConfig}.
@@ -66,7 +75,7 @@ public class BlockAction extends ConfigurableTypeAction<BlockConfig, Block> {
                 GameRegistry.registerItem(item, name);
             } catch (InstantiationException | IllegalAccessException | InvocationTargetException
                 | NoSuchMethodException e) {
-                e.printStackTrace();
+                OKCore.okLog(Level.ERROR, "Failed to instantiate custom item for block " + name, e);
             }
         }
 
@@ -150,6 +159,20 @@ public class BlockAction extends ConfigurableTypeAction<BlockConfig, Block> {
                     .getModId() + ":"
                     + eConfig.getSubUniqueName(),
                 eConfig.getSubUniqueName());
+        }
+
+        if (block instanceof IBlockStateNative provider) {
+            BlockStateContainer container = provider.okcore$getStateContainer();
+            for (IListedProperty<?> prop : container.getProperties()) {
+                if (prop instanceof BlockProperty<?>blockProperty) {
+                    BlockStateHelpers.registerGTNHProperty(container.getBlock(), blockProperty);
+                }
+            }
+            for (IUnlistedProperty<?> prop : container.getUnlistedProperties()) {
+                if (prop instanceof BlockProperty<?>blockProperty) {
+                    BlockStateHelpers.registerGTNHProperty(container.getBlock(), blockProperty);
+                }
+            }
         }
 
         if (block instanceof IBlockPropertyProvider provider) {

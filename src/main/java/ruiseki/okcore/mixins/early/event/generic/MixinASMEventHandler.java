@@ -15,6 +15,7 @@ import cpw.mods.fml.common.eventhandler.ASMEventHandler;
 import cpw.mods.fml.common.eventhandler.Event;
 import ruiseki.okcore.event.generic.IGenericEvent;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(value = ASMEventHandler.class)
 public class MixinASMEventHandler {
 
@@ -27,8 +28,8 @@ public class MixinASMEventHandler {
         Class<?> eventClass = method.getParameterTypes()[0];
         if (!IGenericEvent.class.isAssignableFrom(eventClass)) return;
         Type type = method.getGenericParameterTypes()[0];
-        if (type instanceof ParameterizedType) {
-            this.okcore$filter = ((ParameterizedType) type).getActualTypeArguments()[0];
+        if (type instanceof ParameterizedType parameterizedType) {
+            this.okcore$filter = parameterizedType.getActualTypeArguments()[0];
         }
     }
 

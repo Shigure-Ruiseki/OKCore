@@ -10,6 +10,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.gtnewhorizon.gtnhlib.blockstate.core.InvalidPropertyTextException;
 
+@Deprecated
 public interface IEnumProperty<E extends Enum<E>> extends IProperty<E> {
 
     Class<E> getEnumClass();

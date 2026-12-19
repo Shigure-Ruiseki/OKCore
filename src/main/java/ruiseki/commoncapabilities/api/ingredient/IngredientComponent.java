@@ -1,8 +1,8 @@
 package ruiseki.commoncapabilities.api.ingredient;
 
 import java.util.Collection;
+import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 import javax.annotation.Nullable;
@@ -61,14 +61,14 @@ public final class IngredientComponent<T, M>
     @CapabilityInject(IIngredientComponentStorageHandler.class)
     private static Capability<IIngredientComponentStorageHandler> CAPABILITY_INGREDIENT_COMPONENT_STORAGE_HANDLER = null;
 
-    private static Map<Capability<?>, IngredientComponent<?, ?>> STORAGE_WRAPPER_CAPABILITIES_COMPONENTS = Maps
+    private static IdentityHashMap<Capability<?>, IngredientComponent<?, ?>> STORAGE_WRAPPER_CAPABILITIES_COMPONENTS = Maps
         .newIdentityHashMap();
 
     private final IIngredientMatcher<T, M> matcher;
     private final IIngredientSerializer<T, M> serializer;
     private final List<IngredientComponentCategoryType<T, M, ?>> categoryTypes;
     private final List<Capability<?>> storageWrapperCapabilities;
-    private final Map<Capability<?>, IIngredientComponentStorageWrapperHandler<T, M, ?>> storageWrapperHandler;
+    private final IdentityHashMap<Capability<?>, IIngredientComponentStorageWrapperHandler<T, M, ?>> storageWrapperHandler;
     private final IngredientComponentCategoryType<T, M, ?> primaryQuantifier;
     private CapabilityDispatcher capabilityDispatcher;
     private ResourceLocation name;
@@ -137,7 +137,7 @@ public final class IngredientComponent<T, M>
         return (Class) IngredientComponent.class;
     }
 
-    protected CapabilityDispatcher gatherCapabilities() {
+    private CapabilityDispatcher gatherCapabilities() {
         AttachCapabilitiesEventIngredientComponent<T, M> event = new AttachCapabilitiesEventIngredientComponent<>(this);
         MinecraftForge.EVENT_BUS.post(event);
         return !event.getCapabilities()
@@ -153,7 +153,7 @@ public final class IngredientComponent<T, M>
      */
     public <TC> LazyOptional<TC> getCapability(Capability<TC> capability) {
         return capabilityDispatcher == null ? LazyOptional.empty()
-            : capabilityDispatcher.getCapability(capability, null);
+            : capabilityDispatcher.okcore$getCapability(capability, null);
     }
 
     public IngredientComponent<T, M> setTranslationKey(String translationKey) {
@@ -281,7 +281,7 @@ public final class IngredientComponent<T, M>
         @Nullable ForgeDirection facing) {
         // Check IIngredientComponentStorageHandler capability
         LazyOptional<IIngredientComponentStorageHandler> storageHandler = capabilityProvider
-            .getCapability(CAPABILITY_INGREDIENT_COMPONENT_STORAGE_HANDLER, facing);
+            .okcore$getCapability(CAPABILITY_INGREDIENT_COMPONENT_STORAGE_HANDLER, facing);
         if (storageHandler.isPresent()) {
             IIngredientComponentStorage<T, M> storage = storageHandler.orElse(null)
                 .getStorage(this);

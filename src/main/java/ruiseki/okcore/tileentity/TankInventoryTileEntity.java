@@ -63,14 +63,17 @@ public abstract class TankInventoryTileEntity extends InventoryTileEntity
         return true;
     }
 
+    @Override
     public int fill(FluidStack resource, boolean doFill) {
         return tank.fill(resource, doFill);
     }
 
+    @Override
     public FluidStack drain(FluidStack resource, boolean doDrain) {
         return tank.drain(resource, doDrain);
     }
 
+    @Override
     public FluidStack drain(int maxDrain, boolean doDrain) {
         return tank.drain(maxDrain, doDrain);
     }

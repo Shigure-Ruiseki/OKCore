@@ -13,12 +13,15 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import lombok.experimental.Delegate;
 import ruiseki.okcore.block.IBlockGui;
-import ruiseki.okcore.block.IBlockStateNative;
 import ruiseki.okcore.block.IEntityDropParticleFXBlock;
 import ruiseki.okcore.block.ParticleDropBlockComponent;
 import ruiseki.okcore.block.collidable.ImmutableAxisAlignedBB;
 import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
 import ruiseki.okcore.block.property.IBlockPropertyProvider;
+import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.IBlockStateNative;
+import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 
 /**
  * Block that represents an in-world fluid that can hold ExtendedConfigs
@@ -29,13 +32,16 @@ import ruiseki.okcore.block.property.IBlockPropertyProvider;
 public abstract class BlockFluidBase extends BlockFluidClassic
     implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IEntityDropParticleFXBlock {
 
+    @Delegate
+    protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
+
+    private final BlockStateContainer stateContainer;
+    private IBlockState defaultBlockState;
+
     private Fluid fluid;
 
     @SideOnly(Side.CLIENT)
     protected ParticleDropBlockComponent particleDropBlockComponent;
-
-    @Delegate
-    protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 
     /**
      * Make a new blockState instance.
@@ -47,6 +53,31 @@ public abstract class BlockFluidBase extends BlockFluidClassic
         super(fluid, material);
         fluid.setBlock(this);
         this.fluid = fluid;
+
+        BlockStateContainer.Builder builder = new BlockStateContainer.Builder(this);
+        this.okcore$createBlockStateDefinition(builder);
+        this.stateContainer = builder.build();
+        this.okcore$registerDefaultState(this.stateContainer.getBaseState());
+    }
+
+    @Override
+    public void okcore$createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        builder.add(MetaProperty.INSTANCE);
+    }
+
+    @Override
+    public BlockStateContainer okcore$getStateContainer() {
+        return this.stateContainer;
+    }
+
+    @Override
+    public void okcore$registerDefaultState(IBlockState state) {
+        this.defaultBlockState = state;
+    }
+
+    @Override
+    public IBlockState okcore$getDefaultState() {
+        return this.defaultBlockState;
     }
 
     @Override
@@ -57,6 +88,7 @@ public abstract class BlockFluidBase extends BlockFluidClassic
     /**
      * @return The associated fluid.
      */
+    @Override
     public Fluid getFluid() {
         return this.fluid;
     }

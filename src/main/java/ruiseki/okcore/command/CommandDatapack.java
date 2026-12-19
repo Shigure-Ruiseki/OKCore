@@ -1,6 +1,7 @@
 package ruiseki.okcore.command;
 
 import java.io.File;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
@@ -84,6 +85,8 @@ public class CommandDatapack extends CommandMod {
                             .executes(this::disablePack)));
     }
 
+    @SuppressWarnings("FutureReturnValueIgnored") // CompletableFuture owns completion/error propagation; this executor
+                                                  // only schedules the task.
     private int reloadDatapacks(CommandContext<ICommandSender> context) {
         ICommandSender sender = context.getSource();
 
@@ -178,7 +181,7 @@ public class CommandDatapack extends CommandMod {
         String packName = StringArgumentType.getString(context, "name");
 
         DatapackManager.Datapack pack = DatapackManager.INSTANCE.getDatapackRegistry()
-            .get(packName.toLowerCase());
+            .get(packName.toLowerCase(Locale.ROOT));
         if (pack != null && pack.isModJar()) {
             printErrorToChat(sender, "Cannot disable mod jar datapacks!");
             return Command.SINGLE_SUCCESS;

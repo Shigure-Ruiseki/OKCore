@@ -1,7 +1,6 @@
 package ruiseki.okcore.helper;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
@@ -33,7 +32,7 @@ public class NEIHelpers {
             }
         }
         if (variations.isEmpty()) {
-            return Collections.singletonList(base);
+            variations.add(base);
         }
         return variations;
     }

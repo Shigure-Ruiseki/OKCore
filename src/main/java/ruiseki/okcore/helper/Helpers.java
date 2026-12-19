@@ -23,10 +23,12 @@ import net.minecraftforge.fluids.Fluid;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.LoaderState;
+import cpw.mods.fml.common.registry.GameData;
 import ruiseki.okcore.capabilities.Capability;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.datastructure.BlockStack;
@@ -82,43 +84,28 @@ public class Helpers {
         return new ResourceLocation(location.substring(0, idx), location.substring(idx + 1));
     }
 
+    @NotNull
     public static ResourceLocation getLocation(@NotNull Item item) {
         String name = Item.itemRegistry.getNameForObject(item);
-        return name != null ? parseLocation(name) : null;
+        return parseLocation(name);
     }
 
+    @Nullable
     public static ResourceLocation getLocation(@NotNull ItemStack stack) {
         if (ItemHelpers.isEmpty(stack, false)) return null;
         return getLocation(ItemHelpers.getItem(stack));
     }
 
-    public static ResourceLocation getLocationOrDefault(Item item, @NotNull ResourceLocation fallback) {
-        ResourceLocation loc = getLocation(item);
-        return loc != null ? loc : fallback;
-    }
-
-    public static ResourceLocation getLocationOrDefault(ItemStack stack, @NotNull ResourceLocation fallback) {
-        if (ItemHelpers.isEmpty(stack, false)) return fallback;
-        return getLocationOrDefault(stack.getItem(), fallback);
-    }
-
+    @NotNull
     public static ResourceLocation getLocation(@NotNull Block block) {
         String name = Block.blockRegistry.getNameForObject(block);
-        return name != null ? parseLocation(name) : null;
+        return parseLocation(name);
     }
 
+    @Nullable
     public static ResourceLocation getLocation(@NotNull BlockStack stack) {
+        if (stack.getBlock() == null) return null;
         return getLocation(stack.getBlock());
-    }
-
-    public static ResourceLocation getLocationOrDefault(Block block, @NotNull ResourceLocation fallback) {
-        ResourceLocation loc = getLocation(block);
-        return loc != null ? loc : fallback;
-    }
-
-    public static ResourceLocation getLocationOrDefault(BlockStack stack, @NotNull ResourceLocation fallback) {
-        if (stack == null || stack.getBlock() == null) return fallback;
-        return getLocationOrDefault(stack.getBlock(), fallback);
     }
 
     public static ResourceLocation getLocation(@NotNull Entity entity) {
@@ -128,6 +115,32 @@ public class Helpers {
 
     public static ResourceLocation getLocation(@NotNull Fluid fluid) {
         return parseLocation(fluid.getName());
+    }
+
+    @Nullable
+    public static Block getBlock(@Nullable ResourceLocation location) {
+        if (location == null) return null;
+        return getBlock(location.toString());
+    }
+
+    @Nullable
+    public static Item getItem(@Nullable ResourceLocation location) {
+        if (location == null) return null;
+        return getItem(location.toString());
+    }
+
+    @Nullable
+    public static Block getBlock(@Nullable String location) {
+        if (location == null) return null;
+        return GameData.getBlockRegistry()
+            .getObject(location);
+    }
+
+    @Nullable
+    public static Item getItem(@Nullable String location) {
+        if (location == null) return null;
+        return GameData.getItemRegistry()
+            .getObject(location);
     }
 
     public static String getServerName(MinecraftServer server) {

@@ -2,6 +2,7 @@ package ruiseki.okcore.client.gui.config;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.common.config.ConfigElement;
@@ -28,7 +29,7 @@ public abstract class GuiConfigOverviewBase extends GuiConfig {
 
         for (ConfigLocation location : ConfigLocation.values()) {
             String locationName = location.name()
-                .toUpperCase();
+                .toUpperCase(Locale.ROOT);
 
             list.add(
                 new DummyConfigElement.DummyCategoryElement(
@@ -36,7 +37,7 @@ public abstract class GuiConfigOverviewBase extends GuiConfig {
                     "config." + mod.getModId()
                         + "."
                         + location.name()
-                            .toLowerCase(),
+                            .toLowerCase(Locale.ROOT),
                     LocationCategoryEntry.class));
         }
         return list;

@@ -24,18 +24,22 @@ public abstract class GuiObjectSelectionList<E extends GuiObjectSelectionList.En
         private IGuiEventListener focused;
         private boolean dragging;
 
+        @Override
         public boolean isDragging() {
             return this.dragging;
         }
 
+        @Override
         public void setDragging(boolean dragging) {
             this.dragging = dragging;
         }
 
+        @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             return IContainerEventHandler.super.mouseClicked(mouseX, mouseY, button);
         }
 
+        @Override
         public void setFocused(@Nullable IGuiEventListener listener) {
             if (this.focused != null) {
                 this.focused.setFocused(false);
@@ -48,6 +52,7 @@ public abstract class GuiObjectSelectionList<E extends GuiObjectSelectionList.En
             this.focused = listener;
         }
 
+        @Override
         @Nullable
         public IGuiEventListener getFocused() {
             return this.focused;

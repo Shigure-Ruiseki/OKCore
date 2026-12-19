@@ -1,6 +1,7 @@
 package ruiseki.commoncapabilities.api.capability.recipehandler;
 
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -76,8 +77,7 @@ public class RecipeDefinition implements IRecipeDefinition {
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof IRecipeDefinition) {
-            IRecipeDefinition that = (IRecipeDefinition) obj;
+        if (obj instanceof IRecipeDefinition that) {
             if (MixedIngredientsAdapter.identitySetsEqual(this.getInputComponents(), that.getInputComponents())
                 && this.getOutput()
                     .equals(that.getOutput())) {
@@ -117,13 +117,13 @@ public class RecipeDefinition implements IRecipeDefinition {
      * @param alternatives The alternatives for the given component type.
      * @param output       The recipe output.
      * @param <T>          The instance type.
-     * @param <R>          The recipe target type, may be Void.
      * @param <M>          The matching condition parameter, may be Void.
      * @return A new recipe definition.
      */
-    public static <T, R, M> RecipeDefinition ofAlternatives(IngredientComponent<T, M> component,
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    public static <T, M> RecipeDefinition ofAlternatives(IngredientComponent<T, M> component,
         List<IPrototypedIngredientAlternatives<T, M>> alternatives, IMixedIngredients output) {
-        Map<IngredientComponent<?, ?>, List<IPrototypedIngredientAlternatives<?, ?>>> inputs = Maps
+        IdentityHashMap<IngredientComponent<?, ?>, List<IPrototypedIngredientAlternatives<?, ?>>> inputs = Maps
             .newIdentityHashMap();
         inputs.put(component, (List) alternatives);
         return new RecipeDefinition(inputs, output);
@@ -136,11 +136,10 @@ public class RecipeDefinition implements IRecipeDefinition {
      * @param ingredients The ingredients for the given component type.
      * @param output      The recipe output.
      * @param <T>         The instance type.
-     * @param <R>         The recipe target type, may be Void.
      * @param <M>         The matching condition parameter, may be Void.
      * @return A new recipe definition.
      */
-    public static <T, R, M> RecipeDefinition ofIngredients(IngredientComponent<T, M> component,
+    public static <T, M> RecipeDefinition ofIngredients(IngredientComponent<T, M> component,
         List<List<IPrototypedIngredient<T, M>>> ingredients, IMixedIngredients output) {
         return ofAlternatives(
             component,
@@ -157,11 +156,10 @@ public class RecipeDefinition implements IRecipeDefinition {
      * @param ingredient An ingredient for the given component type.
      * @param output     The recipe output.
      * @param <T>        The instance type.
-     * @param <R>        The recipe target type, may be Void.
      * @param <M>        The matching condition parameter, may be Void.
      * @return A new recipe definition.
      */
-    public static <T, R, M> RecipeDefinition ofIngredient(IngredientComponent<T, M> component,
+    public static <T, M> RecipeDefinition ofIngredient(IngredientComponent<T, M> component,
         List<IPrototypedIngredient<T, M>> ingredient, IMixedIngredients output) {
         List<List<IPrototypedIngredient<T, M>>> ingredients = Lists.newArrayList();
         ingredients.add(ingredient);

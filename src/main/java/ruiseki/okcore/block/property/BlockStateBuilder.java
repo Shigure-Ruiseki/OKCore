@@ -15,6 +15,7 @@ import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.datastructure.BlockStack;
 
+@Deprecated
 public class BlockStateBuilder {
 
     private final Block block;

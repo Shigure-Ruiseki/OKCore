@@ -67,7 +67,7 @@ public class VanillaFurnaceRecipeHandler implements IRecipeHandler {
             return recipes;
         }
 
-        return recipes = Lists.newArrayList(
+        recipes = Lists.newArrayList(
             Collections2.transform(
                 FurnaceRecipes.smelting()
                     .getSmeltingList()
@@ -90,6 +90,7 @@ public class VanillaFurnaceRecipeHandler implements IRecipeHandler {
                             MixedIngredients.ofInstance(IngredientComponent.ITEMSTACK, input.getValue()));
                     }
                 }));
+        return recipes;
     }
 
     @Nullable

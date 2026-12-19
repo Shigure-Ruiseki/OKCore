@@ -47,7 +47,7 @@ public class ItemCooldowns {
 
             while (iterator.hasNext()) {
                 Map.Entry<ResourceLocation, CooldownInstance> entry = (Map.Entry) iterator.next();
-                if ((entry.getValue()).endTime <= this.tickCount) {
+                if (entry.getValue().endTime <= this.tickCount) {
                     iterator.remove();
                     this.onCooldownEnded(entry.getKey());
                 }

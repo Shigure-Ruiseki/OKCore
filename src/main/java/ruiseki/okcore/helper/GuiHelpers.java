@@ -212,7 +212,6 @@ public class GuiHelpers {
      * @param y      - The position on the y-axis to draw the icon
      * @param width  - The width of the icon
      * @param height - The height of the icon
-     * @param zLevel
      * @param color  - The color the icon will have
      */
     public static void drawSizedIconWithColor(int x, int y, int width, int height, float zLevel, Color color) {
@@ -458,7 +457,7 @@ public class GuiHelpers {
                 tooltipY = Math.max(4, tooltipY);
                 int backgroundColor = 0xF0100010;
                 int borderColorStart = 0x505000FF;
-                int borderColorEnd = (borderColorStart & 0xFEFEFE) >> 1 | borderColorStart & 0xFF000000;
+                int borderColorEnd = (borderColorStart & 0xFEFEFE) >> 1 | (borderColorStart & 0xFF000000);
                 RenderTooltipEvent.Color colorEvent = new RenderTooltipEvent.Color(
                     stack,
                     textLines,
@@ -766,6 +765,10 @@ public class GuiHelpers {
     }
 
     public static void drawFluidTexture(FluidStack fluid, int x, int y, int width, int height) {
+        drawFluidTexture(fluid, x, y, width, height, 0xFFFFFFFF);
+    }
+
+    public static void drawFluidTexture(FluidStack fluid, int x, int y, int width, int height, int tintColor) {
         if (FluidHelpers.isEmpty(fluid) || width <= 0 || height <= 0) {
             return;
         }
@@ -782,11 +785,12 @@ public class GuiHelpers {
         int color = fluid.getFluid()
             .getColor(fluid);
 
-        float red = ((color >> 16) & 0xFF) / 255.0F;
-        float green = ((color >> 8) & 0xFF) / 255.0F;
-        float blue = (color & 0xFF) / 255.0F;
+        float red = ((color >> 16) & 0xFF) * ((tintColor >> 16) & 0xFF) / 65025.0F;
+        float green = ((color >> 8) & 0xFF) * ((tintColor >> 8) & 0xFF) / 65025.0F;
+        float blue = (color & 0xFF) * (tintColor & 0xFF) / 65025.0F;
+        float alpha = ((tintColor >>> 24) & 0xFF) / 255.0F;
 
-        GlStateManager.color(red, green, blue, 1.0F);
+        GlStateManager.color(red, green, blue, alpha);
 
         int remainingHeight = height;
         int offset = 0;
@@ -901,7 +905,7 @@ public class GuiHelpers {
             color1,
             zLevel);
         int color2 = 1347420415;
-        int color3 = (color2 & 0xFEFEFE) >> 1 | color2 & 0xFF000000;
+        int color3 = (color2 & 0xFEFEFE) >> 1 | (color2 & 0xFF000000);
         fillGradient(
             xStart - 3,
             yStart - 3 + 1,

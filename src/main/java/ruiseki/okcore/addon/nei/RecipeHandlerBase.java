@@ -140,21 +140,21 @@ public abstract class RecipeHandlerBase extends TemplateRecipeHandler implements
     public java.util.List<String> provideItemTooltip(GuiRecipe<?> guiRecipe, ItemStack itemStack,
         java.util.List<String> currenttip, CachedBaseRecipe crecipe, Point relMouse) {
         for (PositionedStack stack : crecipe.getIngredients()) {
-            if (stack instanceof PositionedStackAdv && ((PositionedStackAdv) stack).getRect()
+            if (stack instanceof PositionedStackAdv positionedStackAdv && positionedStackAdv.getRect()
                 .contains(relMouse)) {
-                currenttip = ((PositionedStackAdv) stack).handleTooltip(guiRecipe, currenttip);
+                currenttip = positionedStackAdv.handleTooltip(guiRecipe, currenttip);
             }
         }
         for (PositionedStack stack : crecipe.getOtherStacks()) {
-            if (stack instanceof PositionedStackAdv && ((PositionedStackAdv) stack).getRect()
+            if (stack instanceof PositionedStackAdv positionedStackAdv && positionedStackAdv.getRect()
                 .contains(relMouse)) {
-                currenttip = ((PositionedStackAdv) stack).handleTooltip(guiRecipe, currenttip);
+                currenttip = positionedStackAdv.handleTooltip(guiRecipe, currenttip);
             }
         }
         PositionedStack stack = crecipe.getResult();
-        if (stack instanceof PositionedStackAdv && ((PositionedStackAdv) stack).getRect()
+        if (stack instanceof PositionedStackAdv positionedStackAdv && positionedStackAdv.getRect()
             .contains(relMouse)) {
-            currenttip = ((PositionedStackAdv) stack).handleTooltip(guiRecipe, currenttip);
+            currenttip = positionedStackAdv.handleTooltip(guiRecipe, currenttip);
         }
         return currenttip;
     }

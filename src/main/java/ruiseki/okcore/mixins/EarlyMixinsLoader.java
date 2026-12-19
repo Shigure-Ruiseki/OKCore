@@ -1,14 +1,9 @@
 package ruiseki.okcore.mixins;
 
-import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import net.minecraft.launchwrapper.Launch;
-import net.minecraft.launchwrapper.LaunchClassLoader;
-
-import com.falsepattern.deploader.DeploaderStub;
 import com.gtnewhorizon.gtnhmixins.IEarlyMixinLoader;
 import com.gtnewhorizon.gtnhmixins.builders.IMixins;
 
@@ -16,33 +11,6 @@ import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
 
 @IFMLLoadingPlugin.MCVersion("1.7.10")
 public class EarlyMixinsLoader implements IFMLLoadingPlugin, IEarlyMixinLoader {
-
-    static {
-        try {
-            Class.forName("com.gtnewhorizons.gtnhextlib.core.GTNHExtLibCore", true, Launch.classLoader);
-        } catch (ClassNotFoundException notExtLib) {
-            removeBrigadierClassLoaderException();
-            DeploaderStub.bootstrap(false);
-            DeploaderStub.runDepLoader();
-        }
-    }
-
-    private static void removeBrigadierClassLoaderException() {
-        try {
-            Field cleF = LaunchClassLoader.class.getDeclaredField("classLoaderExceptions");
-            cleF.setAccessible(true);
-            @SuppressWarnings("unchecked")
-            Set<String> cle = (Set<String>) cleF.get(Launch.classLoader);
-            // for Brigadier
-            cle.remove("com.mojang.");
-            // Keep the dedicated server GUI log appender on the parent/system classloader.
-            // Otherwise Log4j and the server GUI may use different QueueLogAppender copies,
-            // leaving the standard GUI log section empty.
-            cle.add("com.mojang.util.QueueLogAppender");
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     @Override
     public String[] getASMTransformerClass() {

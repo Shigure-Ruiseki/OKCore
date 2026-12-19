@@ -27,8 +27,8 @@ public class PacketSyncConfig extends PacketCodec {
                 String stringVal;
 
                 // FIX: Properly stringify array elements instead of default Object.toString()
-                if (val instanceof String[]) {
-                    stringVal = String.join(";", (String[]) val);
+                if (val instanceof String[]strings) {
+                    stringVal = String.join(";", strings);
                 } else if (val instanceof int[]arr) {
                     StringBuilder sb = new StringBuilder();
                     for (int i = 0; i < arr.length; i++) {

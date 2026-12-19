@@ -53,7 +53,7 @@ public class ItemBucketBase extends ItemBucket implements IItemCapability, IItem
     }
 
     @Override
-    public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable NBTTagCompound nbt) {
+    public ICapabilityProvider okcore$initCapabilities(ItemStack stack, @Nullable NBTTagCompound nbt) {
         return new FluidBucketWrapper(stack);
     }
 

@@ -99,17 +99,16 @@ public enum EnumDye implements StringRepresentable, ICyclicEnum<EnumDye> {
         this.oreName = oreName;
     }
 
-    @Override
     /**
      * Returns the stable lowercase identifier for persistent storage.
      *
      * @return serialized name, such as {@code light_blue}
      */
+    @Override
     public String getSerializedName() {
         return name;
     }
 
-    @Override
     /**
      * Returns the cached enum constants used by {@link ICyclicEnum}.
      * <p>
@@ -117,6 +116,7 @@ public enum EnumDye implements StringRepresentable, ICyclicEnum<EnumDye> {
      *
      * @return the shared array in wool/AE2 color order
      */
+    @Override
     public EnumDye[] getEnumValues() {
         return VALUES;
     }
@@ -269,12 +269,12 @@ public enum EnumDye implements StringRepresentable, ICyclicEnum<EnumDye> {
         return getUnlocalizedName();
     }
 
-    @Override
     /**
      * Returns the stable serialized name rather than the enum constant name.
      *
      * @return serialized name
      */
+    @Override
     public String toString() {
         return getSerializedName();
     }
@@ -757,25 +757,26 @@ public enum EnumDye implements StringRepresentable, ICyclicEnum<EnumDye> {
         String value = hex.startsWith("#") ? hex.substring(1) : hex;
 
         switch (value.length()) {
-            case 3: {
+            case 3 -> {
                 int r = parseHexNibble(value.charAt(0)) * 17;
                 int g = parseHexNibble(value.charAt(1)) * 17;
                 int b = parseHexNibble(value.charAt(2)) * 17;
                 return toRgba(r, g, b, 255);
             }
-            case 4: {
+            case 4 -> {
                 int r = parseHexNibble(value.charAt(0)) * 17;
                 int g = parseHexNibble(value.charAt(1)) * 17;
                 int b = parseHexNibble(value.charAt(2)) * 17;
                 int a = parseHexNibble(value.charAt(3)) * 17;
                 return toRgba(r, g, b, a);
             }
-            case 6:
+            case 6 -> {
                 return (int) ((Long.parseLong(value, 16) << 8) | 0xFFL);
-            case 8:
+            }
+            case 8 -> {
                 return (int) Long.parseLong(value, 16);
-            default:
-                throw new IllegalArgumentException("Invalid hex color: " + hex);
+            }
+            default -> throw new IllegalArgumentException("Invalid hex color: " + hex);
         }
     }
 

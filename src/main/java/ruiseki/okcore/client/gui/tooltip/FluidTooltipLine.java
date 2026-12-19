@@ -238,7 +238,8 @@ public class FluidTooltipLine implements ITooltipLine {
                         x + BAR_BORDER_SIZE,
                         barY + BAR_BORDER_SIZE,
                         fillWidth,
-                        barHeight);
+                        barHeight,
+                        this.fillColor);
                 }
             }
 

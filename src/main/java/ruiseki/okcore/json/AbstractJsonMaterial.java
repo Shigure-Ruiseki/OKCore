@@ -57,8 +57,8 @@ public abstract class AbstractJsonMaterial implements IJsonMaterial {
      * Reads a boolean from the json object with a default value.
      */
     public static boolean getBoolean(JsonObject json, String memberName, boolean def) {
-        return json.has(memberName) && !json.get(memberName)
-            .isJsonNull() ? json.get(memberName)
+        return (json.has(memberName) && !json.get(memberName)
+            .isJsonNull()) ? json.get(memberName)
                 .getAsBoolean() : def;
     }
 
@@ -218,6 +218,7 @@ public abstract class AbstractJsonMaterial implements IJsonMaterial {
     /**
      * Validates the material data. Returns true if valid.
      */
+    @Override
     public boolean validate() {
         return true;
     }

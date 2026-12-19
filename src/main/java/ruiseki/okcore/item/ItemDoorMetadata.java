@@ -37,8 +37,8 @@ public class ItemDoorMetadata extends ItemDoor implements IItemTooltip {
         this.block = (BlockDoorBase) block;
         this.block.item = this;
         informationProvider = new InformationProviderComponent(block);
-        if (block instanceof IBlockRarityProvider) {
-            rarity = (IBlockRarityProvider) block;
+        if (block instanceof IBlockRarityProvider iBlockRarityProvider) {
+            rarity = iBlockRarityProvider;
         }
     }
 

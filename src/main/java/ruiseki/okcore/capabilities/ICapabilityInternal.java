@@ -5,5 +5,5 @@ import org.jetbrains.annotations.Nullable;
 public interface ICapabilityInternal {
 
     @Nullable
-    CapabilityDispatcher getCapabilities();
+    CapabilityDispatcher okcore$getCapabilities();
 }

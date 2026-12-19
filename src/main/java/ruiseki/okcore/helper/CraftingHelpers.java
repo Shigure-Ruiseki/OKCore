@@ -2,6 +2,7 @@ package ruiseki.okcore.helper;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -170,7 +171,7 @@ public class CraftingHelpers {
         String modId = Loader.instance()
             .activeModContainer()
             .getModId()
-            .toLowerCase();
+            .toLowerCase(Locale.ROOT);
         String itemName = output.getItem()
             .getUnlocalizedName();
 
@@ -266,10 +267,10 @@ public class CraftingHelpers {
 
         @Override
         public boolean equals(Object obj) {
-            if (!(obj instanceof CacheableInventoryCrafting)) {
+            if (!(obj instanceof CacheableInventoryCrafting cacheableInventoryCrafting)) {
                 return false;
             }
-            IInventory otherInv = ((CacheableInventoryCrafting) obj).getInventoryCrafting();
+            IInventory otherInv = cacheableInventoryCrafting.getInventoryCrafting();
             if (getInventoryCrafting().getSizeInventory() != otherInv.getSizeInventory()) {
                 return false;
             }

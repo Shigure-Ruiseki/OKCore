@@ -1,7 +1,6 @@
 package ruiseki.okcore.helper;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
@@ -177,7 +176,7 @@ public class ItemNBTHelpers {
 
     public static List<String> listKeys(ItemStack stack) {
         if (!ItemHelpers.hasTagCompound(stack)) {
-            return Collections.emptyList();
+            return new ArrayList<>();
         }
 
         NBTTagCompound nbt = getNBT(stack);
@@ -186,7 +185,7 @@ public class ItemNBTHelpers {
 
     public static List<String> listKeys(ItemStack stack, String tag) {
         if (!verifyExistance(stack, tag)) {
-            return Collections.emptyList();
+            return new ArrayList<>();
         }
 
         NBTTagCompound nbt = getNBT(stack).getCompoundTag(tag);

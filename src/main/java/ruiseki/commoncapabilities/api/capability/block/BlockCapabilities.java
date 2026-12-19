@@ -1,7 +1,7 @@
 package ruiseki.commoncapabilities.api.capability.block;
 
+import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -24,14 +24,14 @@ import ruiseki.okcore.datastructure.LazyOptional;
 /**
  * The general registry for capabilities of blocks.
  * This is used to register capabilities to blocks AND to lookup capabilities of blocks.
- * 
+ *
  * @author rubensworks
  */
 public class BlockCapabilities implements IBlockCapabilityProvider {
 
     private List<IBlockCapabilityConstructor> capabilityConstructors = Lists.newLinkedList();
 
-    private final Map<Block, IBlockCapabilityProvider[]> providers = Maps.newIdentityHashMap();
+    private final IdentityHashMap<Block, IBlockCapabilityProvider[]> providers = Maps.newIdentityHashMap();
 
     private static final BlockCapabilities INSTANCE = new BlockCapabilities();
 

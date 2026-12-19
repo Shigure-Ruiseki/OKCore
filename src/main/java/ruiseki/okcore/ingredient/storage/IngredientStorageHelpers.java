@@ -680,10 +680,9 @@ public final class IngredientStorageHelpers {
         return matcher.getEmptyInstance();
     }
 
-    protected static <T, M> T moveEffectiveSourceExactDestinationExact(
-        IIngredientComponentStorageSlotted<T, M> sourceSlotted, int sourceSlot,
-        IIngredientComponentStorageSlotted<T, M> destinationSlotted, int destinationSlot, T extractedSimulated,
-        T remaining, boolean simulate) throws InconsistentIngredientInsertionException {
+    static <T, M> T moveEffectiveSourceExactDestinationExact(IIngredientComponentStorageSlotted<T, M> sourceSlotted,
+        int sourceSlot, IIngredientComponentStorageSlotted<T, M> destinationSlotted, int destinationSlot,
+        T extractedSimulated, T remaining, boolean simulate) throws InconsistentIngredientInsertionException {
         IIngredientMatcher<T, M> matcher = sourceSlotted.getComponent()
             .getMatcher();
         if (simulate) {
@@ -730,7 +729,7 @@ public final class IngredientStorageHelpers {
         return matcher.getEmptyInstance();
     }
 
-    protected static <T, M> T moveEffectiveSourceExactDestinationNonSlotted(
+    static <T, M> T moveEffectiveSourceExactDestinationNonSlotted(
         IIngredientComponentStorageSlotted<T, M> sourceSlotted, int sourceSlot,
         IIngredientComponentStorage<T, M> destination, T inserted, boolean simulate)
         throws InconsistentIngredientInsertionException {
@@ -746,7 +745,7 @@ public final class IngredientStorageHelpers {
     }
 
     @Nullable
-    protected static <T, M> T moveEffectiveSourceNonSlottedDestinationExact(IIngredientComponentStorage<T, M> source,
+    static <T, M> T moveEffectiveSourceNonSlottedDestinationExact(IIngredientComponentStorage<T, M> source,
         IIngredientComponentStorageSlotted<T, M> destinationSlotted, int destinationSlot, M extractMatchCondition,
         T extractedSimulated, T remaining, boolean simulate) throws InconsistentIngredientInsertionException {
         IIngredientMatcher<T, M> matcher = source.getComponent()
@@ -794,7 +793,7 @@ public final class IngredientStorageHelpers {
             if (!matcher.isEmpty(remainderFixup)) {
                 T movedActual = matcher.withQuantity(
                     remainingEffective,
-                    matcher.getQuantity(remainingEffective) - matcher.getQuantity(remainingEffective)
+                    matcher.getQuantity(movedEffective) - matcher.getQuantity(remainingEffective)
                         + matcher.getQuantity(remainderFixup));
                 throw new InconsistentIngredientInsertionException(
                     destination.getComponent(),

@@ -15,6 +15,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import ruiseki.okcore.event.gui.SlotClickEvent;
 import ruiseki.okcore.inventory.ClickType;
 
+@SuppressWarnings("UnusedMethod")
 @Mixin(NetHandlerPlayServer.class)
 public abstract class MixinNetHandlerPlayServer {
 

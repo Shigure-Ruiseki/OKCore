@@ -129,7 +129,7 @@ public class GuiTextField extends GuiWidget {
             inputLength = availableSpace;
         }
 
-        String resultText = (new StringBuilder(this.value)).replace(start, end, filteredInput)
+        String resultText = new StringBuilder(this.value).replace(start, end, filteredInput)
             .toString();
         if (this.filter.test(resultText)) {
             this.value = resultText;
@@ -172,7 +172,7 @@ public class GuiTextField extends GuiWidget {
                 int start = Math.min(targetPos, this.cursorPos);
                 int end = Math.max(targetPos, this.cursorPos);
                 if (start != end) {
-                    String resultText = (new StringBuilder(this.value)).delete(start, end)
+                    String resultText = new StringBuilder(this.value).delete(start, end)
                         .toString();
                     if (this.filter.test(resultText)) {
                         this.value = resultText;
@@ -277,48 +277,49 @@ public class GuiTextField extends GuiWidget {
                 return true;
             } else {
                 switch (keyCode) {
-                    case Keyboard.KEY_BACK:
+                    case Keyboard.KEY_BACK -> {
                         if (this.isEditable) {
                             this.shiftPressed = false;
                             this.deleteText(-1);
                             this.shiftPressed = KeyBoardHelpers.isShiftKeyDown();
                         }
                         return true;
-
-                    case Keyboard.KEY_DELETE:
+                    }
+                    case Keyboard.KEY_DELETE -> {
                         if (this.isEditable) {
                             this.shiftPressed = false;
                             this.deleteText(1);
                             this.shiftPressed = KeyBoardHelpers.isShiftKeyDown();
                         }
                         return true;
-
-                    case Keyboard.KEY_RIGHT:
+                    }
+                    case Keyboard.KEY_RIGHT -> {
                         if (KeyBoardHelpers.isCtrlKeyDown()) {
                             this.moveCursorTo(this.getWordPosition(1));
                         } else {
                             this.moveCursor(1);
                         }
                         return true;
-
-                    case Keyboard.KEY_LEFT:
+                    }
+                    case Keyboard.KEY_LEFT -> {
                         if (KeyBoardHelpers.isCtrlKeyDown()) {
                             this.moveCursorTo(this.getWordPosition(-1));
                         } else {
                             this.moveCursor(-1);
                         }
                         return true;
-
-                    case Keyboard.KEY_HOME:
+                    }
+                    case Keyboard.KEY_HOME -> {
                         this.moveCursorToStart();
                         return true;
-
-                    case Keyboard.KEY_END:
+                    }
+                    case Keyboard.KEY_END -> {
                         this.moveCursorToEnd();
                         return true;
-
-                    default:
+                    }
+                    default -> {
                         return false;
+                    }
                 }
             }
         }
@@ -342,6 +343,7 @@ public class GuiTextField extends GuiWidget {
         return this.isVisible() && this.isFocused() && this.isEditable();
     }
 
+    @Override
     public void onClick(double p_279417_, double p_279437_) {
         int i = MathHelper.floor_double(p_279417_) - this.getX();
         if (this.bordered) {
@@ -363,14 +365,19 @@ public class GuiTextField extends GuiWidget {
     public void drawWidget(int mouseX, int mouseY, float partialTicks) {
         if (this.isVisible()) {
             if (this.isBordered()) {
-                int i = this.isFocused() ? -1 : -6250336;
+                int i = this.isFocused() ? BORDER_COLOR_FOCUSED : BORDER_COLOR;
                 drawRect(
                     this.getX() - 1,
                     this.getY() - 1,
                     this.getX() + this.width + 1,
                     this.getY() + this.height + 1,
                     i);
-                drawRect(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, -16777216);
+                drawRect(
+                    this.getX(),
+                    this.getY(),
+                    this.getX() + this.width,
+                    this.getY() + this.height,
+                    BACKGROUND_COLOR);
             }
 
             int i2 = this.isEditable ? this.textColor : this.textColorUneditable;
@@ -414,9 +421,14 @@ public class GuiTextField extends GuiWidget {
 
             if (flag1) {
                 if (flag2) {
-                    drawRect(k1, i1 - 1, k1 + 1, i1 + 1 + this.fontRenderer.FONT_HEIGHT, -3092272);
+                    drawRect(
+                        k1,
+                        i1 - 1,
+                        k1 + CURSOR_INSERT_WIDTH,
+                        i1 + CURSOR_INSERT_WIDTH + this.fontRenderer.FONT_HEIGHT,
+                        CURSOR_INSERT_COLOR);
                 } else {
-                    this.fontRenderer.drawStringWithShadow("_", k1, i1, i2);
+                    this.fontRenderer.drawStringWithShadow(CURSOR_APPEND_CHARACTER, k1, i1, i2);
                 }
             }
 
@@ -562,6 +574,7 @@ public class GuiTextField extends GuiWidget {
         this.canLoseFocus = p_94191_;
     }
 
+    @Override
     public boolean isVisible() {
         return this.visible;
     }

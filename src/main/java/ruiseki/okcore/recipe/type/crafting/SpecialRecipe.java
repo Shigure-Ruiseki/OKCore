@@ -11,14 +11,17 @@ public abstract class SpecialRecipe implements ICraftingRecipe {
         this.id = id;
     }
 
+    @Override
     public ResourceLocation getId() {
         return this.id;
     }
 
+    @Override
     public boolean isSpecial() {
         return true;
     }
 
+    @Override
     public ItemStack getResultItem() {
         return null;
     }

@@ -1,6 +1,8 @@
 package ruiseki.okcore.helper;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.util.ResourceLocation;
@@ -8,6 +10,7 @@ import net.minecraft.util.ResourceLocation;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.Level;
 
+import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import com.mojang.realmsclient.gui.ChatFormatting;
 
@@ -66,8 +69,8 @@ public class StringHelpers {
 
             StringBuilder buffer = new StringBuilder();
 
-            for (String word : paragraph.trim()
-                .split("\\s+")) {
+            for (String word : Splitter.on(Pattern.compile("\\s+"))
+                .split(paragraph.trim())) {
                 int requiredLength = buffer.isEmpty() ? word.length() : buffer.length() + 1 + word.length();
 
                 if (!buffer.isEmpty() && requiredLength > maxLength) {
@@ -183,15 +186,12 @@ public class StringHelpers {
 
     public static String uppercaseFirst(String original) {
         return original.substring(0, 1)
-            .toUpperCase() + original.substring(1);
+            .toUpperCase(Locale.ROOT) + original.substring(1);
     }
 
     /**
      * If the list has "hc:*_sapling" and input is "hc:whatever_sapling" then match is true
      *
-     * @param list
-     * @param toMatch
-     * @return
      */
     public static boolean isInList(final List<String> list, ResourceLocation toMatch) {
         if (toMatch == null || list == null) {
@@ -206,13 +206,14 @@ public class StringHelpers {
                 return true;
             }
             if (matchWildcard) {
-                String[] blockIdArray = strFromList.split(":");
-                if (blockIdArray.length <= 1) {
+                List<String> blockIdArray = Splitter.on(':')
+                    .splitToList(strFromList);
+                if (blockIdArray.size() <= 1) {
                     OKCore.okLog(Level.ERROR, "Invalid config value for block : " + strFromList);
                     return false;
                 }
-                String modIdFromList = blockIdArray[0];
-                String blockIdFromList = blockIdArray[1];// has the *
+                String modIdFromList = blockIdArray.get(0);
+                String blockIdFromList = blockIdArray.get(1);// has the *
                 String modIdToMatch = toMatch.getResourceDomain();
                 String blockIdToMatch = toMatch.getResourcePath();
                 if (!modIdFromList.equals(modIdToMatch)) {

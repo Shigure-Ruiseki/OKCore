@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "when": { "facing": "north" },
+      "apply": { "model": "okcore:block/model_test", "y": 0 }
+    },
+    {
+      "when": { "facing": "south" },
+      "apply": { "model": "okcore:block/model_test", "y": 180 }
+    },
+    {
+      "when": { "facing": "west" },
+      "apply": { "model": "okcore:block/model_test", "y": 270 }
+    },
+    {
+      "when": { "facing": "east" },
+      "apply": { "model": "okcore:block/model_test", "y": 90 }
+    }
+  ]
+}

@@ -61,8 +61,8 @@ public abstract class NbtPathExpressionParseHandlerBooleanRelationalAdapter impl
         public NbtPathExpressionMatches matchContexts(Stream<NbtPathExpressionExecutionContext> executionContexts) {
             return new NbtPathExpressionMatches(executionContexts.map(executionContext -> {
                 NBTBase nbt = executionContext.getCurrentTag();
-                if (nbt instanceof NBTPrimitive) {
-                    NBTPrimitive tag = (NBTPrimitive) nbt;
+                if (nbt instanceof NBTPrimitive tag) {
+
                     return new NbtPathExpressionExecutionContext(
                         new NBTTagByte(
                             this.handler.getRelationalValue(tag.func_150286_g(), getTargetDouble()) ? (byte) 1

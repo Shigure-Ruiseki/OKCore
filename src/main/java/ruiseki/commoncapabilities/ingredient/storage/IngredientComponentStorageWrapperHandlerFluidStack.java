@@ -57,7 +57,7 @@ public class IngredientComponentStorageWrapperHandlerFluidStack
     @Override
     public LazyOptional<IFluidHandler> getStorage(ICapabilityProvider capabilityProvider,
         @Nullable ForgeDirection facing) {
-        return capabilityProvider.getCapability(CapabilityFluidHandler.FLUID_HANDLER, facing);
+        return capabilityProvider.okcore$getCapability(CapabilityFluidHandler.FLUID_HANDLER, facing);
     }
 
     @Override

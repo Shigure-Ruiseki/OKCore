@@ -1,6 +1,6 @@
 package ruiseki.okcore.helper;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.block.Block;
@@ -98,7 +98,7 @@ public class MinecraftHelpers {
      *
      * @see ChestGenHooks
      */
-    public static List<String> CHESTGENCATEGORIES = new LinkedList<String>();
+    public static List<String> CHESTGENCATEGORIES = new ArrayList<>();
     static {
         CHESTGENCATEGORIES.add(ChestGenHooks.BONUS_CHEST);
         CHESTGENCATEGORIES.add(ChestGenHooks.DUNGEON_CHEST);

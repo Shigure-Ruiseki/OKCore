@@ -1,12 +1,14 @@
 package ruiseki.okcore.json;
 
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.text.SimpleDateFormat;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -17,6 +19,8 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
 
 import org.apache.logging.log4j.Level;
+
+import com.google.common.base.Splitter;
 
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.Reference;
@@ -84,11 +88,13 @@ public class JsonErrorCollector {
         if (errors.isEmpty() || configDir == null) return;
 
         File errorsFile = new File(configDir, "json_errors.txt");
-        try (PrintWriter writer = new PrintWriter(new FileWriter(errorsFile))) {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        try (PrintWriter writer = new PrintWriter(
+            Files.newBufferedWriter(errorsFile.toPath(), StandardCharsets.UTF_8))) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                .withZone(ZoneId.systemDefault());
 
             writer.println("=== OKCore JSON System Errors ===");
-            writer.println("Generated: " + sdf.format(new Date()));
+            writer.println("Generated: " + formatter.format(Instant.now()));
             writer.println("Total Error Count: " + errors.size());
             writer.println();
             writer.println("These errors occurred during JSON loading/validation.");
@@ -144,7 +150,8 @@ public class JsonErrorCollector {
                     EnumChatFormatting.RED + " Error in " + EnumChatFormatting.WHITE + info.fileName + ":"));
 
             // Split message by lines to preserve snippet formatting
-            String[] lines = info.message.split("\n");
+            Iterable<String> lines = Splitter.on('\n')
+                .split(info.message);
             for (String line : lines) {
                 sender.addChatMessage(new ChatComponentText(EnumChatFormatting.GRAY + line));
             }

@@ -44,7 +44,11 @@ import ruiseki.okcore.tag.TagManager;
 public class DatapackLoader {
 
     private static final Map<String, ?> EMPTY_ENV = Collections.emptyMap();
-    private static final Runnable END_MARKER = () -> {};
+
+    private static final Runnable END_MARKER = DatapackLoader::endMarker;
+
+    private static void endMarker() {}
+
     private static final ConcurrentHashMap<URI, Object> FILE_SYSTEM_LOCKS = new ConcurrentHashMap<>();
 
     public static CompletableFuture<Void> loadAllData(MinecraftServer server) {
@@ -129,7 +133,7 @@ public class DatapackLoader {
                 System.currentTimeMillis() - startTime);
         }, startupAppExecutor);
 
-        finalSyncFuture.whenComplete((ignored, throwable) -> {
+        CompletableFuture<Void> startupCompletionFuture = finalSyncFuture.whenComplete((ignored, throwable) -> {
             if (throwable != null) {
                 startupTaskQueue.clear();
             }
@@ -140,7 +144,7 @@ public class DatapackLoader {
         CompletableFuture<Void> drainFuture = CompletableFuture
             .runAsync(() -> drainStartupTasks(startupTaskQueue), ioExecutor);
 
-        CompletableFuture<Void> result = drainFuture.thenCompose(ignored -> finalSyncFuture);
+        CompletableFuture<Void> result = drainFuture.thenCompose(ignored -> startupCompletionFuture);
 
         return result.whenComplete((ignored, throwable) -> {
             try {
@@ -216,16 +220,16 @@ public class DatapackLoader {
                 if (future != null) {
                     String listenerName = listener.getClass()
                         .getName();
-                    future.whenComplete((ignored1, throwable) -> {
+                    CompletableFuture<Void> monitoredFuture = future.whenComplete((ignored1, throwable) -> {
                         if (throwable != null) {
                             OKCore.okLog(Level.ERROR, "DataLoader: External listener failed: {}", listenerName);
-
                             logFutureFailure(listenerName, throwable);
                         } else {
                             OKCore.okLog(Level.INFO, "DataLoader: External listener completed: {}", listenerName);
                         }
                     });
-                    futures.add(future);
+
+                    futures.add(monitoredFuture);
                 }
             }
 

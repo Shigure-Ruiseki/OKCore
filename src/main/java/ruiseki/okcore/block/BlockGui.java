@@ -19,7 +19,7 @@ import ruiseki.okcore.helper.BlockStateHelpers;
  * @author rubensworks
  *
  */
-public abstract class BlockGui extends BlockBase implements IBlockGui {
+public abstract class BlockGui extends BlockBase implements IBlockPropertyProvider, IBlockGui {
 
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
@@ -50,7 +50,7 @@ public abstract class BlockGui extends BlockBase implements IBlockGui {
         return IBlockGui.onBlockActivatedHook(
             this,
             this::getGuiProvider,
-            BlockStateHelpers.getState(world, pos),
+            BlockStateHelpers.getBlockState(world, x, y, z),
             world,
             pos,
             player,

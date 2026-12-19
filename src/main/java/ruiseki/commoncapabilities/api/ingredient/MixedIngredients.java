@@ -3,6 +3,7 @@ package ruiseki.commoncapabilities.api.ingredient;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -16,7 +17,7 @@ import ruiseki.commoncapabilities.api.capability.recipehandler.IRecipeDefinition
 
 /**
  * Raw implementation of mixed ingredients.
- * 
+ *
  * @author rubensworks
  */
 public class MixedIngredients extends MixedIngredientsAdapter {
@@ -50,7 +51,7 @@ public class MixedIngredients extends MixedIngredientsAdapter {
     }
 
     public static <T> MixedIngredients ofInstances(IngredientComponent<T, ?> component, Collection<T> instances) {
-        Map<IngredientComponent<?, ?>, List<?>> ingredients = Maps.newIdentityHashMap();
+        IdentityHashMap<IngredientComponent<?, ?>, List<?>> ingredients = Maps.newIdentityHashMap();
         ingredients
             .put(component, instances instanceof ArrayList ? (List<?>) instances : Lists.newArrayList(instances));
         return new MixedIngredients(ingredients);
@@ -58,7 +59,7 @@ public class MixedIngredients extends MixedIngredientsAdapter {
 
     /**
      * Create a new ingredients for a single instance.
-     * 
+     *
      * @param component A component type.
      * @param instance  An instance.
      * @param <T>       The instance type.
@@ -71,12 +72,12 @@ public class MixedIngredients extends MixedIngredientsAdapter {
     /**
      * Create ingredients from the given recipe's input.
      * This will create the ingredients based on the first prototype of the recipe's inputs.
-     * 
+     *
      * @param recipe A recipe.
      * @return New ingredients.
      */
     public static MixedIngredients fromRecipeInput(IRecipeDefinition recipe) {
-        Map<IngredientComponent<?, ?>, List<?>> ingredients = Maps.newIdentityHashMap();
+        IdentityHashMap<IngredientComponent<?, ?>, List<?>> ingredients = Maps.newIdentityHashMap();
         for (IngredientComponent<?, ?> component : recipe.getInputComponents()) {
             IIngredientMatcher<?, ?> matcher = component.getMatcher();
             List<?> instances = recipe.getInputs(component)

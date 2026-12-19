@@ -1,10 +1,17 @@
-
 plugins {
+    id 'net.ltgt.errorprone' version '4.2.0'
     id 'com.gtnewhorizons.gtnhconvention'
 }
 
 minecraft {
-    def cleanVersion = project.modVersion.toString().split('-')[0].split('\\+')[0]
+    def rawVersion = project.modVersion.toString()
+
+    // Detect Git commit hash, including git describe / dirty suffix.
+    def isCommitBuild = rawVersion ==~ /(?i).*(?:^|[+.-])g?[0-9a-f]{7,40}(?:-dirty)?$/
+
+    def cleanVersion = isCommitBuild
+        ? "99.0.0.0"
+        : rawVersion.split('-')[0].split('\\+')[0]
 
     injectedTags.put("VERSION", cleanVersion)
 
@@ -15,8 +22,36 @@ minecraft {
     injectedTags.put("MOD_GROUP", project.modGroup)
 }
 
-tasks.processResources {
-    from(configurations["deploader"]) {
-        rename { "fplib_deploader.jar" }
+tasks.named("test") {
+    failOnNoDiscoveredTests = false
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.errorprone {
+        error('NullAway')
+
+        option('NullAway:OnlyNullMarked', 'true')
+        option('NullAway:JSpecifyMode', 'true')
+
+        // Crash bug in ErrorProne 2.42.0 on Lombok-generated null check strings
+        disable('StringConcatToTextBlock')
+        // Noisy / MC 1.7.10 architectural false-positives
+        disable('MissingSummary')
+        disable('EnumOrdinal')
+        disable('MutablePublicArray')
+        disable('InlineMeSuggester')
+        disable('ImmutableEnumChecker')
+        disable('NonApiType')
+        disable('ReferenceEquality')
     }
+
+    def compilerVersion = javaCompiler.get().metadata.languageVersion.asInt()
+
+    if (compilerVersion < 17) {
+        options.errorprone.enabled = false
+    }
+}
+
+tasks.named('compileInjectedTagsJava', JavaCompile) {
+    options.errorprone.disable('RequireExplicitNullMarking')
 }

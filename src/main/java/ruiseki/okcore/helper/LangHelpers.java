@@ -112,8 +112,8 @@ public class LangHelpers {
             Object[] realParameters = new Object[parameters.length];
             for (int i = 0; i < parameters.length; i++) {
                 Object param = parameters[i];
-                if (param instanceof UnlocalizedString) {
-                    realParameters[i] = ((UnlocalizedString) param).localize();
+                if (param instanceof UnlocalizedString unlocalizedString) {
+                    realParameters[i] = unlocalizedString.localize();
                 } else {
                     realParameters[i] = param;
                 }
@@ -127,8 +127,8 @@ public class LangHelpers {
             tag.setString("parameterizedString", parameterizedString);
             NBTTagList list = new NBTTagList();
             for (Object parameter : parameters) {
-                if (parameter instanceof UnlocalizedString) {
-                    NBTTagCompound objectTag = ((UnlocalizedString) parameter).serializeNBT();
+                if (parameter instanceof UnlocalizedString unlocalizedString) {
+                    NBTTagCompound objectTag = unlocalizedString.serializeNBT();
                     objectTag.setString("type", "object");
                     list.appendTag(objectTag);
                 } else {

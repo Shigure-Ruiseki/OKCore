@@ -9,7 +9,7 @@ final class TextNode implements SearchNode {
     private final String query;
 
     TextNode(String query) {
-        this.query = query.toLowerCase();
+        this.query = query.toLowerCase(Locale.ROOT);
     }
 
     @Override

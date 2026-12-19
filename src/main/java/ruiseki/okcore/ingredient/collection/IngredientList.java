@@ -25,8 +25,8 @@ public class IngredientList<T, M> extends IngredientCollectionCollectionAdapter<
 
     @Override
     public boolean equals(Object obj) {
-        return obj == this || obj instanceof IngredientList
-            && IngredientCollections.equalsCheckedOrdered(this, (IIngredientCollection<T, M>) obj);
+        return obj == this || (obj instanceof IngredientList
+            && IngredientCollections.equalsCheckedOrdered(this, (IIngredientCollection<T, M>) obj));
     }
 
     @Nullable

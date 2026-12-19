@@ -58,8 +58,8 @@ public class GeneralConfig extends DummyConfig {
             List<INbtPathNavigation> navigations = Lists.newArrayList();
 
             String[] paths;
-            if (value instanceof String[]) {
-                paths = (String[]) value;
+            if (value instanceof String[]strings) {
+                paths = strings;
             } else if (value instanceof List) {
                 paths = ((List<?>) value).stream()
                     .map(Object::toString)

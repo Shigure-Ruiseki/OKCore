@@ -16,6 +16,7 @@ import ruiseki.okcore.helper.PacketHelpers;
 import ruiseki.okcore.item.IItemSharedTag;
 
 @Mixin(C0EPacketClickWindow.class)
+@SuppressWarnings("UnusedMethod")
 public abstract class MixinC0EPacketClickWindow {
 
     @WrapOperation(

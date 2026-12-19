@@ -45,10 +45,10 @@ public class NbtPathExpressionExecutionContext {
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof NbtPathExpressionExecutionContext)) {
+        if (!(obj instanceof NbtPathExpressionExecutionContext that)) {
             return false;
         }
-        NbtPathExpressionExecutionContext that = (NbtPathExpressionExecutionContext) obj;
+
         return this.getCurrentTag()
             .equals(that.getCurrentTag()) && Objects.equals(this.getParentContext(), that.getParentContext());
     }

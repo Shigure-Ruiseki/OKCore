@@ -76,10 +76,12 @@ public class ShapelessRecipe implements ICraftingRecipe {
             : RecipeMatcher.findMatches(inputs, this.ingredients) != null);
     }
 
+    @Override
     public ItemStack assemble(InventoryCrafting inventory) {
         return this.result.copy();
     }
 
+    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width * height >= this.ingredients.size();
     }

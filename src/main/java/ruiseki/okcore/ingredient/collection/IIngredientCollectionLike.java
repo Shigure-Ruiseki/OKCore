@@ -47,16 +47,19 @@ public interface IIngredientCollectionLike<T, M, I> extends Iterable<I> {
      * @return True if the given object is an ingredient collection of the same type, component type
      *         and contains the same instances.
      */
+    @Override
     public boolean equals(Object o);
 
     /**
      * @return A hashcode of this collection, based on the hash codes, provided by the component type.
      */
+    @Override
     public int hashCode();
 
     /**
      * @return A string representation of this collection, provided by the component type.
      */
+    @Override
     public String toString();
 
 }

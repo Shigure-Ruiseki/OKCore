@@ -173,7 +173,7 @@ public interface IContainerEventHandler extends IGuiEventListener {
      */
     @Override
     default boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        return this.getFocused() != null && this.isDragging() && button == 0 ? this.getFocused()
+        return (this.getFocused() != null && this.isDragging() && button == 0) ? this.getFocused()
             .mouseDragged(mouseX, mouseY, button, dragX, dragY) : false;
     }
 
@@ -275,6 +275,7 @@ public interface IContainerEventHandler extends IGuiEventListener {
      *
      * @param focused the requested focus state
      */
+    @Override
     default void setFocused(boolean focused) {}
 
     /**
@@ -282,6 +283,7 @@ public interface IContainerEventHandler extends IGuiEventListener {
      *
      * @return {@code true} if {@link #getFocused()} is non-null
      */
+    @Override
     default boolean isFocused() {
         return this.getFocused() != null;
     }
@@ -339,7 +341,7 @@ public interface IContainerEventHandler extends IGuiEventListener {
 
         if (Mouse.getEventDX() != 0 || Mouse.getEventDY() != 0) {
             double dragX = (double) Mouse.getEventDX() * gui.width / mc.displayWidth;
-            double dragY = (double) (-Mouse.getEventDY()) * gui.height / mc.displayHeight;
+            double dragY = (double) -Mouse.getEventDY() * gui.height / mc.displayHeight;
 
             if (this.isDragging() && this.getFocused() != null) {
                 return this.mouseDragged(x, y, 0, dragX, dragY);

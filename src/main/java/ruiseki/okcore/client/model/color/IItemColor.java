@@ -1,0 +1,12 @@
+package ruiseki.okcore.client.model.color;
+
+import net.minecraft.item.ItemStack;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+@SideOnly(Side.CLIENT)
+public interface IItemColor {
+
+    int colorMultiplier(ItemStack stack, int tintIndex);
+}

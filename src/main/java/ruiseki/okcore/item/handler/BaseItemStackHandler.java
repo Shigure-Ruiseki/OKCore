@@ -115,6 +115,7 @@ public class BaseItemStackHandler extends ItemStackHandler {
         }
     }
 
+    @Override
     public List<ItemStack> getStacks() {
         return this.stacks;
     }

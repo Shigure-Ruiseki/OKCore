@@ -3,6 +3,7 @@ package ruiseki.okcore.helper;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import net.minecraft.block.Block;
@@ -16,9 +17,9 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import lombok.NonNull;
 import ruiseki.okcore.datastructure.BlockStack;
 import ruiseki.okcore.datastructure.IUniqueIndex;
 import ruiseki.okcore.tag.Registries;
@@ -32,7 +33,7 @@ public class TagHelpers {
     }
 
     public static List<ItemStack> toItemStacks(TagKey<Item> tagKey) {
-        if (tagKey == null) return Collections.emptyList();
+        if (tagKey == null) return new ArrayList<>();
         List<ItemStack> result = new ArrayList<>();
         for (long packed : getManager().getPackedMembers(tagKey)) {
             Item item = getItemFromLong(packed);
@@ -44,7 +45,7 @@ public class TagHelpers {
     }
 
     public static List<BlockStack> toBlockStacks(TagKey<Block> tagKey) {
-        if (tagKey == null) return Collections.emptyList();
+        if (tagKey == null) return new ArrayList<>();
         List<BlockStack> result = new ArrayList<>();
         for (long packed : getManager().getPackedMembers(tagKey)) {
             Block block = getBlockFromLong(packed);
@@ -157,11 +158,13 @@ public class TagHelpers {
         return pack((IUniqueIndex) item, meta);
     }
 
-    public static long pack(@NonNull BlockStack stack) {
+    public static long pack(@NotNull BlockStack stack) {
+        Objects.requireNonNull(stack, "stack is marked non-null but is null");
         return pack(stack.getBlock(), stack.getMeta());
     }
 
-    public static long pack(@NonNull ItemStack stack) {
+    public static long pack(@NotNull ItemStack stack) {
+        Objects.requireNonNull(stack, "stack is marked non-null but is null");
         return pack((IUniqueIndex) stack.getItem(), stack.getItemDamage());
     }
 
@@ -216,10 +219,6 @@ public class TagHelpers {
 
     private static boolean matches(IUniqueIndex obj, int meta, long compareTo) {
         return pack(obj, meta) == compareTo;
-    }
-
-    private static boolean matchesObj(IUniqueIndex obj, long compareTo) {
-        return obj.okcore$getUniqueID() == (int) compareTo;
     }
 
     public static boolean matchesMeta(int meta, long compareTo) {

@@ -12,6 +12,12 @@ import net.minecraft.item.ItemBlock;
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait;
 import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry;
 
+/**
+ * Legacy reflection-based property registration component.
+ *
+ * @deprecated Use the native blockstate property registration API instead.
+ */
+@Deprecated
 public class BlockPropertyProviderComponent implements IBlockPropertyProvider {
 
     private final Block block;

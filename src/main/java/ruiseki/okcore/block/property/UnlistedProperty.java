@@ -7,6 +7,7 @@ import net.minecraft.world.IBlockAccess;
 
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait;
 
+@Deprecated
 public class UnlistedProperty<TValue> implements IProperty<TValue> {
 
     private final String name;

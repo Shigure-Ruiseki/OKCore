@@ -248,7 +248,7 @@ public abstract class GuiContainerExtended<T extends ContainerExtended> extends 
             color1,
             color1);
         int color2 = 1347420415;
-        int color3 = (color2 & 16711422) >> 1 | color2 & -16777216;
+        int color3 = (color2 & 16711422) >> 1 | (color2 & -16777216);
         this.drawGradientRect(
             xStart - 3,
             yStart - 3 + 1,
@@ -301,17 +301,17 @@ public abstract class GuiContainerExtended<T extends ContainerExtended> extends 
 
     // 4. WIDGET & CHILDREN MANAGEMENT
 
-    protected <T extends IGuiEventListener & IWidgetRenderable> T addRenderableWidget(T widget) {
+    protected <T2 extends IGuiEventListener & IWidgetRenderable> T2 addRenderableWidget(T2 widget) {
         this.renderables.add(widget);
         return this.addWidget(widget);
     }
 
-    protected <T extends IWidgetRenderable> T addRenderableOnly(T widget) {
+    protected <T2 extends IWidgetRenderable> T2 addRenderableOnly(T2 widget) {
         this.renderables.add(widget);
         return widget;
     }
 
-    protected <T extends IGuiEventListener> T addWidget(T widget) {
+    protected <T2 extends IGuiEventListener> T2 addWidget(T2 widget) {
         this.children.add(widget);
         return widget;
     }
@@ -395,11 +395,13 @@ public abstract class GuiContainerExtended<T extends ContainerExtended> extends 
         this.isDragging = dragging;
     }
 
+    @Override
     @Nullable
     public IGuiEventListener getFocused() {
         return this.focused;
     }
 
+    @Override
     public void setFocused(@Nullable IGuiEventListener focused) {
         if (this.focused != null) {
             this.focused.setFocused(false);

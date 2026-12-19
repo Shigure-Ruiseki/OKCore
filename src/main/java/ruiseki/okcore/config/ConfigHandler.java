@@ -148,7 +148,7 @@ public class ConfigHandler extends LinkedHashSet<ExtendedConfig<?, ?>> {
             }
         }
 
-        this.removeAll(this);
+        this.clear();
         saveAllConfigs();
     }
 
@@ -241,11 +241,12 @@ public class ConfigHandler extends LinkedHashSet<ExtendedConfig<?, ?>> {
     }
 
     @SubscribeEvent
+    @SuppressWarnings("unchecked")
     public void onRegistryEvent(RegistryEvent.Register event) {
         this.registryEventPassed = true;
         IForgeRegistry registry = event.getRegistry();
         registryEntriesHolder.get(registry.getRegistrySuperType())
-            .forEach((pair) -> {
+            .forEach(pair -> {
                 registry.register(pair.getLeft());
                 try {
                     if (pair.getRight() != null) {
@@ -253,7 +254,11 @@ public class ConfigHandler extends LinkedHashSet<ExtendedConfig<?, ?>> {
                             .call();
                     }
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    OKCore.okLog(
+                        Level.ERROR,
+                        "Failed to execute registry callback for " + registry.getRegistrySuperType()
+                            .getName(),
+                        e);
                 }
             });
     }
@@ -295,7 +300,7 @@ public class ConfigHandler extends LinkedHashSet<ExtendedConfig<?, ?>> {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof ConfigHandler && ((ConfigHandler) o).getMod()
+        return o instanceof ConfigHandler configHandler && configHandler.getMod()
             .equals(this.getMod());
     }
 

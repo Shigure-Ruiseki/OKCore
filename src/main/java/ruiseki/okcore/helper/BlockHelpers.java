@@ -15,6 +15,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.Nullable;
 
 import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
+import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry;
 
 import ruiseki.commoncapabilities.api.capability.block.BlockCapabilities;
 import ruiseki.okcore.capabilities.Capability;
@@ -121,7 +122,7 @@ public class BlockHelpers {
             return null;
         }
 
-        return BlockStateHelpers.getState(block, meta);
+        return BlockPropertyRegistry.getBlockState(block, meta);
     }
 
     /**
@@ -131,7 +132,7 @@ public class BlockHelpers {
      * @return The blockstate
      */
     public static BlockState getBlockStateFromItemStack(ItemStack stack) {
-        return BlockStateHelpers.getState(stack);
+        return BlockPropertyRegistry.getBlockState(stack);
     }
 
     /**
@@ -214,7 +215,7 @@ public class BlockHelpers {
      */
     public static <C> LazyOptional<C> getCapability(IBlockAccess world, BlockPos pos, Capability<C> capability,
         ForgeDirection side) {
-        BlockState blockState = BlockStateHelpers.getState(world, pos);
+        BlockState blockState = BlockPropertyRegistry.getBlockState(world, pos.getX(), pos.getY(), pos.getZ());
         return BlockCapabilities.getInstance()
             .getCapability(blockState, capability, world, pos, side);
     }

@@ -99,10 +99,10 @@ public class FluidHandlerItemCapacity extends FluidHandlerItemStack
     }
 
     @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability,
+    public @NotNull <T> LazyOptional<T> okcore$getCapability(@NotNull Capability<T> capability,
         @Nullable ForgeDirection facing) {
         return capability == FluidHandlerItemCapacityConfig.CAPABILITY ? LazyOptional.of(() -> this)
-            .cast() : super.getCapability(capability, facing);
+            .cast() : super.okcore$getCapability(capability, facing);
     }
 
     @Override

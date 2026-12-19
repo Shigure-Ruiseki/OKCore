@@ -45,7 +45,9 @@ public class ModelRegistry {
 
     public static BakedModel getBakedModel(ItemModelContext context) {
         if (ItemHelpers.isEmpty(context.getStack())) return MISSING_MODEL.bake();
-        IDefinitionList list = getDefinitionList(ItemHelpers.getItem(context.getStack()));
+        Item item = ItemHelpers.getItem(context.getStack());
+        if (item instanceof IItemModelInfo info) return info.getModel(context);
+        IDefinitionList list = getDefinitionList(item);
         return list.selectModel(context)
             .bake();
     }

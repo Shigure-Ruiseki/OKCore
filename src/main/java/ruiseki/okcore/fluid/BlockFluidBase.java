@@ -11,6 +11,9 @@ import net.minecraftforge.fluids.Fluid;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import lombok.experimental.Delegate;
+import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
+import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.IBlockGui;
 import ruiseki.okcore.block.IEntityDropParticleFXBlock;
 import ruiseki.okcore.block.ParticleDropBlockComponent;
@@ -27,7 +30,9 @@ import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
  *
  */
 public abstract class BlockFluidBase extends BlockFluidClassic
-    implements IBlockGui, IBlockStateNative, IEntityDropParticleFXBlock {
+    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IEntityDropParticleFXBlock  {
+    @Delegate
+    protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 
     private final BlockStateContainer stateContainer;
     private IBlockState defaultBlockState;

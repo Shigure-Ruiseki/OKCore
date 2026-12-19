@@ -6,6 +6,9 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
+import lombok.experimental.Delegate;
+import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
+import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.tileentity.TileEntityOK;
@@ -13,7 +16,9 @@ import ruiseki.okcore.tileentity.TileEntityOK;
 /**
  * Block with a tile entity and a custom GUI framework.
  */
-public abstract class BlockTileGui extends BlockTile implements IBlockGui {
+public abstract class BlockTileGui extends BlockTile implements IBlockPropertyProvider, IBlockGui  {
+    @Delegate
+    protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 
     public BlockTileGui(Material material, Class<? extends TileEntityOK> tileEntity) {
         super(material, tileEntity);

@@ -10,6 +10,9 @@ import net.minecraft.item.Item;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 
+import lombok.experimental.Delegate;
+import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
+import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.IBlockStateNative;
@@ -19,7 +22,9 @@ import ruiseki.okcore.item.IInformationProvider;
 /**
  * Door block that can hold ExtendedConfigs.
  */
-public class BlockDoorBase extends BlockDoor implements IBlockGui, IBlockStateNative, IInformationProvider {
+public class BlockDoorBase extends BlockDoor implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider  {
+    @Delegate
+    protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 
     private final BlockStateContainer stateContainer;
     private IBlockState defaultBlockState;

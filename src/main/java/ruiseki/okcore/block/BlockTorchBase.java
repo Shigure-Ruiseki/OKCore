@@ -17,7 +17,9 @@ import ruiseki.okcore.item.IInformationProvider;
  * @author rubensworks
  *
  */
-public class BlockTorchBase extends BlockTorch implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider  {
+public class BlockTorchBase extends BlockTorch
+    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider {
+
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 

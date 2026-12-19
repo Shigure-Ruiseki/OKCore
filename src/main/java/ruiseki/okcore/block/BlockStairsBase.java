@@ -12,7 +12,9 @@ import ruiseki.okcore.block.state.IBlockStateNative;
 import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 import ruiseki.okcore.item.IInformationProvider;
 
-public class BlockStairsBase extends BlockStairs implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider  {
+public class BlockStairsBase extends BlockStairs
+    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider {
+
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 

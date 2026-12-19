@@ -24,7 +24,9 @@ import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 import ruiseki.okcore.item.IInformationProvider;
 import ruiseki.okcore.world.gen.WorldGeneratorTree;
 
-public class BlockSaplingBase extends BlockSapling implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider  {
+public class BlockSaplingBase extends BlockSapling
+    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider {
+
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 

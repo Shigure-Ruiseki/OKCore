@@ -19,7 +19,8 @@ import ruiseki.okcore.helper.BlockStateHelpers;
  * @author rubensworks
  *
  */
-public abstract class BlockGui extends BlockBase implements IBlockPropertyProvider, IBlockGui  {
+public abstract class BlockGui extends BlockBase implements IBlockPropertyProvider, IBlockGui {
+
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 

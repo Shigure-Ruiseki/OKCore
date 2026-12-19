@@ -57,9 +57,9 @@ public class BlockPropertyProviderComponent implements IBlockPropertyProvider {
                 Object value = field.get(isStatic ? null : block);
                 if (value == null) continue;
 
-                if (value instanceof IProperty<?> property) {
+                if (value instanceof IProperty<?>property) {
                     register(property, annotation);
-                } else if (value instanceof IProperty<?>[] array) {
+                } else if (value instanceof IProperty<?>[]array) {
                     for (IProperty<?> property : array) {
                         if (property != null) {
                             register(property, annotation);

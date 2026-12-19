@@ -16,7 +16,8 @@ import ruiseki.okcore.tileentity.TileEntityOK;
 /**
  * Block with a tile entity and a custom GUI framework.
  */
-public abstract class BlockTileGui extends BlockTile implements IBlockPropertyProvider, IBlockGui  {
+public abstract class BlockTileGui extends BlockTile implements IBlockPropertyProvider, IBlockGui {
+
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
 

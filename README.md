@@ -28,4 +28,4 @@ Optional integrations are detected at runtime and include Controlling, Waila, NE
 
 ## Documentation
 
-- [Full documentation](DOCS.md)
+- [Full documentation](docs.md)

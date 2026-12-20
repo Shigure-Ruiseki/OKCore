@@ -15,7 +15,7 @@ public class EnergyStorageConfig extends CapabilityConfig<IEnergyStorage> {
     public static EnergyStorageConfig _instance;
 
     @CapabilityInject(IEnergyStorage.class)
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway") // Initialized dynamically by Forge through reflection.
     public static Capability<IEnergyStorage> CAPABILITY = null;
 
     /**

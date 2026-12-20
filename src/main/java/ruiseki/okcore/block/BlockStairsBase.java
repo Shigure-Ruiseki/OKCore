@@ -1,6 +1,9 @@
 package ruiseki.okcore.block;
 
 import net.minecraft.block.Block;
+import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.block.BlockStairs;
 
 import lombok.experimental.Delegate;
@@ -8,12 +11,14 @@ import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
 import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.datastructure.BlockPos;
+import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.block.state.IBlockStateNative;
 import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 import ruiseki.okcore.item.IInformationProvider;
 
 public class BlockStairsBase extends BlockStairs
-    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider {
+    implements IBlockPropertyProvider, IBlockGui, IBlockBehaviors, IInformationProvider {
 
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
@@ -49,4 +54,19 @@ public class BlockStairsBase extends BlockStairs
     public IBlockState okcore$getDefaultState() {
         return this.defaultBlockState;
     }
+    
+    /**
+     * Final vanilla entry point. Preserve superclass behavior, then dispatch
+     * to the native-state behavior hook.
+     */
+    @Override
+    public final boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side,
+        float hitX, float hitY, float hitZ) {
+        boolean vanillaResult = super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
+        IBlockState state = BlockStateHelpers.getBlockState(world, x, y, z);
+        boolean behaviorResult = this.onBlockActivated(
+            state, world, new BlockPos(x, y, z), player, ForgeDirection.getOrientation(side), hitX, hitY, hitZ);
+        return vanillaResult || behaviorResult;
+    }
+
 }

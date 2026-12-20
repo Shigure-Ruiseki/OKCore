@@ -3,9 +3,11 @@ package ruiseki.okcore.fluid;
 import java.util.Random;
 
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.BlockFluidClassic;
 import net.minecraftforge.fluids.Fluid;
 
@@ -20,6 +22,8 @@ import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
 import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.datastructure.BlockPos;
+import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.block.state.IBlockStateNative;
 import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 
@@ -30,7 +34,7 @@ import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
  *
  */
 public abstract class BlockFluidBase extends BlockFluidClassic
-    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IEntityDropParticleFXBlock {
+    implements IBlockPropertyProvider, IBlockGui, IBlockBehaviors, IEntityDropParticleFXBlock {
 
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
@@ -79,6 +83,21 @@ public abstract class BlockFluidBase extends BlockFluidClassic
     public IBlockState okcore$getDefaultState() {
         return this.defaultBlockState;
     }
+    
+    /**
+     * Final vanilla entry point. Preserve superclass behavior, then dispatch
+     * to the native-state behavior hook.
+     */
+    @Override
+    public final boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side,
+        float hitX, float hitY, float hitZ) {
+        boolean vanillaResult = super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
+        IBlockState state = BlockStateHelpers.getBlockState(world, x, y, z);
+        boolean behaviorResult = this.onBlockActivated(
+            state, world, new BlockPos(x, y, z), player, ForgeDirection.getOrientation(side), hitX, hitY, hitZ);
+        return vanillaResult || behaviorResult;
+    }
+
 
     @Override
     public AxisAlignedBB getCollisionBoundingBoxFromPool(World world, int x, int y, int z) {

@@ -30,6 +30,8 @@ public interface IBlockBehaviors extends IBlockStateNative {
      * @param hitZ local hit Z coordinate
      * @return true when the activation was handled
      */
-    boolean onBlockActivated(IBlockState state, World world, BlockPos pos, EntityPlayer player, ForgeDirection side,
-        float hitX, float hitY, float hitZ);
+    default boolean onBlockActivated(IBlockState state, World world, BlockPos pos, EntityPlayer player,
+        ForgeDirection side, float hitX, float hitY, float hitZ) {
+        return false;
+    }
 }

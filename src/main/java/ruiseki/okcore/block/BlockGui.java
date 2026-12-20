@@ -32,6 +32,10 @@ public abstract class BlockGui extends BlockBase implements IBlockPropertyProvid
     @Override
     public boolean onBlockActivated(IBlockState state, World world, BlockPos pos, EntityPlayer player,
         ForgeDirection side, float subX, float subY, float subZ) {
+        if (super.onBlockActivated(state, world, pos, player, side, subX, subY, subZ)) {
+            return true;
+        }
+
         // Drop through if the player is sneaking
         if (player.isSneaking()) {
             return false;

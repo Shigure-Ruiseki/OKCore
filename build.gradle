@@ -30,7 +30,7 @@ tasks.withType(JavaCompile).configureEach {
     options.errorprone {
         error('NullAway')
 
-        option('NullAway:OnlyNullMarked', 'true')
+        option('NullAway:AnnotatedPackages', 'ruiseki.okcore.energy')
         option('NullAway:JSpecifyMode', 'true')
 
         // Crash bug in ErrorProne 2.42.0 on Lombok-generated null check strings

@@ -133,7 +133,7 @@ public class EFRCookingHelpers {
         return Ingredient.of(input.copy());
     }
 
-    private static Ingredient createFallbackIngredient(ItemStack input, Collection<ItemStack> explicitInputs) {
+    static Ingredient createFallbackIngredient(ItemStack input, Collection<ItemStack> explicitInputs) {
         List<ItemStack> excluded = explicitInputs.stream()
             .filter(explicit -> explicit.getItem() == input.getItem())
             .collect(Collectors.toList());

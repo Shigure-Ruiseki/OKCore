@@ -21,9 +21,7 @@ public class EnergyReceiverComponent implements IEnergyReceiver {
     }
 
     private LazyOptional<IEnergyStorage> getCapability(ForgeDirection side) {
-        return CapabilityEnergy.ENERGY != null
-            ? CapabilityHelpers.getCapability(this.tile, CapabilityEnergy.ENERGY, side)
-            : LazyOptional.empty();
+        return CapabilityHelpers.getCapability(this.tile, CapabilityEnergy.ENERGY, side);
     }
 
     @Override

@@ -11,9 +11,11 @@ public class EnergyStorageConfig extends CapabilityConfig<IEnergyStorage> {
     /**
      * The unique instance.
      */
+    @SuppressWarnings("NullAway.Init")
     public static EnergyStorageConfig _instance;
 
     @CapabilityInject(IEnergyStorage.class)
+    @SuppressWarnings("NullAway.Init")
     public static Capability<IEnergyStorage> CAPABILITY = null;
 
     /**

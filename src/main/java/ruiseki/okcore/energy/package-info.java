@@ -1,2 +1,2 @@
-@org.jetbrains.annotations.NotNullByDefault
+@org.jspecify.annotations.NullMarked
 package ruiseki.okcore.energy;

@@ -11,7 +11,7 @@ minecraft {
 
     def cleanVersion = isCommitBuild
         ? "99.0.0.0"
-        : rawVersion.split('-')[0].split('\\+')[0]
+        : rawVersion.split('-')[0].split('\\\\+')[0]
 
     injectedTags.put("VERSION", cleanVersion)
 
@@ -30,7 +30,7 @@ tasks.withType(JavaCompile).configureEach {
     options.errorprone {
         error('NullAway')
 
-        option('NullAway:AnnotatedPackages', 'ruiseki.okcore.energy')
+        option('NullAway:OnlyNullMarked', 'true')
         option('NullAway:JSpecifyMode', 'true')
 
         // Crash bug in ErrorProne 2.42.0 on Lombok-generated null check strings

@@ -2,7 +2,7 @@ package ruiseki.okcore.energy;
 
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import cofh.api.energy.IEnergyStorage;
 import lombok.Getter;

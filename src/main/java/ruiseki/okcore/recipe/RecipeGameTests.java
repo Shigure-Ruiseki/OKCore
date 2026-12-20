@@ -25,8 +25,7 @@ public final class RecipeGameTests {
     @GameTest(timeoutTicks = 40)
     public static void deserializesAndMatchesShapedCraftingRecipe(GameTestHelper helper) {
         JsonObject json = parse(
-            "{"
-                + "\"type\":\"minecraft:crafting_shaped\","
+            "{" + "\"type\":\"minecraft:crafting_shaped\","
                 + "\"pattern\":[\"I\"],"
                 + "\"key\":{\"I\":{\"item\":\"minecraft:iron_ingot\"}},"
                 + "\"result\":{\"item\":\"minecraft:gold_ingot\"}"
@@ -36,17 +35,25 @@ public final class RecipeGameTests {
 
         helper.assertTrue(decoded instanceof ShapedRecipe);
         ShapedRecipe recipe = (ShapedRecipe) decoded;
-        helper.assertEquals(1, recipe.getIngredients().size());
-        helper.assertTrue(recipe.getIngredients().get(0).test(new ItemStack(Items.iron_ingot)));
-        helper.assertEquals(Items.gold_ingot, recipe.getResultItem().getItem());
+        helper.assertEquals(
+            1,
+            recipe.getIngredients()
+                .size());
+        helper.assertTrue(
+            recipe.getIngredients()
+                .get(0)
+                .test(new ItemStack(Items.iron_ingot)));
+        helper.assertEquals(
+            Items.gold_ingot,
+            recipe.getResultItem()
+                .getItem());
         helper.succeed();
     }
 
     @GameTest(timeoutTicks = 40)
     public static void deserializesAndMatchesShapelessCraftingRecipe(GameTestHelper helper) {
         JsonObject json = parse(
-            "{"
-                + "\"type\":\"minecraft:crafting_shapeless\","
+            "{" + "\"type\":\"minecraft:crafting_shapeless\","
                 + "\"ingredients\":["
                 + "{\"item\":\"minecraft:iron_ingot\"},"
                 + "{\"item\":\"minecraft:gold_ingot\"}"
@@ -58,18 +65,29 @@ public final class RecipeGameTests {
 
         helper.assertTrue(decoded instanceof ShapelessRecipe);
         ShapelessRecipe recipe = (ShapelessRecipe) decoded;
-        helper.assertEquals(2, recipe.getIngredients().size());
-        helper.assertTrue(recipe.getIngredients().get(0).test(new ItemStack(Items.iron_ingot)));
-        helper.assertTrue(recipe.getIngredients().get(1).test(new ItemStack(Items.gold_ingot)));
-        helper.assertEquals(Items.diamond, recipe.getResultItem().getItem());
+        helper.assertEquals(
+            2,
+            recipe.getIngredients()
+                .size());
+        helper.assertTrue(
+            recipe.getIngredients()
+                .get(0)
+                .test(new ItemStack(Items.iron_ingot)));
+        helper.assertTrue(
+            recipe.getIngredients()
+                .get(1)
+                .test(new ItemStack(Items.gold_ingot)));
+        helper.assertEquals(
+            Items.diamond,
+            recipe.getResultItem()
+                .getItem());
         helper.succeed();
     }
 
     @GameTest(timeoutTicks = 40)
     public static void deserializesAndMatchesSmeltingRecipe(GameTestHelper helper) {
         JsonObject json = parse(
-            "{"
-                + "\"type\":\"minecraft:smelting\","
+            "{" + "\"type\":\"minecraft:smelting\","
                 + "\"ingredient\":{\"item\":\"minecraft:iron_ingot\"},"
                 + "\"result\":\"minecraft:gold_ingot\","
                 + "\"experience\":0.7,"
@@ -80,15 +98,23 @@ public final class RecipeGameTests {
 
         helper.assertTrue(decoded instanceof FurnaceRecipe);
         FurnaceRecipe recipe = (FurnaceRecipe) decoded;
-        helper.assertTrue(recipe.getIngredient().test(new ItemStack(Items.iron_ingot)));
-        helper.assertFalse(recipe.getIngredient().test(new ItemStack(Items.gold_ingot)));
-        helper.assertEquals(Items.gold_ingot, recipe.getResultItem().getItem());
+        helper.assertTrue(
+            recipe.getIngredient()
+                .test(new ItemStack(Items.iron_ingot)));
+        helper.assertFalse(
+            recipe.getIngredient()
+                .test(new ItemStack(Items.gold_ingot)));
+        helper.assertEquals(
+            Items.gold_ingot,
+            recipe.getResultItem()
+                .getItem());
         helper.assertEquals(200, recipe.getCookingTime());
         helper.assertEquals(0.7F, recipe.getExperience(), 0.0001F);
         helper.succeed();
     }
 
     private static JsonObject parse(String json) {
-        return new JsonParser().parse(json).getAsJsonObject();
+        return new JsonParser().parse(json)
+            .getAsJsonObject();
     }
 }

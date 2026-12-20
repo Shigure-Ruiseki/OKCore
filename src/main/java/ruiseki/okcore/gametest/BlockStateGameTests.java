@@ -215,6 +215,45 @@ public final class BlockStateGameTests {
         helper.succeed();
     }
 
+    @GameTest(timeoutTicks = 40)
+    public static void storesDoorHalvesWithVanillaPropertyOwnership(GameTestHelper helper) {
+        ruiseki.okcore.block.BlockDoorBase door = new ruiseki.okcore.block.BlockDoorBase(
+            net.minecraft.block.material.Material.wood);
+
+        helper.setBlock(2, 0, 2, Blocks.stone, 0);
+        helper.setBlock(2, 1, 2, door, 0);
+        helper.setBlock(2, 2, 2, door, 0);
+
+        door.placeDoor(helper.getWorld(), 2, 1, 2, ForgeDirection.EAST, true);
+
+        IBlockState lower = BlockStateHelpers.getBlockState(helper.getWorld(), 2, 1, 2);
+        IBlockState upper = BlockStateHelpers.getBlockState(helper.getWorld(), 2, 2, 2);
+
+        helper.assertEquals(ruiseki.okcore.block.BlockDoorBase.DoorHalf.LOWER, lower.getValue(
+            ruiseki.okcore.block.BlockDoorBase.HALF));
+        helper.assertEquals(ForgeDirection.EAST, lower.getValue(ruiseki.okcore.block.BlockDoorBase.FACING));
+        helper.assertEquals(false, lower.getValue(ruiseki.okcore.block.BlockDoorBase.OPEN));
+        helper.assertEquals(
+            ruiseki.okcore.block.BlockDoorBase.DoorHinge.LEFT,
+            lower.getValue(ruiseki.okcore.block.BlockDoorBase.HINGE));
+
+        helper.assertEquals(ruiseki.okcore.block.BlockDoorBase.DoorHalf.UPPER, upper.getValue(
+            ruiseki.okcore.block.BlockDoorBase.HALF));
+        helper.assertEquals(
+            ruiseki.okcore.block.BlockDoorBase.DoorHinge.RIGHT,
+            upper.getValue(ruiseki.okcore.block.BlockDoorBase.HINGE));
+        helper.assertEquals(false, upper.getValue(ruiseki.okcore.block.BlockDoorBase.POWERED));
+        helper.assertEquals(ForgeDirection.NORTH, upper.getValue(ruiseki.okcore.block.BlockDoorBase.FACING));
+
+        helper.assertEquals(
+            ruiseki.okcore.block.BlockDoorBase.DoorHinge.RIGHT,
+            door.getDoorState(helper.getWorld(), 2, 1, 2).getValue(ruiseki.okcore.block.BlockDoorBase.HINGE));
+        helper.assertEquals(
+            ForgeDirection.EAST,
+            door.getDoorState(helper.getWorld(), 2, 2, 2).getValue(ruiseki.okcore.block.BlockDoorBase.FACING));
+        helper.succeed();
+    }
+
     private static BlockStateContainer createContainer() {
         return new BlockStateContainer.Builder(Blocks.stone).add(ACTIVE)
             .add(LEVEL)

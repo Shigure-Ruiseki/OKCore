@@ -1,5 +1,7 @@
 package ruiseki.okcore.energy.capability;
 
+import org.jspecify.annotations.Nullable;
+
 import cofh.api.energy.IEnergyStorage;
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.capabilities.Capability;
@@ -11,10 +13,10 @@ public class EnergyStorageConfig extends CapabilityConfig<IEnergyStorage> {
     /**
      * The unique instance.
      */
-    public static EnergyStorageConfig _instance;
+    public static @Nullable EnergyStorageConfig _instance;
 
     @CapabilityInject(IEnergyStorage.class)
-    public static Capability<IEnergyStorage> CAPABILITY = null;
+    public static @Nullable Capability<IEnergyStorage> CAPABILITY = null;
 
     /**
      * Make a new instance.

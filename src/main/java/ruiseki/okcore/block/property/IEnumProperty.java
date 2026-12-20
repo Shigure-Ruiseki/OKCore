@@ -1,6 +1,7 @@
 package ruiseki.okcore.block.property;
 
 import java.lang.reflect.Type;
+import java.util.Locale;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.IBlockAccess;
@@ -42,13 +43,13 @@ public interface IEnumProperty<E extends Enum<E>> extends IProperty<E> {
     @Override
     default String stringify(E value) {
         return value.name()
-            .toLowerCase();
+            .toLowerCase(Locale.ROOT);
     }
 
     @Override
     default E parse(String text) throws InvalidPropertyTextException {
         try {
-            return Enum.valueOf(getEnumClass(), text.toUpperCase());
+            return Enum.valueOf(getEnumClass(), text.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             throw new InvalidPropertyTextException("Invalid enum value: " + text, e);
         }

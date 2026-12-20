@@ -2,7 +2,7 @@ package ruiseki.okcore.block.property;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.block.Block;
@@ -29,7 +29,7 @@ public class BlockPropertyProviderComponent implements IBlockPropertyProvider {
     }
 
     private List<Field> generateAutoPropertyFields(Class<?> clazz) {
-        List<Field> fields = new LinkedList<>();
+        List<Field> fields = new ArrayList<>();
 
         for (Class<?> current = clazz; current != null && current != Object.class; current = current.getSuperclass()) {
             for (Field field : current.getDeclaredFields()) {

@@ -279,11 +279,9 @@ public class Versions {
                 }
             }
             displayed = true;
-            try {
-                FMLCommonHandler.instance()
-                    .bus()
-                    .unregister(this);
-            } catch (Exception e) {}
+            FMLCommonHandler.instance()
+                .bus()
+                .unregister(this);
         }
     }
 

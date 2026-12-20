@@ -109,7 +109,7 @@ public final class BlockStateGameTests {
                 .size());
         helper.assertSame(properties, state.getProperties());
         helper.assertEquals(
-            Boolean.TRUE,
+            true,
             state.getProperties()
                 .get(ACTIVE));
         helper.assertEquals(

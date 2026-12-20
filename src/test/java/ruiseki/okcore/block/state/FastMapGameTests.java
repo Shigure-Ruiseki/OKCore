@@ -33,6 +33,7 @@ public final class FastMapGameTests {
     private static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 2);
     private static final List<IListedProperty<?>> PROPERTIES = List.of(ENABLED, LEVEL);
     private static final ImmutableMap<IUnlistedProperty<?>, Optional<?>> NO_UNLISTED_PROPERTIES = ImmutableMap.of();
+    @SuppressWarnings("UnusedVariable") // Volatile writes keep benchmark results observable to the JVM.
     private static volatile Object blackhole;
 
     @GameTest(timeoutTicks = 40)

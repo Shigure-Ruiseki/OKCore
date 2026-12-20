@@ -1,7 +1,7 @@
 package ruiseki.okcore.recipe;
 
 import java.util.BitSet;
-import java.util.LinkedList;
+import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Queue;
 import java.util.function.Predicate;
@@ -63,7 +63,7 @@ public class RecipeMatcher {
 
     // This is bad... need to think of a better cascade, recursion instead of stack?
     private static boolean claim(int[] ret, BitSet data, int claimed, int elements) {
-        Queue<Integer> pending = new LinkedList<Integer>();
+        Queue<Integer> pending = new ArrayDeque<Integer>();
         pending.add(claimed);
 
         while (pending.peek() != null) {

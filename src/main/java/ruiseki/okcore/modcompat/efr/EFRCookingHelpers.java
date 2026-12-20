@@ -11,7 +11,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.oredict.OreDictionary;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import ganymedes01.etfuturum.recipes.BlastFurnaceRecipes;
@@ -137,7 +136,6 @@ public class EFRCookingHelpers {
     private static Ingredient createFallbackIngredient(ItemStack input, Collection<ItemStack> explicitInputs) {
         List<ItemStack> excluded = explicitInputs.stream()
             .filter(explicit -> explicit.getItem() == input.getItem())
-            .filter(explicit -> ItemHelpers.getStackMeta(explicit) != OreDictionary.WILDCARD_VALUE)
             .collect(Collectors.toList());
         if (excluded.isEmpty()) return createIngredient(input);
         return new ExcludedIngredient(input, excluded);

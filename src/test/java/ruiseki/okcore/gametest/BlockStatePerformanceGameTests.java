@@ -181,11 +181,7 @@ public final class BlockStatePerformanceGameTests {
             properties[i] = BooleanProperty.create("property_" + i);
         }
 
-        return new Scenario(
-            "boolean_" + propertyCount,
-            properties,
-            properties[0],
-            new Comparable<?>[] { false, true });
+        return new Scenario("boolean_" + propertyCount, properties, properties[0], new Comparable<?>[] { false, true });
     }
 
     private static Scenario integerScenario(int cardinality) {

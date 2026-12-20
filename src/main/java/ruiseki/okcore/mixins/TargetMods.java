@@ -33,7 +33,6 @@ public enum TargetMods implements ITargetMod {
             .setModId(libMod.modid);
     }
 
-
     @NotNull
     @Override
     public TargetModBuilder getBuilder() {

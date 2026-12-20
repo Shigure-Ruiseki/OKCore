@@ -1,7 +1,7 @@
 package ruiseki.okcore.recipe;
 
-import net.minecraft.item.ItemStack;
 import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
 import com.google.gson.JsonObject;
@@ -74,8 +74,7 @@ public final class RecipeGameTests {
             + "\"ingredient\":{\"item\":\"minecraft:iron_ingot\"},"
             + "\"result\":\"minecraft:gold_ingot\","
             + "\"experience\":0.7,"
-            + "\"cookingtime\": smelt_time"
-            .replace("smelt_time", "200")
+            + "\"cookingtime\":200"
             + "}");
 
         IRecipeOK<?> decoded = RecipeRegistry.deserialize(

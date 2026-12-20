@@ -14,6 +14,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.logging.log4j.Level;
 import org.jetbrains.annotations.Nullable;
@@ -25,8 +26,10 @@ import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.IBlockStateNative;
+import ruiseki.okcore.block.IBlockBehaviors;
 import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 import ruiseki.okcore.datastructure.BlockPos;
+import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.MinecraftHelpers;
 import ruiseki.okcore.helper.TileHelpers;
 import ruiseki.okcore.inventory.IGuiConstructor;
@@ -35,7 +38,7 @@ import ruiseki.okcore.tileentity.TileEntityNBTStorage;
 import ruiseki.okcore.tileentity.TileEntityOK;
 
 public class BlockTile extends BlockContainer
-    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider {
+    implements IBlockPropertyProvider, IBlockGui, IBlockBehaviors, IInformationProvider {
 
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
@@ -83,6 +86,22 @@ public class BlockTile extends BlockContainer
     @Override
     public IBlockState okcore$getDefaultState() {
         return this.defaultBlockState;
+    }
+
+
+    /**
+     * Vanilla activation bridge for the internal block behavior API.
+     */
+    @Override
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
+        float hitY, float hitZ) {
+        IBlockState state = BlockStateHelpers.getBlockState(world, x, y, z);
+        return this.onBlockActivated(state, new BlockPos(x, y, z), ForgeDirection.getOrientation(side));
+    }
+
+    @Override
+    public boolean onBlockActivated(IBlockState state, BlockPos pos, ForgeDirection side) {
+        return false;
     }
 
     @Override

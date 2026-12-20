@@ -52,12 +52,12 @@ public class EnergyTransfer {
         this.sinkCap = EnergyHelpers.getEnergyStorage(sink, side);
     }
 
-    public void push(Object self, ForgeDirection side, Object target) {
+    public void push(@Nullable Object self, ForgeDirection side, @Nullable Object target) {
         source(self, side);
         sink(target, side.getOpposite());
     }
 
-    public void pull(Object self, ForgeDirection side, Object target) {
+    public void pull(@Nullable Object self, ForgeDirection side, @Nullable Object target) {
         source(target, side.getOpposite());
         sink(self, side);
     }

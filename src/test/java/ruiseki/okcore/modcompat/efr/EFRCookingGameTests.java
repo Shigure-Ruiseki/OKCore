@@ -25,9 +25,7 @@ public final class EFRCookingGameTests {
         ItemStack vanillaInput = new ItemStack(Items.iron_ingot, 1, 0);
         ItemStack efrWildcardInput = new ItemStack(Items.iron_ingot, 1, OreDictionary.WILDCARD_VALUE);
 
-        Ingredient fallback = EFRCookingHelpers.createFallbackIngredient(
-            vanillaInput,
-            List.of(efrWildcardInput));
+        Ingredient fallback = EFRCookingHelpers.createFallbackIngredient(vanillaInput, List.of(efrWildcardInput));
 
         helper.assertFalse(fallback.test(vanillaInput));
         helper.succeed();
@@ -38,9 +36,7 @@ public final class EFRCookingGameTests {
         ItemStack vanillaInput = new ItemStack(Items.iron_ingot, 1, 0);
         ItemStack efrSpecificInput = new ItemStack(Items.iron_ingot, 1, 2);
 
-        Ingredient fallback = EFRCookingHelpers.createFallbackIngredient(
-            vanillaInput,
-            List.of(efrSpecificInput));
+        Ingredient fallback = EFRCookingHelpers.createFallbackIngredient(vanillaInput, List.of(efrSpecificInput));
 
         helper.assertTrue(fallback.test(vanillaInput));
         helper.succeed();

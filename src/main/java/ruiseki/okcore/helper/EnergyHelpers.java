@@ -18,7 +18,9 @@ public class EnergyHelpers {
     }
 
     public static LazyOptional<IEnergyStorage> getEnergyStorage(TileEntity tile, ForgeDirection side) {
-        return CapabilityHelpers.getCapability(tile, CapabilityEnergy.ENERGY, side);
+        return CapabilityEnergy.ENERGY != null
+            ? CapabilityHelpers.getCapability(tile, CapabilityEnergy.ENERGY, side)
+            : LazyOptional.empty();
     }
 
     public static LazyOptional<IEnergyStorage> getEnergyStorage(World world, BlockPos pos, ForgeDirection side) {

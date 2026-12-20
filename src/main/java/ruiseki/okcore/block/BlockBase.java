@@ -65,17 +65,21 @@ public class BlockBase extends Block
      * behavior hook instead of injecting a Mixin into {@link Block}.
      */
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
-        float hitY, float hitZ) {
+    public final boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side,
+        float hitX, float hitY, float hitZ) {
+        boolean vanillaResult = super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
         IBlockState state = BlockStateHelpers.getBlockState(world, x, y, z);
-        return this.onBlockActivated(state, new BlockPos(x, y, z), ForgeDirection.getOrientation(side));
+        boolean behaviorResult = this.onBlockActivated(
+            state, world, new BlockPos(x, y, z), player, ForgeDirection.getOrientation(side), hitX, hitY, hitZ);
+        return vanillaResult || behaviorResult;
     }
 
     /**
      * Default behavior for blocks that do not handle activation.
      */
     @Override
-    public boolean onBlockActivated(IBlockState state, BlockPos pos, ForgeDirection side) {
+    public boolean onBlockActivated(IBlockState state, World world, BlockPos pos, EntityPlayer player,
+        ForgeDirection side, float hitX, float hitY, float hitZ) {
         return false;
     }
 }

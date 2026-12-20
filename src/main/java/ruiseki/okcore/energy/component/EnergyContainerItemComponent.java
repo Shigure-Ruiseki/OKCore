@@ -12,7 +12,9 @@ import ruiseki.okcore.helper.CapabilityHelpers;
 public class EnergyContainerItemComponent implements IEnergyContainerItem {
 
     protected LazyOptional<IEnergyStorage> getHandler(ItemStack container) {
-        return CapabilityHelpers.getCapability(container, CapabilityEnergy.ENERGY);
+        return CapabilityEnergy.ENERGY != null
+            ? CapabilityHelpers.getCapability(container, CapabilityEnergy.ENERGY)
+            : LazyOptional.empty();
     }
 
     @Override

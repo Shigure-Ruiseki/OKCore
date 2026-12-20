@@ -2,6 +2,8 @@ package ruiseki.okcore.energy;
 
 import net.minecraftforge.common.util.ForgeDirection;
 
+import org.jspecify.annotations.Nullable;
+
 import cofh.api.energy.IEnergyStorage;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,36 +28,36 @@ public class EnergyTransfer {
     @Getter
     protected int prevEnergyTransferred = 0;
 
-    public void source(IEnergyStorage source) {
+    public void source(@Nullable IEnergyStorage source) {
         this.sourceCap = source != null ? LazyOptional.of(() -> source) : LazyOptional.empty();
     }
 
-    public void source(LazyOptional<IEnergyStorage> source) {
+    public void source(@Nullable LazyOptional<IEnergyStorage> source) {
         this.sourceCap = source != null ? source : LazyOptional.empty();
     }
 
-    public void source(Object source, ForgeDirection side) {
+    public void source(@Nullable Object source, ForgeDirection side) {
         this.sourceCap = EnergyHelpers.getEnergyStorage(source, side);
     }
 
-    public void sink(IEnergyStorage sink) {
+    public void sink(@Nullable IEnergyStorage sink) {
         this.sinkCap = sink != null ? LazyOptional.of(() -> sink) : LazyOptional.empty();
     }
 
-    public void sink(LazyOptional<IEnergyStorage> sink) {
+    public void sink(@Nullable LazyOptional<IEnergyStorage> sink) {
         this.sinkCap = sink != null ? sink : LazyOptional.empty();
     }
 
-    public void sink(Object sink, ForgeDirection side) {
+    public void sink(@Nullable Object sink, ForgeDirection side) {
         this.sinkCap = EnergyHelpers.getEnergyStorage(sink, side);
     }
 
-    public void push(Object self, ForgeDirection side, Object target) {
+    public void push(@Nullable Object self, ForgeDirection side, @Nullable Object target) {
         source(self, side);
         sink(target, side.getOpposite());
     }
 
-    public void pull(Object self, ForgeDirection side, Object target) {
+    public void pull(@Nullable Object self, ForgeDirection side, @Nullable Object target) {
         source(target, side.getOpposite());
         sink(self, side);
     }

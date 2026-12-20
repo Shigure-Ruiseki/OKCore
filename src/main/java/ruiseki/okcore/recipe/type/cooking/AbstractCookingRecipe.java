@@ -90,9 +90,8 @@ public abstract class AbstractCookingRecipe implements IRecipeOK<IInventory> {
     }
 
     public AbstractCookingRecipe setVanilla(boolean vanilla) {
-        /**
+        /*
          * Sets whether this recipe is a vanilla recipe.
-         *
          * @param vanilla true if this is a vanilla recipe, false otherwise
          * @return this for chaining
          */

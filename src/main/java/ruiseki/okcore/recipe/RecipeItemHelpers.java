@@ -154,7 +154,6 @@ public class RecipeItemHelpers {
 
     class RecipePicker {
 
-        private final IRecipe recipe;
         private final List<Ingredient> ingredients = Lists.newArrayList();
         private final int ingredientCount;
         private final int[] items;
@@ -163,7 +162,6 @@ public class RecipeItemHelpers {
         private final IntList path = new IntArrayList();
 
         public RecipePicker(IRecipe recipe) {
-            this.recipe = recipe;
             this.ingredients.addAll(getRecipeIngredients(recipe));
 
             // Lọc bỏ ingredient rỗng

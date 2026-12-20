@@ -1,7 +1,7 @@
 package ruiseki.okcore.persist.nbt;
 
 import java.lang.reflect.Field;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.nbt.NBTTagCompound;
@@ -23,7 +23,7 @@ public class NBTProviderComponent implements INBTProvider {
     }
 
     private void generateNBTPersistedFields() {
-        nbtPersistedFields = new LinkedList<Field>();
+        nbtPersistedFields = new ArrayList<Field>();
         for (Class<?> clazz = provider.getClass(); clazz != null; clazz = clazz.getSuperclass()) {
             for (Field field : clazz.getDeclaredFields()) {
                 if (field.isAnnotationPresent(NBTPersist.class)) {

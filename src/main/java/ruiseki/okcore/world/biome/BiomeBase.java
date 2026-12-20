@@ -8,11 +8,8 @@ import ruiseki.okcore.helper.LangHelpers;
 
 public class BiomeBase extends BiomeGenBase {
 
-    private final ExtendedConfig<BiomeConfig, BiomeGenBase> eConfig;
-
     public BiomeBase(ExtendedConfig<BiomeConfig, BiomeGenBase> eConfig) {
         super(((BiomeConfig) eConfig).getId());
-        this.eConfig = eConfig;
         this.setBiomeName(LangHelpers.localize(eConfig.getUnlocalizedName()));
     }
 }

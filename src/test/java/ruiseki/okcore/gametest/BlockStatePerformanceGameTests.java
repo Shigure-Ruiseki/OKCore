@@ -55,6 +55,7 @@ public final class BlockStatePerformanceGameTests {
     private static final Object ALLOCATION_BEAN = allocationBean();
     private static final Method THREAD_ALLOCATED_BYTES = allocationMethod();
 
+    @SuppressWarnings("UnusedVariable") // Volatile writes keep benchmark results observable to the JVM.
     private static volatile Object blackhole;
 
     /**
@@ -180,11 +181,7 @@ public final class BlockStatePerformanceGameTests {
             properties[i] = BooleanProperty.create("property_" + i);
         }
 
-        return new Scenario(
-            "boolean_" + propertyCount,
-            properties,
-            properties[0],
-            new Comparable<?>[] { Boolean.FALSE, Boolean.TRUE });
+        return new Scenario("boolean_" + propertyCount, properties, properties[0], new Comparable<?>[] { false, true });
     }
 
     private static Scenario integerScenario(int cardinality) {

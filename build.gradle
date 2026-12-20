@@ -11,7 +11,7 @@ minecraft {
 
     def cleanVersion = isCommitBuild
         ? "99.0.0.0"
-        : rawVersion.split('-')[0].split('\\+')[0]
+        : rawVersion.split('-')[0].split('\\\\+')[0]
 
     injectedTags.put("VERSION", cleanVersion)
 

@@ -23,8 +23,6 @@ import ruiseki.okcore.init.ModBase;
  */
 public class RetroGenRegistry implements IRetroGenRegistry {
 
-    private static RetroGenRegistry _instance = null;
-
     private final Set<IRetroGen> retroGeneratables = Sets.newHashSet();
     private final Random random = new Random();
     @Getter

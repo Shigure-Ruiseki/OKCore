@@ -8,8 +8,8 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import ruiseki.okcore.block.property.IBlockPropertyProvider;
-import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.tileentity.TileEntityOK;
 
 /**
@@ -35,15 +35,12 @@ public abstract class BlockTileGui extends BlockTile implements IBlockPropertyPr
 
         Vec3 hitVec = Vec3.createVectorHelper(pos.getX() + subX, pos.getY() + subY, pos.getZ() + subZ);
         MovingObjectPosition rayTraceResult = new MovingObjectPosition(
-            pos.getX(), pos.getY(), pos.getZ(), side.ordinal(), hitVec);
+            pos.getX(),
+            pos.getY(),
+            pos.getZ(),
+            side.ordinal(),
+            hitVec);
 
-        return IBlockGui.onBlockActivatedHook(
-            this,
-            this::getGuiProvider,
-            state,
-            world,
-            pos,
-            player,
-            rayTraceResult);
+        return IBlockGui.onBlockActivatedHook(this, this::getGuiProvider, state, world, pos, player, rayTraceResult);
     }
 }

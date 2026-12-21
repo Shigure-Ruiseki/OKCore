@@ -9,6 +9,7 @@ import com.gtnewhorizons.horizonqa.api.TestPos;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTest;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
 
+import ruiseki.okcore.block.BlockDoorBase;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.property.listed.BooleanProperty;
@@ -217,8 +218,7 @@ public final class BlockStateGameTests {
 
     @GameTest(timeoutTicks = 40)
     public static void storesDoorHalvesWithVanillaPropertyOwnership(GameTestHelper helper) {
-        ruiseki.okcore.block.BlockDoorBase door = new ruiseki.okcore.block.BlockDoorBase(
-            net.minecraft.block.material.Material.wood);
+        BlockDoorBase door = new BlockDoorBase(net.minecraft.block.material.Material.wood);
 
         helper.setBlock(2, 0, 2, Blocks.stone, 0);
         helper.setBlock(2, 1, 2, door, 0);
@@ -229,28 +229,24 @@ public final class BlockStateGameTests {
         IBlockState lower = BlockStateHelpers.getBlockState(helper.getWorld(), 2, 1, 2);
         IBlockState upper = BlockStateHelpers.getBlockState(helper.getWorld(), 2, 2, 2);
 
-        helper.assertEquals(ruiseki.okcore.block.BlockDoorBase.DoorHalf.LOWER, lower.getValue(
-            ruiseki.okcore.block.BlockDoorBase.HALF));
-        helper.assertEquals(ForgeDirection.EAST, lower.getValue(ruiseki.okcore.block.BlockDoorBase.FACING));
-        helper.assertEquals(false, lower.getValue(ruiseki.okcore.block.BlockDoorBase.OPEN));
-        helper.assertEquals(
-            ruiseki.okcore.block.BlockDoorBase.DoorHinge.LEFT,
-            lower.getValue(ruiseki.okcore.block.BlockDoorBase.HINGE));
+        helper.assertEquals(BlockDoorBase.DoorHalf.LOWER, lower.getValue(BlockDoorBase.HALF));
+        helper.assertEquals(ForgeDirection.EAST, lower.getValue(BlockDoorBase.FACING));
+        helper.assertEquals(false, lower.getValue(BlockDoorBase.OPEN));
+        helper.assertEquals(BlockDoorBase.DoorHinge.LEFT, lower.getValue(BlockDoorBase.HINGE));
 
-        helper.assertEquals(ruiseki.okcore.block.BlockDoorBase.DoorHalf.UPPER, upper.getValue(
-            ruiseki.okcore.block.BlockDoorBase.HALF));
-        helper.assertEquals(
-            ruiseki.okcore.block.BlockDoorBase.DoorHinge.RIGHT,
-            upper.getValue(ruiseki.okcore.block.BlockDoorBase.HINGE));
-        helper.assertEquals(false, upper.getValue(ruiseki.okcore.block.BlockDoorBase.POWERED));
-        helper.assertEquals(ForgeDirection.NORTH, upper.getValue(ruiseki.okcore.block.BlockDoorBase.FACING));
+        helper.assertEquals(BlockDoorBase.DoorHalf.UPPER, upper.getValue(BlockDoorBase.HALF));
+        helper.assertEquals(BlockDoorBase.DoorHinge.RIGHT, upper.getValue(BlockDoorBase.HINGE));
+        helper.assertEquals(false, upper.getValue(BlockDoorBase.POWERED));
+        helper.assertEquals(ForgeDirection.NORTH, upper.getValue(BlockDoorBase.FACING));
 
         helper.assertEquals(
-            ruiseki.okcore.block.BlockDoorBase.DoorHinge.RIGHT,
-            door.getDoorState(helper.getWorld(), 2, 1, 2).getValue(ruiseki.okcore.block.BlockDoorBase.HINGE));
+            BlockDoorBase.DoorHinge.RIGHT,
+            door.getDoorState(helper.getWorld(), 2, 1, 2)
+                .getValue(BlockDoorBase.HINGE));
         helper.assertEquals(
             ForgeDirection.EAST,
-            door.getDoorState(helper.getWorld(), 2, 2, 2).getValue(ruiseki.okcore.block.BlockDoorBase.FACING));
+            door.getDoorState(helper.getWorld(), 2, 2, 2)
+                .getValue(BlockDoorBase.FACING));
         helper.succeed();
     }
 

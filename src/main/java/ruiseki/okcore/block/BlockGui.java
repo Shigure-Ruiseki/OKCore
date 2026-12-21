@@ -4,8 +4,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
-import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.IBlockState;
@@ -43,15 +43,12 @@ public abstract class BlockGui extends BlockBase implements IBlockPropertyProvid
 
         Vec3 hitVec = Vec3.createVectorHelper(pos.getX() + subX, pos.getY() + subY, pos.getZ() + subZ);
         MovingObjectPosition rayTraceResult = new MovingObjectPosition(
-            pos.getX(), pos.getY(), pos.getZ(), side.ordinal(), hitVec);
+            pos.getX(),
+            pos.getY(),
+            pos.getZ(),
+            side.ordinal(),
+            hitVec);
 
-        return IBlockGui.onBlockActivatedHook(
-            this,
-            this::getGuiProvider,
-            state,
-            world,
-            pos,
-            player,
-            rayTraceResult);
+        return IBlockGui.onBlockActivatedHook(this, this::getGuiProvider, state, world, pos, player, rayTraceResult);
     }
 }

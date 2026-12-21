@@ -12,22 +12,24 @@ import ruiseki.okcore.datastructure.BlockPos;
  * Internal hooks for block interactions that operate on OKCore's native
  * blockstate representation.
  *
- * <p>Vanilla activation entry points are final bridges in the OKCore base
- * block classes; implementations customize the state-oriented overload.</p>
+ * <p>
+ * Vanilla activation entry points are final bridges in the OKCore base
+ * block classes; implementations customize the state-oriented overload.
+ * </p>
  */
 public interface IBlockBehaviors extends IBlockStateNative {
 
     /**
      * Handles a block activation.
      *
-     * @param state native blockstate at the activated position
-     * @param world world containing the block
-     * @param pos activated block position
+     * @param state  native blockstate at the activated position
+     * @param world  world containing the block
+     * @param pos    activated block position
      * @param player player performing the activation
-     * @param side side that was clicked
-     * @param hitX local hit X coordinate
-     * @param hitY local hit Y coordinate
-     * @param hitZ local hit Z coordinate
+     * @param side   side that was clicked
+     * @param hitX   local hit X coordinate
+     * @param hitY   local hit Y coordinate
+     * @param hitZ   local hit Z coordinate
      * @return true when the activation was handled
      */
     default boolean onBlockActivated(IBlockState state, World world, BlockPos pos, EntityPlayer player,

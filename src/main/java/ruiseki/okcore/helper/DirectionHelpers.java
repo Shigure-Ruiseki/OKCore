@@ -1,11 +1,16 @@
 package ruiseki.okcore.helper;
 
+import java.util.Arrays;
 import java.util.Iterator;
+import java.util.Locale;
+import java.util.Random;
 import java.util.function.Predicate;
 
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.MathHelper;
 import net.minecraftforge.common.util.ForgeDirection;
+
+import ruiseki.okcore.datastructure.StringRepresentable;
 
 /**
  * Utility methods that extend the direction functionality available from
@@ -13,12 +18,10 @@ import net.minecraftforge.common.util.ForgeDirection;
  */
 public final class DirectionHelpers {
 
-    private static final ForgeDirection[] HORIZONTAL_DIRECTIONS = {
-        ForgeDirection.SOUTH,
-        ForgeDirection.WEST,
-        ForgeDirection.NORTH,
-        ForgeDirection.EAST
-    };
+    private static final ForgeDirection[] HORIZONTAL_DIRECTIONS = { ForgeDirection.SOUTH, ForgeDirection.WEST,
+        ForgeDirection.NORTH, ForgeDirection.EAST };
+
+    private static final ForgeDirection[] VERTICAL_DIRECTIONS = { ForgeDirection.UP, ForgeDirection.DOWN };
 
     private DirectionHelpers() {}
 
@@ -178,13 +181,14 @@ public final class DirectionHelpers {
         return ForgeDirection.NORTH;
     }
 
-    public enum Axis implements Predicate<ForgeDirection> {
+    public enum Axis implements Predicate<ForgeDirection>, StringRepresentable {
+
         X,
         Y,
         Z;
 
-        public String getName() {
-            return name().toLowerCase(java.util.Locale.ROOT);
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
         }
 
         public boolean isVertical() {
@@ -202,6 +206,7 @@ public final class DirectionHelpers {
     }
 
     public enum AxisDirection {
+
         POSITIVE(1, "Towards positive"),
         NEGATIVE(-1, "Towards negative");
 
@@ -227,16 +232,9 @@ public final class DirectionHelpers {
     }
 
     public enum Plane implements Predicate<ForgeDirection>, Iterable<ForgeDirection> {
-        HORIZONTAL(
-            ForgeDirection.NORTH,
-            ForgeDirection.EAST,
-            ForgeDirection.SOUTH,
-            ForgeDirection.WEST
-        ),
-        VERTICAL(
-            ForgeDirection.DOWN,
-            ForgeDirection.UP
-        );
+
+        HORIZONTAL(ForgeDirection.NORTH, ForgeDirection.EAST, ForgeDirection.SOUTH, ForgeDirection.WEST),
+        VERTICAL(ForgeDirection.DOWN, ForgeDirection.UP);
 
         private final ForgeDirection[] directions;
 
@@ -246,17 +244,17 @@ public final class DirectionHelpers {
 
         @Override
         public boolean test(ForgeDirection direction) {
-            return getAxis(direction) != null && (this == HORIZONTAL
-                ? getAxis(direction).isHorizontal()
-                : getAxis(direction).isVertical());
+            return getAxis(direction) != null
+                && (this == HORIZONTAL ? getAxis(direction).isHorizontal() : getAxis(direction).isVertical());
         }
 
         @Override
         public Iterator<ForgeDirection> iterator() {
-            return java.util.Arrays.asList(directions).iterator();
+            return Arrays.asList(directions)
+                .iterator();
         }
 
-        public ForgeDirection random(java.util.Random random) {
+        public ForgeDirection random(Random random) {
             return directions[random.nextInt(directions.length)];
         }
 

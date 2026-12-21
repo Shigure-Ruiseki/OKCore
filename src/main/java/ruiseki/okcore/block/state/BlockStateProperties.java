@@ -12,11 +12,11 @@ import ruiseki.okcore.block.state.property.listed.DirectionProperty;
 public final class BlockStateProperties {
 
     public static final DirectionProperty HORIZONTAL = DirectionProperty.create(
-        "horizontal",
+        "facing",
         List.of(ForgeDirection.NORTH, ForgeDirection.SOUTH, ForgeDirection.WEST, ForgeDirection.EAST));
 
     public static final DirectionProperty VERTICAL = DirectionProperty.create(
-        "vertical",
+        "facing",
         List.of(ForgeDirection.UP, ForgeDirection.DOWN));
 
     public static final DirectionProperty FACING = DirectionProperty.create(

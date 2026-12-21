@@ -18,10 +18,10 @@ import ruiseki.okcore.datastructure.StringRepresentable;
  */
 public final class DirectionHelpers {
 
-    private static final ForgeDirection[] HORIZONTAL_DIRECTIONS = { ForgeDirection.SOUTH, ForgeDirection.WEST,
+    public static final ForgeDirection[] HORIZONTAL_DIRECTIONS = { ForgeDirection.SOUTH, ForgeDirection.WEST,
         ForgeDirection.NORTH, ForgeDirection.EAST };
 
-    private static final ForgeDirection[] VERTICAL_DIRECTIONS = { ForgeDirection.UP, ForgeDirection.DOWN };
+    public static final ForgeDirection[] VERTICAL_DIRECTIONS = { ForgeDirection.UP, ForgeDirection.DOWN };
 
     private DirectionHelpers() {}
 

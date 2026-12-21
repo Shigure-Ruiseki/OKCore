@@ -25,7 +25,7 @@ import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
 import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
-import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
+import ruiseki.okcore.block.state.IBlockStateNative;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.helper.MinecraftHelpers;
@@ -36,7 +36,7 @@ import ruiseki.okcore.tileentity.TileEntityNBTStorage;
 import ruiseki.okcore.tileentity.TileEntityOK;
 
 public class BlockTile extends BlockContainer
-    implements IBlockPropertyProvider, IBlockGui, IBlockBehaviors, IInformationProvider {
+    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider {
 
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
@@ -64,11 +64,6 @@ public class BlockTile extends BlockContainer
         this.okcore$createBlockStateDefinition(builder);
         this.stateContainer = builder.build();
         this.okcore$registerDefaultState(this.stateContainer.getBaseState());
-    }
-
-    @Override
-    public void okcore$createBlockStateDefinition(BlockStateContainer.Builder builder) {
-        builder.add(MetaProperty.INSTANCE);
     }
 
     @Override

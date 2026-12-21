@@ -2,9 +2,14 @@ package ruiseki.okcore.block;
 
 import java.util.Locale;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockDoor;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import lombok.experimental.Delegate;
 import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
@@ -15,7 +20,9 @@ import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.property.listed.BooleanProperty;
 import ruiseki.okcore.block.state.property.listed.DirectionProperty;
 import ruiseki.okcore.block.state.property.listed.EnumProperty;
+import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.datastructure.StringRepresentable;
+import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.item.IInformationProvider;
 
 /**
@@ -68,6 +75,147 @@ public class BlockDoorBase extends BlockDoor
     public void okcore$createBlockStateDefinition(BlockStateContainer.Builder builder) {
         IBlockBehaviors.super.okcore$createBlockStateDefinition(builder);
         builder.add(FACING, OPEN, HINGE, POWERED, HALF);
+    }
+
+    // isPassable
+    @Override
+    public boolean getBlocksMovement(IBlockAccess worldIn, int x, int y, int z) {
+        return isOpen(worldIn, new BlockPos(x, y, z));
+    }
+
+    private int getCloseSound() {
+        return this.getMaterial() == Material.iron ? 1003 : 1003;
+    }
+
+    private int getOpenSound() {
+        return this.getMaterial() == Material.iron ? 1003 : 1003;
+    }
+
+    @Override
+    @Deprecated
+    public final boolean onBlockActivated(World worldIn, int x, int y, int z, EntityPlayer player, int side, float subX,
+        float subY, float subZ) {
+        BlockPos pos = new BlockPos(x, y, z);
+        return this.onBlockActivated(
+            worldIn,
+            pos,
+            BlockStateHelpers.getBlockState(worldIn, pos),
+            player,
+            ForgeDirection.getOrientation(side),
+            subX,
+            subY,
+            subZ);
+    }
+
+    @Override
+    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
+        ForgeDirection side, float hitX, float hitY, float hitZ) {
+        if (this.getMaterial() == Material.iron) {
+            return false;
+        } else {
+            BlockPos blockpos = state.getValue(HALF) == EnumDoorHalf.LOWER ? pos : pos.down();
+            IBlockState iblockstate = pos.equals(blockpos) ? state : BlockStateHelpers.getBlockState(worldIn, blockpos);
+            if (iblockstate.getBlock() != this) {
+                return false;
+            } else {
+                state = iblockstate.cycleProperty(OPEN);
+                BlockStateHelpers.setBlockState(worldIn, blockpos, state, 10);
+                blockpos.markBlockRangeForRenderUpdate(worldIn, pos);
+                worldIn.playAuxSFXAtEntity(
+                    playerIn,
+                    ((Boolean) state.getValue(OPEN)).booleanValue() ? this.getOpenSound() : this.getCloseSound(),
+                    pos.getX(),
+                    pos.getY(),
+                    pos.getZ(),
+                    0);
+                return true;
+            }
+        }
+    }
+
+    // toggleDoor
+    @Override
+    @Deprecated
+    public final void func_150014_a(World world, int x, int y, int z, boolean open) {
+        this.toggleDoor(world, new BlockPos(x, y, z), open);
+    }
+
+    public void toggleDoor(World worldIn, BlockPos pos, boolean open) {
+        IBlockState iblockstate = BlockStateHelpers.getBlockState(worldIn, pos);
+        if (iblockstate.getBlock() == this) {
+            BlockPos blockpos = iblockstate.getValue(HALF) == EnumDoorHalf.LOWER ? pos : pos.down();
+            IBlockState iblockstate1 = pos == blockpos ? iblockstate
+                : BlockStateHelpers.getBlockState(worldIn, blockpos);
+            if (iblockstate1.getBlock() == this && ((Boolean) iblockstate1.getValue(OPEN)) != open) {
+                BlockStateHelpers
+                    .setBlockState(worldIn, blockpos, iblockstate1.withProperty(OPEN, Boolean.valueOf(open)), 10);
+                blockpos.markBlockRangeForRenderUpdate(worldIn, pos);
+                worldIn.playAuxSFXAtEntity(
+                    (EntityPlayer) null,
+                    open ? this.getOpenSound() : this.getCloseSound(),
+                    pos.getX(),
+                    pos.getY(),
+                    pos.getZ(),
+                    0);
+            }
+        }
+    }
+
+    @Override
+    @Deprecated
+    public final void onNeighborBlockChange(World worldIn, int x, int y, int z, Block neighbor) {
+        BlockPos pos = new BlockPos(x, y, z);
+        this.neighborChanged(BlockStateHelpers.getBlockState(worldIn, pos), worldIn, pos, neighbor);
+    }
+
+    @Override
+    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
+        if (state.getValue(HALF) == EnumDoorHalf.UPPER) {
+            BlockPos blockpos = pos.down();
+            IBlockState iblockstate = BlockStateHelpers.getBlockState(worldIn, blockpos);
+
+            if (iblockstate.getBlock() != this) {
+                pos.setBlockToAir(worldIn);
+            } else if (blockIn != this) {
+                iblockstate.neighborChanged(worldIn, blockpos, blockIn);
+            }
+        } else {
+
+            boolean flag1 = false;
+            BlockPos blockpos1 = pos.up();
+            IBlockState iblockstate1 = BlockStateHelpers.getBlockState(worldIn, blockpos1);
+
+            if (iblockstate1.getBlock() != this) {
+                pos.setBlockToAir(worldIn);
+                flag1 = true;
+            }
+
+            if (!BlockStateHelpers.getBlockState(worldIn, pos.down())
+                .isSideSolid(worldIn, pos.down(), ForgeDirection.UP)) {
+                pos.setBlockToAir(worldIn);
+                flag1 = true;
+
+                if (iblockstate1.getBlock() == this) {
+                    blockpos1.setBlockToAir(worldIn);
+                }
+            }
+
+            if (flag1) {
+                if (!worldIn.isRemote) {
+                    // this.dropBlockAsItem(worldIn, pos, state, 0);
+                }
+            }
+        }
+    }
+
+    public static boolean isOpen(IBlockAccess worldIn, BlockPos pos) {
+        return BlockStateHelpers.getBlockState(worldIn, pos)
+            .getValue(OPEN);
+    }
+
+    public static ForgeDirection getFacing(IBlockAccess worldIn, BlockPos pos) {
+        return BlockStateHelpers.getBlockState(worldIn, pos)
+            .getValue(FACING);
     }
 
     public static enum EnumDoorHalf implements StringRepresentable {

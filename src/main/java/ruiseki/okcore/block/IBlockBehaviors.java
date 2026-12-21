@@ -1,5 +1,6 @@
 package ruiseki.okcore.block;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -32,8 +33,10 @@ public interface IBlockBehaviors extends IBlockStateNative {
      * @param hitZ   local hit Z coordinate
      * @return true when the activation was handled
      */
-    default boolean onBlockActivated(IBlockState state, World world, BlockPos pos, EntityPlayer player,
+    default boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
         ForgeDirection side, float hitX, float hitY, float hitZ) {
         return false;
     }
+
+    default void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {}
 }

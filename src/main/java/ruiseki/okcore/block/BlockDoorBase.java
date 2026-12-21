@@ -1,6 +1,7 @@
 package ruiseki.okcore.block;
 
 import java.util.Locale;
+import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockDoor;
@@ -92,22 +93,6 @@ public class BlockDoorBase extends BlockDoor
     }
 
     @Override
-    @Deprecated
-    public final boolean onBlockActivated(World worldIn, int x, int y, int z, EntityPlayer player, int side, float subX,
-        float subY, float subZ) {
-        BlockPos pos = new BlockPos(x, y, z);
-        return this.onBlockActivated(
-            worldIn,
-            pos,
-            BlockStateHelpers.getBlockState(worldIn, pos),
-            player,
-            ForgeDirection.getOrientation(side),
-            subX,
-            subY,
-            subZ);
-    }
-
-    @Override
     public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
         ForgeDirection side, float hitX, float hitY, float hitZ) {
         if (this.getMaterial() == Material.iron) {
@@ -133,13 +118,6 @@ public class BlockDoorBase extends BlockDoor
         }
     }
 
-    // toggleDoor
-    @Override
-    @Deprecated
-    public final void func_150014_a(World world, int x, int y, int z, boolean open) {
-        this.toggleDoor(world, new BlockPos(x, y, z), open);
-    }
-
     public void toggleDoor(World worldIn, BlockPos pos, boolean open) {
         IBlockState iblockstate = BlockStateHelpers.getBlockState(worldIn, pos);
         if (iblockstate.getBlock() == this) {
@@ -159,13 +137,6 @@ public class BlockDoorBase extends BlockDoor
                     0);
             }
         }
-    }
-
-    @Override
-    @Deprecated
-    public final void onNeighborBlockChange(World worldIn, int x, int y, int z, Block neighbor) {
-        BlockPos pos = new BlockPos(x, y, z);
-        this.neighborChanged(BlockStateHelpers.getBlockState(worldIn, pos), worldIn, pos, neighbor);
     }
 
     @Override
@@ -246,5 +217,41 @@ public class BlockDoorBase extends BlockDoor
             return this.toString()
                 .toLowerCase(Locale.ROOT);
         }
+    }
+
+    @Override
+    @Deprecated
+    public final boolean onBlockActivated(World worldIn, int x, int y, int z, EntityPlayer player, int side, float subX,
+        float subY, float subZ) {
+        BlockPos pos = new BlockPos(x, y, z);
+        return this.onBlockActivated(
+            worldIn,
+            pos,
+            BlockStateHelpers.getBlockState(worldIn, pos),
+            player,
+            ForgeDirection.getOrientation(side),
+            subX,
+            subY,
+            subZ);
+    }
+
+    @Override
+    @Deprecated
+    public final void onNeighborBlockChange(World worldIn, int x, int y, int z, Block neighbor) {
+        BlockPos pos = new BlockPos(x, y, z);
+        this.neighborChanged(BlockStateHelpers.getBlockState(worldIn, pos), worldIn, pos, neighbor);
+    }
+
+    @Override
+    @Deprecated
+    public final int quantityDropped(int meta, int fortune, Random random) {
+        return this.quantityDropped(this.okcoregetStateFromMeta(meta), fortune, random);
+    }
+
+    // toggleDoor
+    @Override
+    @Deprecated
+    public final void func_150014_a(World world, int x, int y, int z, boolean open) {
+        this.toggleDoor(world, new BlockPos(x, y, z), open);
     }
 }

@@ -256,7 +256,7 @@ public class BlockDoorBase extends BlockDoor
     @Deprecated
     @OverrideOnly
     public final int quantityDropped(int meta, int fortune, Random random) {
-        return this.quantityDropped(this.okcoregetStateFromMeta(meta), fortune, random);
+        return this.quantityDropped(this.okcore$getStateFromMeta(meta), fortune, random);
     }
 
     // toggleDoor

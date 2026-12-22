@@ -2,8 +2,8 @@ package ruiseki.okcore.item;
 
 import com.gtnewhorizon.gtnhlib.client.model.baked.BakedModel;
 
-import ruiseki.okcore.client.model.ModelRegistry;
-import ruiseki.okcore.client.model.item.ItemModelContext;
+import ruiseki.okcore.client.renderer.block.model.ModelRegistry;
+import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
 
 /**
  * Marks items that should be considered for custom item renderer registration.

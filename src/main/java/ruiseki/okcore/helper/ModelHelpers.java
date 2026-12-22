@@ -45,6 +45,7 @@ import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuadViewMuta
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing;
 
 import ruiseki.okcore.OKCore;
+import ruiseki.okcore.client.renderer.GlStateManager;
 
 public class ModelHelpers {
 
@@ -571,4 +572,27 @@ public class ModelHelpers {
         }
     }
 
+    public static void renderItem(IItemRenderer renderer, IItemRenderer.ItemRenderType type, ItemStack stack,
+        RenderBlocks renderBlocks, EntityLivingBase entity) {
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.alphaFunc(516, 0.1F);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO);
+        GlStateManager.pushMatrix();
+
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+        renderer.renderItem(type, stack, renderBlocks, entity);
+        GlStateManager.popMatrix();
+
+        GlStateManager.cullFace(GlStateManager.CullFace.BACK);
+        GlStateManager.popMatrix();
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.disableBlend();
+    }
 }

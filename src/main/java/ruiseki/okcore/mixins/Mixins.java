@@ -20,14 +20,17 @@ public enum Mixins implements IMixins {
             "capabilities.MixinAnvilChunkLoader")
         .setPhase(Phase.EARLY)),
 
-    // GUI
+    // CLIENT
+    ITEM_RENDER(new MixinBuilder("Item Render Layer")
+        .addCommonMixins("client.entity.MixinRenderLivingEntity", "client.MixinItemRenderer")
+        .setPhase(Phase.EARLY)),
     SLOT_BACKGROUND(new MixinBuilder("Add Slot BackGround").addClientMixins("client.gui.MixinGuiContainer")
         .setPhase(Phase.EARLY)),
 
     // EVENT
-    ITEM_RENDER_EVENT(
-        new MixinBuilder("Hook Item Render Event").addCommonMixins("event.itemrender.MixinForgeHooksClient")
-            .setPhase(Phase.EARLY)),
+    ITEM_RENDER_EVENT(new MixinBuilder("Hook Item Render Event")
+        .addClientMixins("event.itemrender.MixinForgeHooksClient", "event.itemrender.MixinItemRenderer")
+        .setPhase(Phase.EARLY)),
     DATA_EVENT(new MixinBuilder("Hook Data Event").addCommonMixins("event.data.MixinServerConfigurationManager")
         .setPhase(Phase.EARLY)),
     GENERIC_EVENT(new MixinBuilder("Hook Generic Event").addCommonMixins("event.generic.MixinASMEventHandler")

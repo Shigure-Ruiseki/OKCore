@@ -127,43 +127,37 @@ public abstract class ItemRenderEvent extends Event {
         }
     }
 
-    public static class Equipped extends ItemRenderEvent {
+    public static class Equipped extends Render {
 
-        private final RenderBlocks renderBlocks;
-        private final EntityLivingBase entity;
-
-        public Equipped(ItemStack stack, RenderBlocks renderBlocks, EntityLivingBase entity) {
-            super(ItemRenderType.EQUIPPED, stack);
-            this.renderBlocks = renderBlocks;
-            this.entity = entity;
-        }
-
-        public RenderBlocks getRenderBlocks() {
-            return renderBlocks;
-        }
-
-        public EntityLivingBase getEntity() {
-            return entity;
+        public Equipped(ItemStack stack, EntityLivingBase entity, RenderBlocks renderBlocks) {
+            super(ItemRenderType.EQUIPPED, stack, entity, renderBlocks);
         }
     }
 
-    public static class EquippedFirstPerson extends ItemRenderEvent {
+    public static class EquippedFirstPerson extends Render {
+
+        public EquippedFirstPerson(ItemStack stack, EntityLivingBase entity, RenderBlocks renderBlocks) {
+            super(ItemRenderType.EQUIPPED_FIRST_PERSON, stack, entity, renderBlocks);
+        }
+    }
+
+    public static class Render extends ItemRenderEvent {
 
         private final RenderBlocks renderBlocks;
         private final EntityLivingBase entity;
 
-        public EquippedFirstPerson(ItemStack stack, RenderBlocks renderBlocks, EntityLivingBase entity) {
-            super(ItemRenderType.EQUIPPED_FIRST_PERSON, stack);
+        public Render(ItemRenderType type, ItemStack stack, EntityLivingBase entity, RenderBlocks renderBlocks) {
+            super(type, stack);
             this.renderBlocks = renderBlocks;
             this.entity = entity;
         }
 
-        public RenderBlocks getRenderBlocks() {
-            return renderBlocks;
-        }
-
         public EntityLivingBase getEntity() {
             return entity;
+        }
+
+        public RenderBlocks getRenderBlocks() {
+            return renderBlocks;
         }
     }
 }

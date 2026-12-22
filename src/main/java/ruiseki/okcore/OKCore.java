@@ -24,7 +24,7 @@ import cpw.mods.fml.common.event.FMLServerStoppingEvent;
 import ruiseki.okcore.addon.waila.BlockProvider;
 import ruiseki.okcore.block.state.BSSDataManager;
 import ruiseki.okcore.capabilities.CapabilityManager;
-import ruiseki.okcore.client.model.item.property.ItemModelProperties;
+import ruiseki.okcore.client.renderer.block.model.item.property.ItemModelProperties;
 import ruiseki.okcore.command.CommandBlockState;
 import ruiseki.okcore.command.CommandDatapack;
 import ruiseki.okcore.config.ConfigHandler;

@@ -25,7 +25,7 @@ import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.IBlockStateIBA;
 import ruiseki.okcore.block.state.IBlockStateNative;
 import ruiseki.okcore.block.state.property.IUnlistedProperty;
-import ruiseki.okcore.client.model.item.ItemModelContext;
+import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
 import ruiseki.okcore.datastructure.BlockPos;
 
 public class BlockStateHelpers {

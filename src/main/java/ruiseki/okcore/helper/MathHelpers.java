@@ -20,6 +20,14 @@ import com.google.common.collect.UnmodifiableIterator;
 
 public class MathHelpers extends MathHelper {
 
+    public static float sqrt(float value) {
+        return (float) Math.sqrt(value);
+    }
+
+    public static float sqrt(double value) {
+        return (float) Math.sqrt(value);
+    }
+
     public static int intMaxCappedAddition(int a, int b) {
         return Integer.MAX_VALUE - a < b ? Integer.MAX_VALUE : a + b;
     }

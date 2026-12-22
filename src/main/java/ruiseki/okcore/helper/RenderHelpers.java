@@ -6,12 +6,14 @@ import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.particle.EntityDiggingFX;
 import net.minecraft.client.particle.EntityFX;
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.init.Blocks;
@@ -332,5 +334,72 @@ public class RenderHelpers {
          * @param fluid The fluid stack.
          */
         public void renderFluid(FluidStack fluid);
+    }
+
+    public static void renderArmFirstPerson(Minecraft mc, float equippedProgress, float swingProgress) {
+        float handSide = 1.0F;
+        float swingSqrt = MathHelpers.sqrt(swingProgress);
+        float swingTranslateX = -0.3F * MathHelpers.sin(swingSqrt * (float) Math.PI);
+        float swingTranslateY = 0.4F * MathHelpers.sin(swingSqrt * ((float) Math.PI * 2F));
+        float swingTranslateZ = -0.4F * MathHelpers.sin(swingProgress * (float) Math.PI);
+
+        GlStateManager.translate(
+            handSide * (swingTranslateX + 0.64000005F),
+            swingTranslateY - 0.6F + equippedProgress * -0.6F,
+            swingTranslateZ - 0.71999997F);
+        GlStateManager.rotate(handSide * 45.0F, 0.0F, 1.0F, 0.0F);
+
+        float swingRotateZ = MathHelpers.sin(swingProgress * swingProgress * (float) Math.PI);
+        float swingRotateY = MathHelpers.sin(swingSqrt * (float) Math.PI);
+
+        GlStateManager.rotate(handSide * swingRotateY * 70.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(handSide * swingRotateZ * -20.0F, 0.0F, 0.0F, 1.0F);
+
+        AbstractClientPlayer clientPlayer = mc.thePlayer;
+        mc.getTextureManager()
+            .bindTexture(clientPlayer.getLocationSkin());
+
+        GlStateManager.translate(handSide * -1.0F, 3.6F, 3.5F);
+        GlStateManager.rotate(handSide * 120.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotate(200.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate(handSide * -135.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.translate(handSide * 5.6F, 0.0F, 0.0F);
+
+        RenderPlayer renderPlayer = (RenderPlayer) RenderManager.instance.getEntityRenderObject(clientPlayer);
+        GlStateManager.disableCull();
+
+        renderPlayer.renderFirstPersonArm(clientPlayer);
+
+        GlStateManager.enableCull();
+    }
+
+    public static void transformSideFirstPerson(float equippedProgress) {
+        GlStateManager.translate(1 * 0.56F, -0.52F + equippedProgress * -0.6F, -0.72F);
+    }
+
+    public static void transformEatFirstPerson(Minecraft mc, float partialTicks, ItemStack stack) {
+        float itemUseTime = (float) mc.thePlayer.getItemInUseCount() - partialTicks + 1.0F;
+        float itemUseProgress = itemUseTime / (float) stack.getMaxItemUseDuration();
+
+        if (itemUseProgress < 0.8F) {
+            float eatingBob = MathHelpers.abs(MathHelpers.cos(itemUseTime / 4.0F * (float) Math.PI) * 0.1F);
+            GlStateManager.translate(0.0F, eatingBob, 0.0F);
+        }
+
+        float eatingProgress = 1.0F - (float) Math.pow((double) itemUseProgress, 27.0D);
+        GlStateManager.translate(eatingProgress * 0.6F, eatingProgress * -0.5F, 0.0F);
+        GlStateManager.rotate(eatingProgress * 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(eatingProgress * 10.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate(eatingProgress * 30.0F, 0.0F, 0.0F, 1.0F);
+    }
+
+    public static void transformFirstPerson(float swingProgress) {
+        float swingRotateY = MathHelpers.sin(swingProgress * swingProgress * (float) Math.PI);
+        GlStateManager.rotate(45.0F + swingRotateY * -20.0F, 0.0F, 1.0F, 0.0F);
+
+        float swingRotate = MathHelpers.sin(MathHelpers.sqrt(swingProgress) * (float) Math.PI);
+        GlStateManager.rotate(swingRotate * -20.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotate(swingRotate * -80.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate(-45.0F, 0.0F, 1.0F, 0.0F);
     }
 }

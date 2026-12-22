@@ -67,9 +67,9 @@ dependencies {
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:ServerUtilities:2.4.22:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:ForgeMultipart:1.7.18:dev")
 
-    compileOnly("org.projectlombok:lombok:1.18.46")
+    compileOnly("org.projectlombok:lombok:1.18.48")
     compileOnlyApi('org.jetbrains:annotations:26.1.0')
-    annotationProcessor('org.projectlombok:lombok:1.18.46')
+    annotationProcessor('org.projectlombok:lombok:1.18.48')
 
     compileOnlyApi("org.jspecify:jspecify:1.0.0")
     errorprone("com.google.errorprone:error_prone_core:2.42.0")

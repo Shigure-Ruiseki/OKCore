@@ -12,6 +12,8 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import org.jetbrains.annotations.ApiStatus.OverrideOnly;
+
 import lombok.experimental.Delegate;
 import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
 import ruiseki.okcore.block.property.IBlockPropertyProvider;
@@ -85,11 +87,11 @@ public class BlockDoorBase extends BlockDoor
     }
 
     private int getCloseSound() {
-        return this.getMaterial() == Material.iron ? 1003 : 1003;
+        return 1003;
     }
 
     private int getOpenSound() {
-        return this.getMaterial() == Material.iron ? 1003 : 1003;
+        return 1003;
     }
 
     @Override
@@ -194,10 +196,12 @@ public class BlockDoorBase extends BlockDoor
         UPPER,
         LOWER;
 
+        @Override
         public String toString() {
-            return this.getName();
+            return this.getSerializedName();
         }
 
+        @Override
         public String getSerializedName() {
             return this.toString()
                 .toLowerCase(Locale.ROOT);
@@ -209,18 +213,23 @@ public class BlockDoorBase extends BlockDoor
         LEFT,
         RIGHT;
 
+        @Override
         public String toString() {
-            return this.getName();
+            return this.getSerializedName();
         }
 
+        @Override
         public String getSerializedName() {
             return this.toString()
                 .toLowerCase(Locale.ROOT);
         }
     }
 
+    // Map, Final, Deprecated
+
     @Override
     @Deprecated
+    @OverrideOnly
     public final boolean onBlockActivated(World worldIn, int x, int y, int z, EntityPlayer player, int side, float subX,
         float subY, float subZ) {
         BlockPos pos = new BlockPos(x, y, z);
@@ -237,6 +246,7 @@ public class BlockDoorBase extends BlockDoor
 
     @Override
     @Deprecated
+    @OverrideOnly
     public final void onNeighborBlockChange(World worldIn, int x, int y, int z, Block neighbor) {
         BlockPos pos = new BlockPos(x, y, z);
         this.neighborChanged(BlockStateHelpers.getBlockState(worldIn, pos), worldIn, pos, neighbor);
@@ -244,6 +254,7 @@ public class BlockDoorBase extends BlockDoor
 
     @Override
     @Deprecated
+    @OverrideOnly
     public final int quantityDropped(int meta, int fortune, Random random) {
         return this.quantityDropped(this.okcoregetStateFromMeta(meta), fortune, random);
     }
@@ -251,6 +262,7 @@ public class BlockDoorBase extends BlockDoor
     // toggleDoor
     @Override
     @Deprecated
+    @OverrideOnly
     public final void func_150014_a(World world, int x, int y, int z, boolean open) {
         this.toggleDoor(world, new BlockPos(x, y, z), open);
     }

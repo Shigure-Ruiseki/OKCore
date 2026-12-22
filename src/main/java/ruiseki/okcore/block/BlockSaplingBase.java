@@ -6,12 +6,10 @@ import java.util.Random;
 import net.minecraft.block.BlockSapling;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
-import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.event.terraingen.TerrainGen;
 
 import cpw.mods.fml.relauncher.Side;
@@ -22,8 +20,6 @@ import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.IBlockStateNative;
-import ruiseki.okcore.datastructure.BlockPos;
-import ruiseki.okcore.helper.BlockStateHelpers;
 import ruiseki.okcore.item.IInformationProvider;
 import ruiseki.okcore.world.gen.WorldGeneratorTree;
 
@@ -71,25 +67,6 @@ public class BlockSaplingBase extends BlockSapling
         return defaultBlockState;
     }
 
-    /**
-     * Final vanilla entry point. Preserve superclass behavior, then dispatch
-     * to the native-state behavior hook.
-     */
-    @Override
-    public final boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
-        float hitY, float hitZ) {
-        IBlockState state = BlockStateHelpers.getBlockState(world, x, y, z);
-        return this.onBlockActivated(
-            state,
-            world,
-            new BlockPos(x, y, z),
-            player,
-            ForgeDirection.getOrientation(side),
-            hitX,
-            hitY,
-            hitZ);
-    }
-
     @SuppressWarnings({ "unchecked", "rawtypes" })
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List list) {
@@ -125,20 +102,5 @@ public class BlockSaplingBase extends BlockSapling
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
         return this.saplingIcon;
-    }
-
-    @Override
-    public boolean onBlockActivated(IBlockState state, World world, BlockPos pos, EntityPlayer player,
-        ForgeDirection side, float hitX, float hitY, float hitZ) {
-        return super.onBlockActivated(
-            world,
-            pos.getX(),
-            pos.getY(),
-            pos.getZ(),
-            player,
-            side.ordinal(),
-            hitX,
-            hitY,
-            hitZ);
     }
 }

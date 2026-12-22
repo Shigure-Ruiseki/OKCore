@@ -187,6 +187,7 @@ public final class DirectionHelpers {
         Y,
         Z;
 
+        @Override
         public String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
         }

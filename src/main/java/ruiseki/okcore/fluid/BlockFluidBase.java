@@ -3,11 +3,9 @@ package ruiseki.okcore.fluid;
 import java.util.Random;
 
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
-import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.BlockFluidClassic;
 import net.minecraftforge.fluids.Fluid;
 
@@ -23,8 +21,6 @@ import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.IBlockStateNative;
-import ruiseki.okcore.datastructure.BlockPos;
-import ruiseki.okcore.helper.BlockStateHelpers;
 
 /**
  * Block that represents an in-world fluid that can hold ExtendedConfigs
@@ -78,25 +74,6 @@ public abstract class BlockFluidBase extends BlockFluidClassic
         return this.defaultBlockState;
     }
 
-    /**
-     * Final vanilla entry point. Preserve superclass behavior, then dispatch
-     * to the native-state behavior hook.
-     */
-    @Override
-    public final boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
-        float hitY, float hitZ) {
-        IBlockState state = BlockStateHelpers.getBlockState(world, x, y, z);
-        return this.onBlockActivated(
-            state,
-            world,
-            new BlockPos(x, y, z),
-            player,
-            ForgeDirection.getOrientation(side),
-            hitX,
-            hitY,
-            hitZ);
-    }
-
     @Override
     public AxisAlignedBB getCollisionBoundingBoxFromPool(World world, int x, int y, int z) {
         return ImmutableAxisAlignedBB.NULL_AABB;
@@ -139,20 +116,5 @@ public abstract class BlockFluidBase extends BlockFluidClassic
     public IIcon getIcon(int side, int meta) {
         IIcon icon = side <= 1 ? this.fluid.getStillIcon() : this.fluid.getFlowingIcon();
         return icon != null ? icon : super.getIcon(side, meta);
-    }
-
-    @Override
-    public boolean onBlockActivated(IBlockState state, World world, BlockPos pos, EntityPlayer player,
-        ForgeDirection side, float hitX, float hitY, float hitZ) {
-        return super.onBlockActivated(
-            world,
-            pos.getX(),
-            pos.getY(),
-            pos.getZ(),
-            player,
-            side.ordinal(),
-            hitX,
-            hitY,
-            hitZ);
     }
 }

@@ -23,7 +23,7 @@ public class ItemModelContext extends ItemContext {
         this.world = world;
         this.entity = entity;
         this.type = type;
-        this.hand = hand;
+        this.hand = hand != null ? hand : EnumHand.MAIN_HAND;
     }
 
     @Override

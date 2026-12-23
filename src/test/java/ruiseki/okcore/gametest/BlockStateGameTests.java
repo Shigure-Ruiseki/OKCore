@@ -223,12 +223,15 @@ public final class BlockStateGameTests {
         BlockBlockStateTest block = (BlockBlockStateTest) config.getInstance();
         helper.setBlock(1, 1, 1, block, 0);
 
-        Chunk chunk = helper.getWorld().getChunkFromBlockCoords(
-            helper.absolute(1, 1, 1).x(), helper.absolute(1, 1, 1).z());
-        ExtendedBlockStorage ebs = chunk.getBlockStorageArray()[0];
+        TestPos position = helper.absolute(1, 1, 1);
+        Chunk chunk = helper.getWorld().getChunkFromBlockCoords(position.x(), position.z());
+        int rx = position.x() & 0xF;
+        int ry = position.y() & 0xF;
+        int rz = position.z() & 0xF;
+        ExtendedBlockStorage ebs = chunk.getBlockStorageArray()[position.y() >> 4];
         helper.assertNotNull(ebs);
 
-        IBlockState expected = BlockStateHelpers.getBlockState(helper.getWorld(), 1, 1, 1)
+        IBlockState expected = BlockStateHelpers.getBlockState(helper.getWorld(), position.x(), position.y(), position.z())
             .withProperty(BlockBlockStateTest.COLOR, EnumDye.RED)
             .withProperty(BlockBlockStateTest.FACING, ForgeDirection.EAST);
 
@@ -239,7 +242,7 @@ public final class BlockStateGameTests {
         legacyBuffer.getBytes(0, legacyBytes);
 
         NBTTagCompound legacyEntry = new NBTTagCompound();
-        legacyEntry.setShort("loc", BlockStateStorage.pack(1, 1, 1));
+        legacyEntry.setShort("loc", BlockStateStorage.pack(rx, ry, rz));
         legacyEntry.setByteArray("data", legacyBytes);
 
         NBTTagList legacyStates = new NBTTagList();
@@ -252,7 +255,7 @@ public final class BlockStateGameTests {
 
         BlockStateStorage migrated = BlockStateStorage.getStorage(ebs, false);
         helper.assertNotNull(migrated);
-        IBlockState loaded = migrated.getBlockState(1, 1, 1);
+        IBlockState loaded = migrated.getBlockState(rx, ry, rz);
         helper.assertNotNull(loaded);
         helper.assertEquals(EnumDye.RED, loaded.getValue(BlockBlockStateTest.COLOR));
         helper.assertEquals(ForgeDirection.EAST, loaded.getValue(BlockBlockStateTest.FACING));
@@ -272,7 +275,7 @@ public final class BlockStateGameTests {
         manager.readSubChunkFromNBT(chunk, ebs, numberedSection);
         BlockStateStorage restored = BlockStateStorage.getStorage(ebs, false);
         helper.assertNotNull(restored);
-        IBlockState roundTripped = restored.getBlockState(1, 1, 1);
+        IBlockState roundTripped = restored.getBlockState(rx, ry, rz);
         helper.assertNotNull(roundTripped);
         helper.assertEquals(expected, roundTripped);
         helper.succeed();

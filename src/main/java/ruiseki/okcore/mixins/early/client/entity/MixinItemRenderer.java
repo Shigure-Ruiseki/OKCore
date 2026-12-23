@@ -6,7 +6,6 @@ import net.minecraft.client.renderer.ItemRenderer;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.IItemRenderer;
-import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,10 +15,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import ruiseki.okcore.client.renderer.item.IItemRendererExt;
-import ruiseki.okcore.client.renderer.item.IItemRendererWithHand;
-import ruiseki.okcore.client.renderer.item.ItemRenderHandContext;
-import ruiseki.okcore.enums.EnumHand;
+import ruiseki.okcore.client.renderer.item.IItemRendererExtended;
+import ruiseki.okcore.client.renderer.item.ItemRenderContext;
+import ruiseki.okcore.enums.DisplayPosition;
 import ruiseki.okcore.event.gui.ItemRenderEvent;
+import ruiseki.okcore.helper.RenderHelpers;
 
 @Mixin(ItemRenderer.class)
 public abstract class MixinItemRenderer implements IItemRendererExt {
@@ -41,17 +41,23 @@ public abstract class MixinItemRenderer implements IItemRendererExt {
         IItemRenderer.ItemRenderType type);
 
     @Override
-    public void okcore$renderItemWithHand(EntityLivingBase entity, ItemStack stack, int renderPass,
-        IItemRenderer.ItemRenderType type, EnumHand hand) {
-        if (MinecraftForgeClient.getItemRenderer(stack, type) instanceof IItemRendererWithHand withHand) {
+    public void okcore$renderItem(EntityLivingBase entity, ItemStack stack, int renderPass, DisplayPosition position) {
+        IItemRenderer renderer = RenderHelpers.getItemRenderer(stack, position);
+
+        if (renderer instanceof IItemRendererExtended withHand) {
+            ItemRenderContext.State previous = ItemRenderContext.INSTANCE.push(withHand, position);
+
             try {
-                ItemRenderHandContext.INSTANCE.set(withHand, hand);
-                this.renderItem(entity, stack, renderPass, type);
+                this.renderItem(entity, stack, renderPass, DisplayPosition.toRenderType(position));
             } finally {
-                ItemRenderHandContext.INSTANCE.reset();
+                ItemRenderContext.INSTANCE.restore(previous);
             }
         } else {
-            this.renderItem(entity, stack, renderPass, type);
+            IItemRenderer.ItemRenderType type = DisplayPosition.toRenderType(position);
+
+            if (type != null) {
+                this.renderItem(entity, stack, renderPass, type);
+            }
         }
     }
 

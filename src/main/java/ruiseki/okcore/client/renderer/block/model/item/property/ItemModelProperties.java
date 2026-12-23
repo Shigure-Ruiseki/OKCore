@@ -75,12 +75,6 @@ public final class ItemModelProperties {
         registerBoolean("held", BooleanItemProperties.HELD);
         registerBoolean("using_item", BooleanItemProperties.USING_ITEM);
 
-        // Boolean World
-        registerBoolean("in_hand", BooleanItemProperties.IN_HAND);
-        registerBoolean("in_first_person", BooleanItemProperties.IN_FIRST_PERSON);
-        registerBoolean("in_inventory", BooleanItemProperties.IN_INVENTORY);
-        registerBoolean("in_entity", BooleanItemProperties.IN_ENTITY);
-
         // Number Stack
         registerNumber("count", NumericItemProperties.COUNT);
         registerNumber("damage", NumericItemProperties.DAMAGE);

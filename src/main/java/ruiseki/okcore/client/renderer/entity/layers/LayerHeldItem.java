@@ -4,14 +4,13 @@ import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.client.IItemRenderer;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ruiseki.okcore.client.renderer.GlStateManager;
-import ruiseki.okcore.client.renderer.item.IItemRendererExt;
-import ruiseki.okcore.enums.EnumHand;
+import ruiseki.okcore.enums.DisplayPosition;
 import ruiseki.okcore.helper.ItemHelpers;
+import ruiseki.okcore.helper.RenderHelpers;
 
 @SideOnly(Side.CLIENT)
 public class LayerHeldItem implements ILayerRenderer<EntityLivingBase> {
@@ -34,13 +33,13 @@ public class LayerHeldItem implements ILayerRenderer<EntityLivingBase> {
                 GlStateManager.scale(0.5F, 0.5F, 0.5F);
             }
 
-            this.renderHeldItem(livingBase, mainHand, IItemRenderer.ItemRenderType.EQUIPPED);
+            this.renderHeldItem(livingBase, mainHand, DisplayPosition.THIRD_PERSON_RIGHT_HAND);
 
             GlStateManager.popMatrix();
         }
     }
 
-    protected void renderHeldItem(EntityLivingBase livingBase, ItemStack stack, IItemRenderer.ItemRenderType type) {
+    protected void renderHeldItem(EntityLivingBase livingBase, ItemStack stack, DisplayPosition type) {
         if (!ItemHelpers.isEmpty(stack)) {
             GlStateManager.pushMatrix();
 
@@ -53,8 +52,8 @@ public class LayerHeldItem implements ILayerRenderer<EntityLivingBase> {
             GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
 
             GlStateManager.translate(1 / 16.0F, 0.125F, -0.625F);
-            ((IItemRendererExt) this.livingEntityRenderer.renderManager.itemRenderer)
-                .okcore$renderItemWithHand(livingBase, stack, 0, type, EnumHand.MAIN_HAND);
+            RenderHelpers
+                .renderItemWithPass(this.livingEntityRenderer.renderManager.itemRenderer, livingBase, stack, type);
             GlStateManager.popMatrix();
         }
     }

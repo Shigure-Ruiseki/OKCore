@@ -1,7 +1,5 @@
 package ruiseki.okcore.helper;
 
-import static net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON;
-
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.Random;
@@ -33,16 +31,23 @@ import net.minecraft.util.IIcon;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
+import net.minecraftforge.client.IItemRenderer;
+import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.apache.commons.lang3.tuple.Triple;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ruiseki.okcore.client.renderer.GlStateManager;
+import ruiseki.okcore.client.renderer.item.IItemRendererExt;
+import ruiseki.okcore.client.renderer.item.IItemRendererExtended;
+import ruiseki.okcore.client.renderer.item.ItemRenderContext;
+import ruiseki.okcore.enums.DisplayPosition;
 
 /**
  * A helper for rendering.
@@ -347,6 +352,22 @@ public class RenderHelpers {
         public void renderFluid(FluidStack fluid);
     }
 
+    @Nullable
+    public static IItemRenderer getItemRenderer(ItemStack item, DisplayPosition position) {
+
+        IItemRenderer renderer = MinecraftForgeClient.customItemRenderers.get(item.getItem());
+        if (renderer instanceof IItemRendererExtended positionedRenderer) {
+            return positionedRenderer.handleRenderType(item, position) ? renderer : null;
+        }
+
+        if (renderer != null) {
+            IItemRenderer.ItemRenderType type = DisplayPosition.toRenderType(position);
+            return type != null && renderer.handleRenderType(item, type) ? renderer : null;
+        }
+
+        return null;
+    }
+
     public static void renderModelInFirstPerson(ItemStack stack, float partialTicks, Minecraft mc,
         float prevEquippedProgress, float equippedProgress) {
         EntityClientPlayerMP clientPlayer = mc.thePlayer;
@@ -375,7 +396,6 @@ public class RenderHelpers {
 
     public static void renderItemInFirstPerson(EntityClientPlayerMP player, float partialTicks, float swingProgress,
         ItemStack stack, float equippedProgress, Minecraft mc) {
-        RenderPlayer renderer = (RenderPlayer) RenderManager.instance.getEntityClassRenderObject(player.getClass());
         GlStateManager.pushMatrix();
 
         try {
@@ -408,7 +428,12 @@ public class RenderHelpers {
                     RenderHelpers.transformFirstPerson(swingProgress);
                 }
 
-                renderItemWithPass(renderer.renderManager.itemRenderer, stack, player);
+                // Backhand handle it own
+                renderItemWithPass(
+                    RenderManager.instance.itemRenderer,
+                    player,
+                    stack,
+                    DisplayPosition.FIRST_PERSON_RIGHT_HAND);
             }
         } finally {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -416,26 +441,41 @@ public class RenderHelpers {
         }
     }
 
-    public static void renderItemWithPass(ItemRenderer renderer, ItemStack stack, EntityLivingBase livingBase) {
-        if (ItemHelpers.getItem(stack)
-            .requiresMultipleRenderPasses()) {
-            renderer.renderItem(livingBase, stack, 0, EQUIPPED_FIRST_PERSON);
+    public static void renderItemWithPass(ItemRenderer renderer, EntityLivingBase livingBase, ItemStack stack,
+        DisplayPosition position) {
+        if (ItemHelpers.isEmpty(stack)) return;
 
-            for (int x = 1; x < ItemHelpers.getItem(stack)
-                .getRenderPasses(stack.getItemDamage()); x++) {
-                int color = ItemHelpers.getItem(stack)
-                    .getColorFromItemStack(stack, x);
-                float red = (float) (color >> 16 & 255) / 255.0F;
-                float green = (float) (color >> 8 & 255) / 255.0F;
-                float blue = (float) (color & 255) / 255.0F;
+        ItemRenderContext.State previous = null;
+        try {
+            if (getItemRenderer(stack, position) instanceof IItemRendererExtended withHand) {
+                previous = ItemRenderContext.INSTANCE.push(withHand, position);
+                if (ItemHelpers.getItem(stack)
+                    .requiresMultipleRenderPasses()) {
+                    ((IItemRendererExt) renderer).okcore$renderItem(livingBase, stack, 0, position);
 
-                GL11.glColor4f(red, green, blue, 1.0F);
-                renderer.renderItem(livingBase, stack, x, EQUIPPED_FIRST_PERSON);
+                    for (int x = 1; x < ItemHelpers.getItem(stack)
+                        .getRenderPasses(stack.getItemDamage()); x++) {
+                        int color = ItemHelpers.getItem(stack)
+                            .getColorFromItemStack(stack, x);
+                        float red = (float) (color >> 16 & 255) / 255.0F;
+                        float green = (float) (color >> 8 & 255) / 255.0F;
+                        float blue = (float) (color & 255) / 255.0F;
+
+                        GL11.glColor4f(red, green, blue, 1.0F);
+                        ((IItemRendererExt) renderer).okcore$renderItem(livingBase, stack, x, position);
+                    }
+
+                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                } else {
+                    ((IItemRendererExt) renderer).okcore$renderItem(livingBase, stack, 0, position);
+                }
             }
-
+        } finally {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        } else {
-            renderer.renderItem(livingBase, stack, 0, EQUIPPED_FIRST_PERSON);
+
+            if (previous != null) {
+                ItemRenderContext.INSTANCE.restore(previous);
+            }
         }
     }
 

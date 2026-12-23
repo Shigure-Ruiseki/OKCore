@@ -2,28 +2,25 @@ package ruiseki.okcore.client.renderer.block.model.item;
 
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.client.IItemRenderer;
 
 import org.jetbrains.annotations.Nullable;
 
 import com.gtnewhorizon.gtnhlib.client.model.ItemContext;
 
-import ruiseki.okcore.enums.EnumHand;
+import ruiseki.okcore.enums.DisplayPosition;
 
 public class ItemModelContext extends ItemContext {
 
     private @Nullable net.minecraft.world.World world;
     private @Nullable EntityLivingBase entity;
-    private IItemRenderer.ItemRenderType type;
-    private EnumHand hand;
+    private DisplayPosition type;
 
     public void set(ItemStack stack, @Nullable net.minecraft.world.World world, @Nullable EntityLivingBase entity,
-        IItemRenderer.ItemRenderType type, EnumHand hand) {
+        DisplayPosition type) {
         this.stack = stack;
         this.world = world;
         this.entity = entity;
         this.type = type;
-        this.hand = hand != null ? hand : EnumHand.MAIN_HAND;
     }
 
     @Override
@@ -32,7 +29,6 @@ public class ItemModelContext extends ItemContext {
         this.world = null;
         this.entity = null;
         this.type = null;
-        this.hand = EnumHand.MAIN_HAND;
     }
 
     public ItemStack getStack() {
@@ -47,11 +43,7 @@ public class ItemModelContext extends ItemContext {
         return entity;
     }
 
-    public IItemRenderer.ItemRenderType getType() {
+    public DisplayPosition getType() {
         return type;
-    }
-
-    public EnumHand getHand() {
-        return hand;
     }
 }

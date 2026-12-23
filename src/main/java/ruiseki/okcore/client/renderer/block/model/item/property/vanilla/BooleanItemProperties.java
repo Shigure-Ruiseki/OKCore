@@ -2,7 +2,6 @@ package ruiseki.okcore.client.renderer.block.model.item.property.vanilla;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.client.IItemRenderer;
 
 import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
 import ruiseki.okcore.client.renderer.block.model.item.property.IItemModelProperty;
@@ -133,23 +132,4 @@ public class BooleanItemProperties {
             return active != null && ItemHelpers.areItemsEqual(context.getStack(), active);
         }
     };
-
-    // Render context properties
-
-    /** Whether the item is rendered in either equipped render mode. */
-    public static final IItemModelProperty<Boolean> IN_HAND = contextProperty(
-        context -> context.getType() == IItemRenderer.ItemRenderType.EQUIPPED
-            || context.getType() == IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON);
-
-    /** Whether the item is rendered in first person. */
-    public static final IItemModelProperty<Boolean> IN_FIRST_PERSON = contextProperty(
-        context -> context.getType() == IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON);
-
-    /** Whether the item is rendered in inventory GUI. */
-    public static final IItemModelProperty<Boolean> IN_INVENTORY = contextProperty(
-        context -> context.getType() == IItemRenderer.ItemRenderType.INVENTORY);
-
-    /** Whether the item is rendered as an entity in the world. */
-    public static final IItemModelProperty<Boolean> IN_ENTITY = contextProperty(
-        context -> context.getType() == IItemRenderer.ItemRenderType.ENTITY);
 }

@@ -2,8 +2,6 @@ package ruiseki.okcore.client.renderer.block.model;
 
 import static com.gtnewhorizon.gtnhlib.client.model.ModelISBRH.diffuseLight;
 import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing.VALUES;
-import static net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED;
-import static net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON;
 import static net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY;
 import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.INVENTORY_BLOCK;
 
@@ -32,38 +30,40 @@ import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQ
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import ruiseki.okcore.client.renderer.block.model.color.ItemColors;
 import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
-import ruiseki.okcore.client.renderer.item.ItemRendererBase;
-import ruiseki.okcore.enums.EnumHand;
+import ruiseki.okcore.client.renderer.item.IItemRendererExtended;
+import ruiseki.okcore.enums.DisplayPosition;
 import ruiseki.okcore.event.gui.ItemRenderEvent;
 import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.helper.ModelHelpers;
 import ruiseki.okcore.helper.RenderHelpers;
 
-public class ItemModelRenderer extends ItemRendererBase {
+public class ItemModelRenderer implements IItemRendererExtended {
 
     public static final ItemModelRenderer INSTANCE = new ItemModelRenderer();
 
     private final ItemModelContext itemContext = new ItemModelContext();
 
     @Override
-    public boolean handleRenderType(ItemStack item, ItemRenderType type) {
+    public boolean handleRenderType(ItemStack item, DisplayPosition type) {
         return true;
     }
 
     @Override
-    public boolean shouldUseRenderHelper(ItemRenderType type, ItemStack item, ItemRendererHelper helper) {
+    public boolean shouldUseRenderHelper(DisplayPosition position, ItemStack item, ItemRendererHelper helper) {
         boolean isBlock = Block.getBlockFromItem(item.getItem()) != Blocks.air;
 
-        if (type == ItemRenderType.INVENTORY) {
-            return isBlock && helper == ItemRendererHelper.INVENTORY_BLOCK;
+        if (position == DisplayPosition.GUI) {
+            return isBlock && helper == INVENTORY_BLOCK;
         }
 
-        if (type == ItemRenderType.ENTITY) {
+        if (position == DisplayPosition.GROUND) {
             return helper == ItemRendererHelper.ENTITY_ROTATION || helper == ItemRendererHelper.ENTITY_BOBBING
                 || (isBlock && helper == ItemRendererHelper.BLOCK_3D);
         }
 
-        if (type == ItemRenderType.EQUIPPED || type == ItemRenderType.EQUIPPED_FIRST_PERSON) {
+        if (position == DisplayPosition.THIRD_PERSON_LEFT_HAND || position == DisplayPosition.THIRD_PERSON_RIGHT_HAND
+            || position == DisplayPosition.FIRST_PERSON_LEFT_HAND
+            || position == DisplayPosition.FIRST_PERSON_RIGHT_HAND) {
             return isBlock && helper == ItemRendererHelper.EQUIPPED_BLOCK;
         }
 
@@ -71,12 +71,12 @@ public class ItemModelRenderer extends ItemRendererBase {
     }
 
     @Override
-    public void renderItem(ItemRenderType type, ItemStack stack, EnumHand hand, Object... data) {
+    public void renderItem(DisplayPosition position, ItemStack stack, Object... data) {
         boolean matrixPushed = false;
         boolean drawing = false;
 
         try {
-            createContext(itemContext, type, stack, hand, data);
+            createContext(itemContext, position, stack, data);
 
             BakedModel model = ModelRegistry.getStackModel(this.itemContext);
             final Tessellator tessellator = TessellatorManager.get();
@@ -90,7 +90,7 @@ public class ItemModelRenderer extends ItemRendererBase {
             GL11.glDisable(GL11.GL_LIGHTING);
 
             // Apply ItemBlock BlockBench Display
-            applyItemDisplay(itemContext, model, type);
+            applyItemDisplay(itemContext, model, position);
 
             tessellator.startDrawingQuads();
             drawing = true;
@@ -115,9 +115,9 @@ public class ItemModelRenderer extends ItemRendererBase {
                     final float g = (quadColor >> 8 & 255) / 255f;
                     final float b = (quadColor & 255) / 255f;
 
-                    final float shade = type == INVENTORY && !shouldUseRenderHelper(INVENTORY, stack, INVENTORY_BLOCK)
-                        ? 1.0f
-                        : diffuseLight(quad.getComputedFaceNormal());
+                    final float shade = position == DisplayPosition.GUI
+                        && !shouldUseRenderHelper(DisplayPosition.GUI, stack, INVENTORY_BLOCK) ? 1.0f
+                            : diffuseLight(quad.getComputedFaceNormal());
                     tessellator.setColorOpaque_F(r * shade, g * shade, b * shade);
                     ModelISBRH.INSTANCE.get()
                         .renderQuad(quad, 0f, 0f, 0f, tessellator, null);
@@ -145,29 +145,21 @@ public class ItemModelRenderer extends ItemRendererBase {
         }
     }
 
-    public void createContext(ItemModelContext context, ItemRenderType type, ItemStack item, EnumHand hand,
-        Object... data) {
+    public void createContext(ItemModelContext context, DisplayPosition position, ItemStack item, Object... data) {
         World world = null;
         EntityLivingBase entity = null;
 
-        switch (type) {
-            case ENTITY -> {
+        switch (position) {
+            case GROUND -> {
                 // data[0] = RenderBlocks
                 // data[1] = EntityItem (extends Entity, not EntityLivingBase)
                 Entity renderEntity = (Entity) data[1];
                 world = renderEntity.worldObj;
             }
-            case EQUIPPED, EQUIPPED_FIRST_PERSON -> {
+            case THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND -> {
                 // data[0] = RenderBlocks
                 // data[1] = EntityLivingBase
                 entity = (EntityLivingBase) data[1];
-                world = entity.worldObj;
-            }
-            case FIRST_PERSON_MAP -> {
-                // data[0] = EntityPlayer
-                // data[1] = TextureManager
-                // data[2] = MapData
-                entity = (EntityLivingBase) data[0];
                 world = entity.worldObj;
             }
             case INVENTORY -> {
@@ -176,19 +168,20 @@ public class ItemModelRenderer extends ItemRendererBase {
             default -> {}
         }
 
-        context.set(item, world, entity, type, hand);
+        context.set(item, world, entity, position);
     }
 
-    public static void applyItemDisplay(ItemModelContext context, BakedModel model, ItemRenderType type) {
-        boolean leftHand = context.getHand() == EnumHand.OFF_HAND;
-        ModelDeserializer.Position pos = switch (type) {
-            case EQUIPPED -> leftHand ? ModelDeserializer.Position.THIRDPERSON_LEFTHAND
-                : ModelDeserializer.Position.THIRDPERSON_RIGHTHAND;
-            case EQUIPPED_FIRST_PERSON -> leftHand ? ModelDeserializer.Position.FIRSTPERSON_LEFTHAND
-                : ModelDeserializer.Position.FIRSTPERSON_RIGHTHAND;
-            case ENTITY -> ModelDeserializer.Position.GROUND;
-            case INVENTORY -> ModelDeserializer.Position.GUI;
-            default -> ModelDeserializer.Position.GROUND;
+    public static void applyItemDisplay(ItemModelContext context, BakedModel model, DisplayPosition position) {
+        ModelDeserializer.Position pos = switch (position) {
+            case GUI -> ModelDeserializer.Position.GUI;
+            case FIRST_PERSON_LEFT_HAND -> ModelDeserializer.Position.FIRSTPERSON_LEFTHAND;
+            case FIRST_PERSON_RIGHT_HAND -> ModelDeserializer.Position.FIRSTPERSON_LEFTHAND;
+            case THIRD_PERSON_LEFT_HAND -> ModelDeserializer.Position.THIRDPERSON_LEFTHAND;
+            case THIRD_PERSON_RIGHT_HAND -> ModelDeserializer.Position.THIRDPERSON_RIGHTHAND;
+            case HEAD -> ModelDeserializer.Position.HEAD;
+            case GROUND -> ModelDeserializer.Position.GROUND;
+            case FIXED -> ModelDeserializer.Position.FIXED;
+            default -> null;
         };
 
         ModelDeserializer.Position.ModelDisplay display = model.getDisplay(pos, context);
@@ -202,7 +195,7 @@ public class ItemModelRenderer extends ItemRendererBase {
         GL11.glTranslatef(t.x / 16f, t.y / 16f, t.z / 16f);
 
         GL11.glTranslatef(pivot, pivot, pivot);
-        if (leftHand && (type == EQUIPPED_FIRST_PERSON || type == EQUIPPED)) {
+        if (position == DisplayPosition.THIRD_PERSON_LEFT_HAND || position == DisplayPosition.FIRST_PERSON_LEFT_HAND) {
             GL11.glRotatef(r.x, 1.0f, 0.0f, 0.0f);
             GL11.glRotatef(-r.y, 0.0f, 1.0f, 0.0f);
             GL11.glRotatef(-r.z, 0.0f, 0.0f, 1.0f);
@@ -218,11 +211,14 @@ public class ItemModelRenderer extends ItemRendererBase {
 
     @SubscribeEvent
     public void onInventoryRender(ItemRenderEvent.Inventory event) {
-        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), event.getType());
-        if (!(renderer instanceof ItemModelRenderer)) return;
+        ItemStack stack = event.getStack();
+        if (ItemHelpers.isEmpty(stack)) return;
+
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
+        if (!(renderer instanceof IItemRendererExtended)) return;
         ModelHelpers.renderInventory(
             renderer,
-            event.getStack(),
+            stack,
             event.getX(),
             event.getY(),
             event.getZLevel(),
@@ -233,11 +229,14 @@ public class ItemModelRenderer extends ItemRendererBase {
 
     @SubscribeEvent
     public void onEntityRender(ItemRenderEvent.Entity event) {
-        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), event.getType());
-        if (!(renderer instanceof ItemModelRenderer)) return;
+        ItemStack stack = event.getStack();
+        if (ItemHelpers.isEmpty(stack)) return;
+
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
+        if (!(renderer instanceof IItemRendererExtended)) return;
         ModelHelpers.renderEntity(
             renderer,
-            event.getStack(),
+            stack,
             event.getEntity(),
             event.getBobing(),
             event.getRotation(),
@@ -249,28 +248,35 @@ public class ItemModelRenderer extends ItemRendererBase {
 
     @SubscribeEvent
     public void onEquippedFirstPersonRender(ItemRenderEvent.EquippedFirstPerson event) {
-        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), event.getType());
-        if (!(renderer instanceof ItemModelRenderer)) return;
-        ModelHelpers
-            .renderItem(renderer, event.getType(), event.getStack(), event.getRenderBlocks(), event.getEntity());
+        ItemStack stack = event.getStack();
+        if (ItemHelpers.isEmpty(stack)) return;
+
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
+        if (!(renderer instanceof IItemRendererExtended)) return;
+        ModelHelpers.renderItem(renderer, event.getType(), stack, event.getRenderBlocks(), event.getEntity());
         event.setCanceled(true);
     }
 
     @SubscribeEvent
     public void onEquippedRender(ItemRenderEvent.Equipped event) {
-        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), event.getType());
-        if (!(renderer instanceof ItemModelRenderer)) return;
-        ModelHelpers
-            .renderItem(renderer, event.getType(), event.getStack(), event.getRenderBlocks(), event.getEntity());
+        ItemStack stack = event.getStack();
+        if (ItemHelpers.isEmpty(stack)) return;
+
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
+        if (!(renderer instanceof IItemRendererExtended)) return;
+        ModelHelpers.renderItem(renderer, event.getType(), stack, event.getRenderBlocks(), event.getEntity());
         event.setCanceled(true);
     }
 
     @SubscribeEvent
     public void onRenderFirstPerson(ItemRenderEvent.RenderFirstPerson event) {
-        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), event.getType());
-        if (!(renderer instanceof ItemModelRenderer)) return;
+        ItemStack stack = event.getStack();
+        if (ItemHelpers.isEmpty(stack)) return;
+
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
+        if (!(renderer instanceof IItemRendererExtended)) return;
         RenderHelpers.renderModelInFirstPerson(
-            event.getStack(),
+            stack,
             event.getPartialTicks(),
             event.getMinecraft(),
             event.getPrevEquippedProgress(),
@@ -284,7 +290,7 @@ public class ItemModelRenderer extends ItemRendererBase {
         if (ItemHelpers.isEmpty(mainHand)) return;
 
         IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(mainHand, ItemRenderType.EQUIPPED);
-        if (!(renderer instanceof ItemModelRenderer)) return;
+        if (!(renderer instanceof IItemRendererExtended)) return;
 
         event.renderItem = false;
     }

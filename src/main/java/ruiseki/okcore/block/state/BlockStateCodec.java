@@ -1,5 +1,6 @@
 package ruiseki.okcore.block.state;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 

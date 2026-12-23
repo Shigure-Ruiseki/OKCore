@@ -9,6 +9,8 @@ import net.minecraftforge.client.IItemRenderer;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ruiseki.okcore.client.renderer.GlStateManager;
+import ruiseki.okcore.client.renderer.item.IItemRendererExt;
+import ruiseki.okcore.enums.EnumHand;
 import ruiseki.okcore.helper.ItemHelpers;
 
 @SideOnly(Side.CLIENT)
@@ -51,7 +53,8 @@ public class LayerHeldItem implements ILayerRenderer<EntityLivingBase> {
             GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
 
             GlStateManager.translate(1 / 16.0F, 0.125F, -0.625F);
-            this.livingEntityRenderer.renderManager.itemRenderer.renderItem(livingBase, stack, 0, type);
+            ((IItemRendererExt) this.livingEntityRenderer.renderManager.itemRenderer)
+                .okcore$renderItemWithHand(livingBase, stack, 0, type, EnumHand.MAIN_HAND);
             GlStateManager.popMatrix();
         }
     }

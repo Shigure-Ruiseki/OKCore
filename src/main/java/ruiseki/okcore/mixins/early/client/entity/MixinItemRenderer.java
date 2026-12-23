@@ -27,12 +27,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import ruiseki.okcore.client.renderer.GlStateManager;
 import ruiseki.okcore.client.renderer.block.model.ItemModelRenderer;
+import ruiseki.okcore.client.renderer.item.IItemRendererExt;
+import ruiseki.okcore.client.renderer.item.IItemRendererWithHand;
+import ruiseki.okcore.client.renderer.item.ItemRenderHandContext;
+import ruiseki.okcore.enums.EnumHand;
 import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.helper.MathHelpers;
 import ruiseki.okcore.helper.RenderHelpers;
 
 @Mixin(ItemRenderer.class)
-public abstract class MixinItemRenderer {
+public abstract class MixinItemRenderer implements IItemRendererExt {
 
     @Shadow
     private ItemStack itemToRender;
@@ -49,6 +53,21 @@ public abstract class MixinItemRenderer {
     @Shadow(remap = false)
     public abstract void renderItem(EntityLivingBase entity, ItemStack stack, int pass,
         IItemRenderer.ItemRenderType type);
+
+    @Override
+    public void okcore$renderItemWithHand(EntityLivingBase entity, ItemStack stack, int renderPass,
+        IItemRenderer.ItemRenderType type, EnumHand hand) {
+        if (MinecraftForgeClient.getItemRenderer(stack, type) instanceof IItemRendererWithHand withHand) {
+            try {
+                ItemRenderHandContext.INSTANCE.set(withHand, hand);
+                this.renderItem(entity, stack, renderPass, type);
+            } finally {
+                ItemRenderHandContext.INSTANCE.reset();
+            }
+        } else {
+            this.renderItem(entity, stack, renderPass, type);
+        }
+    }
 
     @Inject(method = "renderItemInFirstPerson(F)V", at = @At("HEAD"), cancellable = true)
     private void okcore$renderItemInFirstPerson(float partialTicks, CallbackInfo ci) {

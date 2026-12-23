@@ -8,18 +8,22 @@ import org.jetbrains.annotations.Nullable;
 
 import com.gtnewhorizon.gtnhlib.client.model.ItemContext;
 
+import ruiseki.okcore.enums.EnumHand;
+
 public class ItemModelContext extends ItemContext {
 
     private @Nullable net.minecraft.world.World world;
     private @Nullable EntityLivingBase entity;
     private IItemRenderer.ItemRenderType type;
+    private EnumHand hand;
 
     public void set(ItemStack stack, @Nullable net.minecraft.world.World world, @Nullable EntityLivingBase entity,
-        IItemRenderer.ItemRenderType type) {
+        IItemRenderer.ItemRenderType type, EnumHand hand) {
         this.stack = stack;
         this.world = world;
         this.entity = entity;
         this.type = type;
+        this.hand = hand;
     }
 
     @Override
@@ -28,6 +32,7 @@ public class ItemModelContext extends ItemContext {
         this.world = null;
         this.entity = null;
         this.type = null;
+        this.hand = EnumHand.MAIN_HAND;
     }
 
     public ItemStack getStack() {
@@ -44,5 +49,9 @@ public class ItemModelContext extends ItemContext {
 
     public IItemRenderer.ItemRenderType getType() {
         return type;
+    }
+
+    public EnumHand getHand() {
+        return hand;
     }
 }

@@ -2,7 +2,6 @@ package ruiseki.okcore.client.renderer.block.model;
 
 import static com.gtnewhorizon.gtnhlib.client.model.ModelISBRH.diffuseLight;
 import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing.VALUES;
-import static net.minecraftforge.client.IItemRenderer.ItemRenderType.ENTITY;
 import static net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED;
 import static net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON;
 import static net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY;
@@ -33,12 +32,14 @@ import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQ
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import ruiseki.okcore.client.renderer.block.model.color.ItemColors;
 import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
+import ruiseki.okcore.client.renderer.item.IItemRendererWithHand;
+import ruiseki.okcore.enums.EnumHand;
 import ruiseki.okcore.event.gui.ItemRenderEvent;
 import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.helper.ModelHelpers;
 import ruiseki.okcore.helper.RenderHelpers;
 
-public class ItemModelRenderer implements IItemRenderer {
+public class ItemModelRenderer implements IItemRendererWithHand {
 
     public static final ItemModelRenderer INSTANCE = new ItemModelRenderer();
 
@@ -70,12 +71,12 @@ public class ItemModelRenderer implements IItemRenderer {
     }
 
     @Override
-    public void renderItem(ItemRenderType type, ItemStack stack, Object... data) {
+    public void renderItem(ItemRenderType type, ItemStack stack, EnumHand hand, Object... data) {
         boolean matrixPushed = false;
         boolean drawing = false;
 
         try {
-            createContext(itemContext, type, stack, data);
+            createContext(itemContext, type, stack, hand, data);
 
             BakedModel model = ModelRegistry.getStackModel(this.itemContext);
             final Tessellator tessellator = TessellatorManager.get();
@@ -144,7 +145,8 @@ public class ItemModelRenderer implements IItemRenderer {
         }
     }
 
-    public void createContext(ItemModelContext context, ItemRenderType type, ItemStack item, Object... data) {
+    public void createContext(ItemModelContext context, ItemRenderType type, ItemStack item, EnumHand hand,
+        Object... data) {
         World world = null;
         EntityLivingBase entity = null;
 
@@ -174,15 +176,18 @@ public class ItemModelRenderer implements IItemRenderer {
             default -> {}
         }
 
-        context.set(item, world, entity, type);
+        context.set(item, world, entity, type, hand);
     }
 
     public static void applyItemDisplay(ItemModelContext context, BakedModel model, ItemRenderType type) {
+        boolean leftHand = context.getHand() == EnumHand.OFF_HAND;
         ModelDeserializer.Position pos = switch (type) {
-            case EQUIPPED -> ModelDeserializer.Position.THIRDPERSON_RIGHTHAND;
+            case EQUIPPED -> leftHand ? ModelDeserializer.Position.THIRDPERSON_LEFTHAND
+                : ModelDeserializer.Position.THIRDPERSON_RIGHTHAND;
+            case EQUIPPED_FIRST_PERSON -> leftHand ? ModelDeserializer.Position.FIRSTPERSON_LEFTHAND
+                : ModelDeserializer.Position.FIRSTPERSON_RIGHTHAND;
             case ENTITY -> ModelDeserializer.Position.GROUND;
             case INVENTORY -> ModelDeserializer.Position.GUI;
-            case EQUIPPED_FIRST_PERSON -> ModelDeserializer.Position.FIRSTPERSON_RIGHTHAND;
             default -> ModelDeserializer.Position.GROUND;
         };
 
@@ -197,9 +202,15 @@ public class ItemModelRenderer implements IItemRenderer {
         GL11.glTranslatef(t.x / 16f, t.y / 16f, t.z / 16f);
 
         GL11.glTranslatef(pivot, pivot, pivot);
-        GL11.glRotatef(r.x, 1.0f, 0.0f, 0.0f);
-        GL11.glRotatef(r.y, 0.0f, 1.0f, 0.0f);
-        GL11.glRotatef(r.z, 0.0f, 0.0f, 1.0f);
+        if (leftHand && (type == EQUIPPED_FIRST_PERSON || type == EQUIPPED)) {
+            GL11.glRotatef(r.x, 1.0f, 0.0f, 0.0f);
+            GL11.glRotatef(-r.y, 0.0f, 1.0f, 0.0f);
+            GL11.glRotatef(-r.z, 0.0f, 0.0f, 1.0f);
+        } else {
+            GL11.glRotatef(r.x, 1.0f, 0.0f, 0.0f);
+            GL11.glRotatef(r.y, 0.0f, 1.0f, 0.0f);
+            GL11.glRotatef(r.z, 0.0f, 0.0f, 1.0f);
+        }
 
         GL11.glScaled(s.x, s.y, s.z);
         GL11.glTranslatef(-pivot, -pivot, -pivot);

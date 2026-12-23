@@ -11,6 +11,8 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ruiseki.okcore.client.renderer.GlStateManager;
 import ruiseki.okcore.client.renderer.entity.layers.ILayerRenderer;
+import ruiseki.okcore.client.renderer.item.IItemRendererExt;
+import ruiseki.okcore.enums.EnumHand;
 import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.modcompat.backhand.helpers.BackhandHelpers;
 
@@ -54,7 +56,8 @@ public class LayerOffhandItem implements ILayerRenderer<EntityPlayer> {
             GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
 
             GlStateManager.translate(-1 / 16.0F, 0.125F, -0.625F);
-            this.livingEntityRenderer.renderManager.itemRenderer.renderItem(livingBase, stack, 0, type);
+            ((IItemRendererExt) this.livingEntityRenderer.renderManager.itemRenderer)
+                .okcore$renderItemWithHand(livingBase, stack, 0, type, EnumHand.OFF_HAND);
             GlStateManager.popMatrix();
         }
     }

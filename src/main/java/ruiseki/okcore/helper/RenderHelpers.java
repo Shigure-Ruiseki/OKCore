@@ -1,5 +1,7 @@
 package ruiseki.okcore.helper;
 
+import static net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON;
+
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.Random;
@@ -7,19 +9,28 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
+import net.minecraft.client.entity.EntityClientPlayerMP;
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.particle.EntityDiggingFX;
 import net.minecraft.client.particle.EntityFX;
+import net.minecraft.client.renderer.ItemRenderer;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.EnumAction;
+import net.minecraft.item.ItemMap;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -334,6 +345,130 @@ public class RenderHelpers {
          * @param fluid The fluid stack.
          */
         public void renderFluid(FluidStack fluid);
+    }
+
+    public static void renderModelInFirstPerson(ItemStack stack, float partialTicks, Minecraft mc,
+        float prevEquippedProgress, float equippedProgress) {
+        EntityClientPlayerMP clientPlayer = mc.thePlayer;
+        float swingProgress = clientPlayer.getSwingProgress(partialTicks);
+        float rotationPitch = clientPlayer.prevRotationPitch
+            + (clientPlayer.rotationPitch - clientPlayer.prevRotationPitch) * partialTicks;
+        float rotationYaw = clientPlayer.prevRotationYaw
+            + (clientPlayer.rotationYaw - clientPlayer.prevRotationYaw) * partialTicks;
+
+        rotateArroundXAndY(rotationPitch, rotationYaw);
+        setLightmap(mc);
+        rotateArm(mc, partialTicks);
+
+        GlStateManager.enableRescaleNormal();
+
+        float equippedProgress1 = 1.0F
+            - (prevEquippedProgress + (equippedProgress - prevEquippedProgress) * partialTicks);
+
+        try {
+            renderItemInFirstPerson(clientPlayer, partialTicks, swingProgress, stack, equippedProgress1, mc);
+        } finally {
+            GlStateManager.disableRescaleNormal();
+            RenderHelper.disableStandardItemLighting();
+        }
+    }
+
+    public static void renderItemInFirstPerson(EntityClientPlayerMP player, float partialTicks, float swingProgress,
+        ItemStack stack, float equippedProgress, Minecraft mc) {
+        RenderPlayer renderer = (RenderPlayer) RenderManager.instance.getEntityClassRenderObject(player.getClass());
+        GlStateManager.pushMatrix();
+
+        try {
+            if (ItemHelpers.isEmpty(stack)) {
+                if (!player.isInvisible()) {
+                    RenderHelpers.renderArmFirstPerson(mc, equippedProgress, swingProgress);
+                }
+            } else if (ItemHelpers.getItem(stack) instanceof ItemMap) {
+                // TODO support ItemMap
+            } else {
+                if (player.isUsingItem() && player.getItemInUseCount() > 0) {
+                    EnumAction action = stack.getItemUseAction();
+                    if (action == EnumAction.none) {
+                        RenderHelpers.transformSideFirstPerson(equippedProgress);
+                    } else if (action == EnumAction.eat || action == EnumAction.drink) {
+                        RenderHelpers.transformEatFirstPerson(mc, partialTicks, stack);
+                        RenderHelpers.transformSideFirstPerson(equippedProgress);
+                    } else if (action == EnumAction.block) {
+                        RenderHelpers.transformSideFirstPerson(equippedProgress);
+                    } else if (action == EnumAction.bow) {
+                        // TODO support ItemBow
+                    }
+                } else {
+                    float f = -0.4F * MathHelper.sin(MathHelpers.sqrt(swingProgress) * (float) Math.PI);
+                    float f1 = 0.2F * MathHelper.sin(MathHelpers.sqrt(swingProgress) * ((float) Math.PI * 2F));
+                    float f2 = -0.2F * MathHelper.sin(swingProgress * (float) Math.PI);
+
+                    GlStateManager.translate(f, f1, f2);
+                    RenderHelpers.transformSideFirstPerson(equippedProgress);
+                    RenderHelpers.transformFirstPerson(swingProgress);
+                }
+
+                renderItemWithPass(renderer.renderManager.itemRenderer, stack, player);
+            }
+        } finally {
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.popMatrix();
+        }
+    }
+
+    public static void renderItemWithPass(ItemRenderer renderer, ItemStack stack, EntityLivingBase livingBase) {
+        if (ItemHelpers.getItem(stack)
+            .requiresMultipleRenderPasses()) {
+            renderer.renderItem(livingBase, stack, 0, EQUIPPED_FIRST_PERSON);
+
+            for (int x = 1; x < ItemHelpers.getItem(stack)
+                .getRenderPasses(stack.getItemDamage()); x++) {
+                int color = ItemHelpers.getItem(stack)
+                    .getColorFromItemStack(stack, x);
+                float red = (float) (color >> 16 & 255) / 255.0F;
+                float green = (float) (color >> 8 & 255) / 255.0F;
+                float blue = (float) (color & 255) / 255.0F;
+
+                GL11.glColor4f(red, green, blue, 1.0F);
+                renderer.renderItem(livingBase, stack, x, EQUIPPED_FIRST_PERSON);
+            }
+
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        } else {
+            renderer.renderItem(livingBase, stack, 0, EQUIPPED_FIRST_PERSON);
+        }
+    }
+
+    public static void rotateArroundXAndY(float angle, float angleY) {
+        GlStateManager.pushMatrix();
+        GlStateManager.rotate(angle, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate(angleY, 0.0F, 1.0F, 0.0F);
+        RenderHelper.enableStandardItemLighting();
+        GlStateManager.popMatrix();
+    }
+
+    public static void setLightmap(Minecraft mc) {
+        EntityClientPlayerMP clientPlayer = mc.thePlayer;
+        int i = mc.theWorld.getLightBrightnessForSkyBlocks(
+            MathHelper.floor_double(clientPlayer.posX),
+            MathHelper.floor_double(clientPlayer.posY),
+            MathHelper.floor_double(clientPlayer.posZ),
+            0);
+        float f = (float) (i & 65535);
+        float f1 = (float) (i >> 16);
+
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, f, f1);
+    }
+
+    public static void rotateArm(Minecraft mc, float partialTicks) {
+        EntityPlayerSP clientPlayer = mc.thePlayer;
+        float f = clientPlayer.prevRenderArmPitch
+            + (clientPlayer.renderArmPitch - clientPlayer.prevRenderArmPitch) * partialTicks;
+        float f1 = clientPlayer.prevRenderArmYaw
+            + (clientPlayer.renderArmYaw - clientPlayer.prevRenderArmYaw) * partialTicks;
+
+        GlStateManager.rotate((clientPlayer.rotationPitch - f) * 0.1F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate((clientPlayer.rotationYaw - f1) * 0.1F, 0.0F, 1.0F, 0.0F);
     }
 
     public static void renderArmFirstPerson(Minecraft mc, float equippedProgress, float swingProgress) {

@@ -2,6 +2,7 @@ package ruiseki.okcore.event.gui;
 
 import java.util.Random;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.entity.EntityLivingBase;
@@ -158,6 +159,39 @@ public abstract class ItemRenderEvent extends Event {
 
         public RenderBlocks getRenderBlocks() {
             return renderBlocks;
+        }
+    }
+
+    public static class RenderFirstPerson extends ItemRenderEvent {
+
+        private final Minecraft mc;
+        private final float partialTicks;
+        private final float prevEquippedProgress;
+        private final float equippedProgress;
+
+        public RenderFirstPerson(ItemStack stack, Minecraft mc, float partialTicks, float prevEquippedProgress,
+            float equippedProgress) {
+            super(ItemRenderType.EQUIPPED_FIRST_PERSON, stack);
+            this.mc = mc;
+            this.partialTicks = partialTicks;
+            this.prevEquippedProgress = prevEquippedProgress;
+            this.equippedProgress = equippedProgress;
+        }
+
+        public Minecraft getMinecraft() {
+            return mc;
+        }
+
+        public float getPartialTicks() {
+            return partialTicks;
+        }
+
+        public float getPrevEquippedProgress() {
+            return prevEquippedProgress;
+        }
+
+        public float getEquippedProgress() {
+            return equippedProgress;
         }
     }
 }

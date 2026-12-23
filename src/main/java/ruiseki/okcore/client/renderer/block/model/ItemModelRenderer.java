@@ -32,14 +32,14 @@ import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQ
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import ruiseki.okcore.client.renderer.block.model.color.ItemColors;
 import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
-import ruiseki.okcore.client.renderer.item.IItemRendererWithHand;
+import ruiseki.okcore.client.renderer.item.ItemRendererBase;
 import ruiseki.okcore.enums.EnumHand;
 import ruiseki.okcore.event.gui.ItemRenderEvent;
 import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.helper.ModelHelpers;
 import ruiseki.okcore.helper.RenderHelpers;
 
-public class ItemModelRenderer implements IItemRendererWithHand {
+public class ItemModelRenderer extends ItemRendererBase {
 
     public static final ItemModelRenderer INSTANCE = new ItemModelRenderer();
 
@@ -248,11 +248,33 @@ public class ItemModelRenderer implements IItemRendererWithHand {
     }
 
     @SubscribeEvent
-    public void onRenderItem(ItemRenderEvent.Render event) {
+    public void onEquippedFirstPersonRender(ItemRenderEvent.EquippedFirstPerson event) {
         IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), event.getType());
         if (!(renderer instanceof ItemModelRenderer)) return;
         ModelHelpers
             .renderItem(renderer, event.getType(), event.getStack(), event.getRenderBlocks(), event.getEntity());
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onEquippedRender(ItemRenderEvent.Equipped event) {
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), event.getType());
+        if (!(renderer instanceof ItemModelRenderer)) return;
+        ModelHelpers
+            .renderItem(renderer, event.getType(), event.getStack(), event.getRenderBlocks(), event.getEntity());
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onRenderFirstPerson(ItemRenderEvent.RenderFirstPerson event) {
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), event.getType());
+        if (!(renderer instanceof ItemModelRenderer)) return;
+        RenderHelpers.renderModelInFirstPerson(
+            event.getStack(),
+            event.getPartialTicks(),
+            event.getMinecraft(),
+            event.getPrevEquippedProgress(),
+            event.getEquippedProgress());
         event.setCanceled(true);
     }
 

@@ -3,6 +3,8 @@ package ruiseki.okcore.block.state;
 import java.util.function.BiConsumer;
 
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -16,6 +18,8 @@ public class BlockStateStorage {
      * Stores states by local position within an ExtendedBlockStorage section.
      */
     private final Short2ObjectOpenHashMap<IBlockState> blockStates = new Short2ObjectOpenHashMap<>();
+    private NBTTagList unresolvedLegacyEntries = new NBTTagList();
+    private NBTTagList unresolvedNumberedEntries = new NBTTagList();
 
     /**
      * Packs local section coordinates into a 12-bit index.
@@ -77,6 +81,7 @@ public class BlockStateStorage {
 
         short packed = pack(rx, ry, rz);
         if (!shouldStore(state)) {
+            removeUnresolvedAt(packed);
             blockStates.remove(packed);
             return;
         }
@@ -85,6 +90,7 @@ public class BlockStateStorage {
             throw new IllegalArgumentException("BlockState must belong to an IBlockStateNative block");
         }
 
+        removeUnresolvedAt(packed);
         blockStates.put(packed, state);
     }
 
@@ -93,7 +99,43 @@ public class BlockStateStorage {
     }
 
     public boolean isEmpty() {
-        return blockStates.isEmpty();
+        return blockStates.isEmpty() && unresolvedLegacyEntries.tagCount() == 0
+            && unresolvedNumberedEntries.tagCount() == 0;
+    }
+
+    public void addUnresolvedEntry(boolean numbered, NBTTagCompound entry) {
+        NBTTagList target = numbered ? unresolvedNumberedEntries : unresolvedLegacyEntries;
+        target.appendTag((NBTTagCompound) entry.copy());
+    }
+
+    public NBTTagList copyUnresolvedLegacyEntries() {
+        return copyList(unresolvedLegacyEntries);
+    }
+
+    public NBTTagList copyUnresolvedNumberedEntries() {
+        return copyList(unresolvedNumberedEntries);
+    }
+
+    private static NBTTagList copyList(NBTTagList source) {
+        NBTTagList copy = new NBTTagList();
+        for (int i = 0; i < source.tagCount(); i++) {
+            copy.appendTag((NBTTagCompound) source.getCompoundTagAt(i).copy());
+        }
+        return copy;
+    }
+
+    private void removeUnresolvedAt(short loc) {
+        unresolvedLegacyEntries = removeLocation(unresolvedLegacyEntries, loc);
+        unresolvedNumberedEntries = removeLocation(unresolvedNumberedEntries, loc);
+    }
+
+    private static NBTTagList removeLocation(NBTTagList source, short loc) {
+        NBTTagList filtered = new NBTTagList();
+        for (int i = 0; i < source.tagCount(); i++) {
+            NBTTagCompound entry = source.getCompoundTagAt(i);
+            if (entry.getShort("loc") != loc) filtered.appendTag((NBTTagCompound) entry.copy());
+        }
+        return filtered;
     }
 
     public int size() {
@@ -102,6 +144,8 @@ public class BlockStateStorage {
 
     public void clear() {
         blockStates.clear();
+        unresolvedLegacyEntries = new NBTTagList();
+        unresolvedNumberedEntries = new NBTTagList();
     }
 
     public static @Nullable BlockStateStorage getStorage(ExtendedBlockStorage ebs, boolean createIfMissing) {
@@ -134,6 +178,8 @@ public class BlockStateStorage {
     public BlockStateStorage copy() {
         BlockStateStorage copy = new BlockStateStorage();
         copy.blockStates.putAll(this.blockStates);
+        copy.unresolvedLegacyEntries = copyList(this.unresolvedLegacyEntries);
+        copy.unresolvedNumberedEntries = copyList(this.unresolvedNumberedEntries);
         return copy;
     }
 }

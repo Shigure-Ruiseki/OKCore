@@ -1,6 +1,5 @@
 package ruiseki.okcore.mixins.early.blockstate;
 
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.play.server.S23PacketBlockChange;
 
 import org.jspecify.annotations.Nullable;
@@ -14,16 +13,16 @@ public class MixinS23Packet implements IBlockStateS23 {
 
     @Unique
     @Nullable
-    private NBTTagCompound okcore$state = null;
+    private int[] okcore$stateValues = null;
 
     @Override
-    public void okcore$setState(@Nullable NBTTagCompound state) {
-        this.okcore$state = state;
+    public void okcore$setState(@Nullable int[] stateValues) {
+        this.okcore$stateValues = stateValues;
     }
 
     @Override
     @Nullable
-    public NBTTagCompound okcore$getState() {
-        return this.okcore$state;
+    public int[] okcore$getState() {
+        return this.okcore$stateValues;
     }
 }

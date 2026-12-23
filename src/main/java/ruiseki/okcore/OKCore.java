@@ -23,6 +23,7 @@ import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 import cpw.mods.fml.common.event.FMLServerStoppingEvent;
 import ruiseki.okcore.addon.waila.BlockProvider;
 import ruiseki.okcore.block.state.BSSDataManager;
+import ruiseki.okcore.block.state.SavedValueTable;
 import ruiseki.okcore.capabilities.CapabilityManager;
 import ruiseki.okcore.client.renderer.block.model.item.property.ItemModelProperties;
 import ruiseki.okcore.command.CommandBlockState;
@@ -55,6 +56,8 @@ import ruiseki.okcore.tag.TagManager;
     guiFactory = Reference.GUI_FACTORY)
 public class OKCore extends ModBaseVersionable {
 
+    private final SavedValueTable savedValueTable;
+
     @SidedProxy(serverSide = Reference.PROXY_COMMON, clientSide = Reference.PROXY_CLIENT)
     public static ICommonProxy proxy;
 
@@ -63,12 +66,18 @@ public class OKCore extends ModBaseVersionable {
 
     public OKCore() {
         super(Reference.MOD_ID, Reference.MOD_NAME, Reference.MOD_VERSION);
+        this.savedValueTable = new SavedValueTable(this);
+        registerWorldStorage(this.savedValueTable);
         putGenericReference(REFKEY_MOD_VERSION, Reference.MOD_VERSION);
     }
 
     @Mod.EventHandler
     public void mappingChanged(FMLModIdMappingEvent event) {
         Ingredient.invalidateAll();
+    }
+
+    public SavedValueTable getSavedValueTable() {
+        return this.savedValueTable;
     }
 
     @Override

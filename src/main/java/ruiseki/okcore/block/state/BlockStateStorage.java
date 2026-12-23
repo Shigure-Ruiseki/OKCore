@@ -119,7 +119,9 @@ public class BlockStateStorage {
     private static NBTTagList copyList(NBTTagList source) {
         NBTTagList copy = new NBTTagList();
         for (int i = 0; i < source.tagCount(); i++) {
-            copy.appendTag((NBTTagCompound) source.getCompoundTagAt(i).copy());
+            copy.appendTag(
+                (NBTTagCompound) source.getCompoundTagAt(i)
+                    .copy());
         }
         return copy;
     }

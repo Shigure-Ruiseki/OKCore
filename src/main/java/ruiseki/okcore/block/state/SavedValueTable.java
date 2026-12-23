@@ -7,27 +7,29 @@ import java.util.Map;
 
 import net.minecraft.block.Block;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.WorldServer;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraftforge.common.util.Constants;
-import cpw.mods.fml.common.registry.GameRegistry;
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.event.FMLServerAboutToStartEvent;
-import cpw.mods.fml.common.event.FMLServerStartedEvent;
 
 import org.jetbrains.annotations.Nullable;
 
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLServerAboutToStartEvent;
+import cpw.mods.fml.common.event.FMLServerStartedEvent;
+import cpw.mods.fml.common.registry.GameRegistry;
 import ruiseki.okcore.init.ModBase;
 import ruiseki.okcore.persist.world.WorldStorage;
 
 /**
  * World-scoped, append-only numbering for listed block property values.
  *
- * <p>The number assigned to a value is never recomputed from the current
+ * <p>
+ * The number assigned to a value is never recomputed from the current
  * property declaration order. Existing entries are retained and new values
  * are appended, so adding or reordering values in a mod does not reinterpret
- * already-saved chunk data.</p>
+ * already-saved chunk data.
+ * </p>
  */
 public final class SavedValueTable extends WorldStorage {
 
@@ -55,8 +57,8 @@ public final class SavedValueTable extends WorldStorage {
             throw new IllegalArgumentException("Property name must be non-empty");
         }
 
-        LinkedHashMap<String, List<String>> properties = blocks.computeIfAbsent(blockName,
-            ignored -> new LinkedHashMap<>());
+        LinkedHashMap<String, List<String>> properties = blocks
+            .computeIfAbsent(blockName, ignored -> new LinkedHashMap<>());
         int index = 0;
         for (String existing : properties.keySet()) {
             if (existing.equals(propertyName)) return index;
@@ -92,8 +94,8 @@ public final class SavedValueTable extends WorldStorage {
             throw new IllegalArgumentException("Value name must be non-empty");
         }
 
-        LinkedHashMap<String, List<String>> properties = blocks.computeIfAbsent(blockName,
-            ignored -> new LinkedHashMap<>());
+        LinkedHashMap<String, List<String>> properties = blocks
+            .computeIfAbsent(blockName, ignored -> new LinkedHashMap<>());
         List<String> values = properties.computeIfAbsent(propertyName, ignored -> new ArrayList<>());
         int index = values.indexOf(valueName);
         if (index >= 0) return index;
@@ -148,14 +150,15 @@ public final class SavedValueTable extends WorldStorage {
 
     private boolean ensureLoaded() {
         if (loaded) return true;
-        MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+        MinecraftServer server = FMLCommonHandler.instance()
+            .getMinecraftServerInstance();
         if (server == null || server.worldServers == null || server.worldServers.length == 0) return false;
         WorldServer overworld = server.worldServers[0];
         if (overworld == null) return false;
 
         String dataId = this.mod.getModId() + "_" + getDataId();
-        WorldStorage.NBTDataHolder holder = (WorldStorage.NBTDataHolder) overworld.loadItemData(
-            WorldStorage.NBTDataHolder.class, dataId);
+        WorldStorage.NBTDataHolder holder = (WorldStorage.NBTDataHolder) overworld
+            .loadItemData(WorldStorage.NBTDataHolder.class, dataId);
         if (holder == null) {
             holder = new WorldStorage.NBTDataHolder(dataId);
             overworld.setItemData(dataId, holder);
@@ -206,12 +209,14 @@ public final class SavedValueTable extends WorldStorage {
             blockTag.setString("id", blockEntry.getKey());
 
             NBTTagList propertyList = new NBTTagList();
-            for (Map.Entry<String, List<String>> propertyEntry : blockEntry.getValue().entrySet()) {
+            for (Map.Entry<String, List<String>> propertyEntry : blockEntry.getValue()
+                .entrySet()) {
                 NBTTagCompound propertyTag = new NBTTagCompound();
                 propertyTag.setString("name", propertyEntry.getKey());
 
                 NBTTagList valueList = new NBTTagList();
-                for (String value : propertyEntry.getValue()) valueList.appendTag(new net.minecraft.nbt.NBTTagString(value));
+                for (String value : propertyEntry.getValue())
+                    valueList.appendTag(new net.minecraft.nbt.NBTTagString(value));
                 propertyTag.setTag("values", valueList);
                 propertyList.appendTag(propertyTag);
             }

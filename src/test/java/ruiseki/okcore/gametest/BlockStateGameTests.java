@@ -8,12 +8,11 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizons.horizonqa.api.GameTestHelper;
-
-import io.netty.buffer.Unpooled;
 import com.gtnewhorizons.horizonqa.api.TestPos;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTest;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
 
+import io.netty.buffer.Unpooled;
 import ruiseki.okcore.block.state.BSSDataManager;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.BlockStateStorage;
@@ -223,14 +222,16 @@ public final class BlockStateGameTests {
         helper.setBlock(1, 1, 1, block, 0);
 
         TestPos position = helper.absolute(1, 1, 1);
-        Chunk chunk = helper.getWorld().getChunkFromBlockCoords(position.x(), position.z());
+        Chunk chunk = helper.getWorld()
+            .getChunkFromBlockCoords(position.x(), position.z());
         int rx = position.x() & 0xF;
         int ry = position.y() & 0xF;
         int rz = position.z() & 0xF;
         ExtendedBlockStorage ebs = chunk.getBlockStorageArray()[position.y() >> 4];
         helper.assertNotNull(ebs);
 
-        IBlockState expected = BlockStateHelpers.getBlockState(helper.getWorld(), position.x(), position.y(), position.z())
+        IBlockState expected = BlockStateHelpers
+            .getBlockState(helper.getWorld(), position.x(), position.y(), position.z())
             .withProperty(BlockBlockStateTest.COLOR, EnumDye.RED)
             .withProperty(BlockBlockStateTest.FACING, ForgeDirection.EAST);
 
@@ -266,7 +267,8 @@ public final class BlockStateGameTests {
 
         NBTTagList numberedStates = numberedSection.getTagList("state_ids", 10);
         helper.assertEquals(1, numberedStates.tagCount());
-        int[] encodedValues = numberedStates.getCompoundTagAt(0).getIntArray("values");
+        int[] encodedValues = numberedStates.getCompoundTagAt(0)
+            .getIntArray("values");
         helper.assertEquals(4, encodedValues.length);
 
         // Re-read the newly written format to verify that the persistent IDs decode correctly.

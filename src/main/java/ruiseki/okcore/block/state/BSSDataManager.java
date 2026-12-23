@@ -2,8 +2,8 @@ package ruiseki.okcore.block.state;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.util.BitSet;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 
 import net.minecraft.nbt.NBTTagCompound;
@@ -26,8 +26,6 @@ import com.falsepattern.chunk.api.DataManager.SubChunkDataManager;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import ruiseki.okcore.OKCore;
-import ruiseki.okcore.block.state.BlockStateCodec;
-import ruiseki.okcore.block.state.SavedValueTable;
 import ruiseki.okcore.Reference;
 import ruiseki.okcore.helper.EBSHelpers;
 import ruiseki.okcore.network.ExtendedBuffer;
@@ -401,7 +399,9 @@ public class BSSDataManager
         for (int index = 0; index < 4096; index++) {
             short loc = (short) index;
             IBlockState state = storage.getBlockState(
-                BlockStateStorage.unpackX(loc), BlockStateStorage.unpackY(loc), BlockStateStorage.unpackZ(loc));
+                BlockStateStorage.unpackX(loc),
+                BlockStateStorage.unpackY(loc),
+                BlockStateStorage.unpackZ(loc));
             if (state == null) continue;
 
             try {
@@ -427,16 +427,21 @@ public class BSSDataManager
                     legacyList.appendTag(legacyEntry);
                 } catch (Exception fallbackError) {
                     complete = false;
-                    OKCore.okLog(Level.ERROR,
-                        "Failed to save BlockState in both numbered and legacy formats: {}", state, fallbackError);
+                    OKCore.okLog(
+                        Level.ERROR,
+                        "Failed to save BlockState in both numbered and legacy formats: {}",
+                        state,
+                        fallbackError);
                 }
-                OKCore.okLog(Level.ERROR,
+                OKCore.okLog(
+                    Level.ERROR,
                     "Could not number BlockState; retained legacy encoding (World={}, X={}, Y={}, Z={}, State={})",
                     chunk.worldObj,
                     (chunk.xPosition << 4) + BlockStateStorage.unpackX(loc),
                     ebs.getYLocation() + BlockStateStorage.unpackY(loc),
                     (chunk.zPosition << 4) + BlockStateStorage.unpackZ(loc),
-                    state, e);
+                    state,
+                    e);
             }
         }
 
@@ -465,7 +470,9 @@ public class BSSDataManager
         NBTTagList numberedList = hasNumbered ? nbt.getTagList("state_ids", 10) : new NBTTagList();
         NBTTagList legacyList = hasLegacy ? nbt.getTagList("states", 10) : new NBTTagList();
         if (numberedList.tagCount() + legacyList.tagCount() > MAX_STATES_PER_SUBCHUNK) {
-            OKCore.okLog(Level.ERROR, "Too many block states in NBT: {}",
+            OKCore.okLog(
+                Level.ERROR,
+                "Too many block states in NBT: {}",
                 numberedList.tagCount() + legacyList.tagCount());
             return;
         }
@@ -503,10 +510,10 @@ public class BSSDataManager
                 if (!entry.hasKey("values", 11)) {
                     throw new IllegalStateException("Missing numbered values for location " + loc);
                 }
-                IBlockState initialState = stateNative.okcore$getInitialState(
-                    ebs.getBlockByExtId(rx, ry, rz), ebs.getExtBlockMetadata(rx, ry, rz));
-                IBlockState state = BlockStateCodec.decodePersistent(
-                    initialState, stateNative, entry.getIntArray("values"), table);
+                IBlockState initialState = stateNative
+                    .okcore$getInitialState(ebs.getBlockByExtId(rx, ry, rz), ebs.getExtBlockMetadata(rx, ry, rz));
+                IBlockState state = BlockStateCodec
+                    .decodePersistent(initialState, stateNative, entry.getIntArray("values"), table);
                 if (BlockStateStorage.shouldStore(state)) loadedStates.put(loc, state);
             } catch (Exception e) {
                 unresolvedNumbered.add(entry);
@@ -543,8 +550,8 @@ public class BSSDataManager
                 if (stateBuffer.isReadable()) {
                     throw new IllegalStateException("Trailing bytes in legacy saved BlockState: " + loc);
                 }
-                IBlockState initialState = stateNative.okcore$getInitialState(
-                    ebs.getBlockByExtId(rx, ry, rz), ebs.getExtBlockMetadata(rx, ry, rz));
+                IBlockState initialState = stateNative
+                    .okcore$getInitialState(ebs.getBlockByExtId(rx, ry, rz), ebs.getExtBlockMetadata(rx, ry, rz));
                 IBlockState state = initialState.deserialize(stateNBT);
                 if (BlockStateStorage.shouldStore(state)) loadedStates.put(loc, state);
                 migratedLegacy = true;
@@ -558,8 +565,12 @@ public class BSSDataManager
         BlockStateStorage storage = BlockStateStorage.getStorage(ebs, !loadedStates.isEmpty() || hasUnresolved);
         if (storage == null) return;
         storage.clear();
-        loadedStates.forEach((loc, state) -> storage.setBlockState(
-            BlockStateStorage.unpackX(loc), BlockStateStorage.unpackY(loc), BlockStateStorage.unpackZ(loc), state));
+        loadedStates.forEach(
+            (loc, state) -> storage.setBlockState(
+                BlockStateStorage.unpackX(loc),
+                BlockStateStorage.unpackY(loc),
+                BlockStateStorage.unpackZ(loc),
+                state));
         for (NBTTagCompound entry : unresolvedNumbered) storage.addUnresolvedEntry(true, entry);
         for (NBTTagCompound entry : unresolvedLegacy) storage.addUnresolvedEntry(false, entry);
         if (migratedLegacy) chunk.setChunkModified();

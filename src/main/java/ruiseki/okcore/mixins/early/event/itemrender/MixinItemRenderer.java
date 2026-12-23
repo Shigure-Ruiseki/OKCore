@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import ruiseki.okcore.event.gui.ItemRenderEvent;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(ItemRenderer.class)
 public abstract class MixinItemRenderer {
 

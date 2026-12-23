@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -162,6 +163,11 @@ public class ItemModelRenderer implements IItemRendererExtended {
                 entity = (EntityLivingBase) data[1];
                 world = entity.worldObj;
             }
+            case HEAD -> {
+                // data[0] = EntityLivingBase
+                entity = (EntityLivingBase) data[0];
+                world = entity.worldObj;
+            }
             case GUI -> {
                 // data[0] = RenderBlocks
             }
@@ -312,12 +318,24 @@ public class ItemModelRenderer implements IItemRendererExtended {
 
     @SubscribeEvent
     public void onRenderPlayerSpecials(RenderPlayerEvent.Specials.Pre event) {
-        ItemStack mainHand = event.entityPlayer.getEquipmentInSlot(0);
-        if (ItemHelpers.isEmpty(mainHand)) return;
+        EntityPlayer player = event.entityPlayer;
 
-        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(mainHand, ItemRenderType.EQUIPPED);
-        if (!(renderer instanceof IItemRendererExtended)) return;
+        // Main hand
+        ItemStack mainHand = player.inventory.getCurrentItem();
+        if (!ItemHelpers.isEmpty(mainHand)) {
+            IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(mainHand, ItemRenderType.EQUIPPED);
+            if (renderer instanceof IItemRendererExtended) {
+                event.renderItem = false;
+            }
+        }
 
-        event.renderItem = false;
+        // Helmet
+        ItemStack helmet = player.inventory.armorItemInSlot(3);
+        if (!ItemHelpers.isEmpty(helmet)) {
+            IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(helmet, ItemRenderType.EQUIPPED);
+            if (renderer instanceof IItemRendererExtended) {
+                event.renderHelmet = false;
+            }
+        }
     }
 }

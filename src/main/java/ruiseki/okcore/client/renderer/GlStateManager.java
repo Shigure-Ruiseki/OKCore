@@ -3,7 +3,8 @@ package ruiseki.okcore.client.renderer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 import javax.annotation.Nullable;
 
@@ -38,7 +39,6 @@ public class GlStateManager {
     private static final ColorLogicState colorLogicState;
     private static final TexGenState texGenState;
     private static final ClearState clearState;
-    private static final StencilState stencilState;
     private static final BooleanState normalizeState;
     private static int activeTextureUnit;
     private static final TextureState[] textureState;
@@ -46,7 +46,7 @@ public class GlStateManager {
     private static final BooleanState rescaleNormalState;
     private static final ColorMask colorMaskState;
     private static final Color colorState;
-    private static final Stack<double[]> translations = new Stack<>();
+    private static final Deque<double[]> translations = new ArrayDeque<>();
 
     public static void pushAttrib() {
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
@@ -361,18 +361,13 @@ public class GlStateManager {
     }
 
     private static TexGenCoord texGenCoord(TexGen texGen) {
-        switch (texGen) {
-            case S:
-                return texGenState.s;
-            case T:
-                return texGenState.t;
-            case R:
-                return texGenState.r;
-            case Q:
-                return texGenState.q;
-            default:
-                return texGenState.s;
-        }
+        return switch (texGen) {
+            case S -> texGenState.s;
+            case T -> texGenState.t;
+            case R -> texGenState.r;
+            case Q -> texGenState.q;
+            default -> texGenState.s;
+        };
     }
 
     public static void setActiveTexture(int texture) {
@@ -760,7 +755,6 @@ public class GlStateManager {
         colorLogicState = new ColorLogicState();
         texGenState = new TexGenState();
         clearState = new ClearState();
-        stencilState = new StencilState();
         normalizeState = new BooleanState(2977);
         textureState = new TextureState[8];
 
@@ -1087,24 +1081,6 @@ public class GlStateManager {
         private StencilFunc() {
             this.func = 519;
             this.mask = -1;
-        }
-    }
-
-    @SideOnly(Side.CLIENT)
-    static class StencilState {
-
-        public StencilFunc func;
-        public int mask;
-        public int fail;
-        public int zfail;
-        public int zpass;
-
-        private StencilState() {
-            this.func = new StencilFunc();
-            this.mask = -1;
-            this.fail = 7680;
-            this.zfail = 7680;
-            this.zpass = 7680;
         }
     }
 

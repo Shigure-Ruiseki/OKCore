@@ -534,27 +534,40 @@ public class ModelHelpers {
         GlStateManager.popMatrix();
     }
 
+    public static void renderItem(DisplayPosition position, ItemStack stack, Object... data) {
+        IItemRenderer renderer = RenderHelpers.getItemRenderer(stack, position);
+        if (!(renderer instanceof IItemRendererExtended extended)) return;
+        renderItem(extended, position, stack, data);
+    }
+
     public static void renderItem(IItemRendererExtended renderer, DisplayPosition position, ItemStack stack,
         Object... data) {
         GlStateManager.enableRescaleNormal();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.alphaFunc(516, 0.1F);
         GlStateManager.enableBlend();
+
         GlStateManager.tryBlendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
             GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO);
-        GlStateManager.pushMatrix();
 
         GlStateManager.pushMatrix();
-        GlStateManager.translate(-0.5F, -0.5F, -0.5F);
-        renderer.renderItem(position, stack, data);
-        GlStateManager.popMatrix();
+        try {
+            GlStateManager.pushMatrix();
+            try {
+                GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+                renderer.renderItem(position, stack, data);
+            } finally {
+                GlStateManager.popMatrix();
+            }
 
-        GlStateManager.cullFace(GlStateManager.CullFace.BACK);
-        GlStateManager.popMatrix();
-        GlStateManager.disableRescaleNormal();
-        GlStateManager.disableBlend();
+            GlStateManager.cullFace(GlStateManager.CullFace.BACK);
+        } finally {
+            GlStateManager.popMatrix();
+            GlStateManager.disableRescaleNormal();
+            GlStateManager.disableBlend();
+        }
     }
 }

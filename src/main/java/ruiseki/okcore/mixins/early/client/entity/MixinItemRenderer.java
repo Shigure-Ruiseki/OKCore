@@ -21,6 +21,7 @@ import ruiseki.okcore.enums.DisplayPosition;
 import ruiseki.okcore.event.gui.ItemRenderEvent;
 import ruiseki.okcore.helper.RenderHelpers;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(ItemRenderer.class)
 public abstract class MixinItemRenderer implements IItemRendererExt {
 

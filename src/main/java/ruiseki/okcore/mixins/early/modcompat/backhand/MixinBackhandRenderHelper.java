@@ -5,7 +5,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -13,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ruiseki.okcore.modcompat.backhand.event.RenderOffhandItemEvent;
 import xonin.backhand.client.utils.BackhandRenderHelper;
 
-@Pseudo
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(BackhandRenderHelper.class)
 public abstract class MixinBackhandRenderHelper {
 

@@ -20,6 +20,7 @@ import ruiseki.okcore.client.renderer.entity.IRenderLivingBase;
 import ruiseki.okcore.client.renderer.entity.layers.ILayerRenderer;
 import ruiseki.okcore.event.client.render.AttackLayerRendererEvent;
 
+@SuppressWarnings({ "UnusedMethod", "UnusedVariable" })
 @Mixin(RendererLivingEntity.class)
 public abstract class MixinRenderLivingEntity implements IRenderLivingBase {
 

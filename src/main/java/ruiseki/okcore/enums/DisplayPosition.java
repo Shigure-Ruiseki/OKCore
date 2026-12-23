@@ -21,6 +21,10 @@ public enum DisplayPosition implements StringRepresentable {
     FIXED;
 
     public static DisplayPosition fromRenderType(IItemRenderer.ItemRenderType type) {
+        if (type == null) {
+            return DisplayPosition.NONE;
+        }
+
         return switch (type) {
             case ENTITY -> DisplayPosition.GROUND;
             case EQUIPPED -> DisplayPosition.THIRD_PERSON_RIGHT_HAND;

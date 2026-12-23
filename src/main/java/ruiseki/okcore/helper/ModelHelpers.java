@@ -18,13 +18,17 @@ import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.RenderBlocks;
+import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.entity.RenderItem;
-import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.client.renderer.tileentity.RenderItemFrame;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.item.EntityItemFrame;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Direction;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.MathHelper;
 import net.minecraftforge.client.IItemRenderer;
+import net.minecraftforge.client.event.RenderItemInFrameEvent;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.logging.log4j.Level;
@@ -46,6 +50,8 @@ import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQ
 
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.client.renderer.GlStateManager;
+import ruiseki.okcore.client.renderer.item.IItemRendererExtended;
+import ruiseki.okcore.enums.DisplayPosition;
 
 public class ModelHelpers {
 
@@ -503,8 +509,33 @@ public class ModelHelpers {
         }
     }
 
-    public static void renderItem(IItemRenderer renderer, IItemRenderer.ItemRenderType type, ItemStack stack,
-        RenderBlocks renderBlocks, EntityLivingBase entity) {
+    public static void renderEntityItemFrame(IItemRendererExtended renderer, DisplayPosition position, ItemStack stack,
+        EntityItemFrame frame, RenderItemFrame renderItemFrame) {
+
+        GlStateManager.pushMatrix();
+        GlStateManager.disableLighting();
+        GlStateManager.translate(
+            -0.453125F * Direction.offsetX[frame.hangingDirection],
+            0,
+            -0.453125F * Direction.offsetZ[frame.hangingDirection]);
+        GlStateManager.rotate(180.0F + frame.rotationYaw, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(-90.0F * frame.getRotation(), 0.0F, 0.0F, 1.0F);
+
+        RenderItemInFrameEvent event = new RenderItemInFrameEvent(frame, renderItemFrame);
+        if (!net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event)) {
+            GlStateManager.scale(0.5F, 0.5F, 0.5F);
+            GlStateManager.pushAttrib();
+            RenderHelper.enableStandardItemLighting();
+            renderItem(renderer, position, stack);
+            RenderHelper.disableStandardItemLighting();
+            GlStateManager.popAttrib();
+        }
+        GlStateManager.enableLighting();
+        GlStateManager.popMatrix();
+    }
+
+    public static void renderItem(IItemRendererExtended renderer, DisplayPosition position, ItemStack stack,
+        Object... data) {
         GlStateManager.enableRescaleNormal();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.alphaFunc(516, 0.1F);
@@ -518,7 +549,7 @@ public class ModelHelpers {
 
         GlStateManager.pushMatrix();
         GlStateManager.translate(-0.5F, -0.5F, -0.5F);
-        renderer.renderItem(type, stack, renderBlocks, entity);
+        renderer.renderItem(position, stack, data);
         GlStateManager.popMatrix();
 
         GlStateManager.cullFace(GlStateManager.CullFace.BACK);

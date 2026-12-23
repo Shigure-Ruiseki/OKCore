@@ -5,8 +5,10 @@ import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.tileentity.RenderItemFrame;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.item.EntityItemFrame;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.IItemRenderer.ItemRenderType;
 
@@ -125,6 +127,26 @@ public abstract class ItemRenderEvent extends Event {
 
         public int getCount() {
             return count;
+        }
+    }
+
+    public static class ItemFrame extends ItemRenderEvent {
+
+        private final EntityItemFrame itemFrame;
+        private final RenderItemFrame renderFrame;
+
+        public ItemFrame(ItemStack stack, EntityItemFrame itemFrame, RenderItemFrame renderFrame) {
+            super(ItemRenderType.EQUIPPED, stack);
+            this.itemFrame = itemFrame;
+            this.renderFrame = renderFrame;
+        }
+
+        public EntityItemFrame getItemFrame() {
+            return itemFrame;
+        }
+
+        public RenderItemFrame getRenderItemFrame() {
+            return renderFrame;
         }
     }
 

@@ -2,7 +2,6 @@ package ruiseki.okcore.client.renderer.block.model;
 
 import static com.gtnewhorizon.gtnhlib.client.model.ModelISBRH.diffuseLight;
 import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing.VALUES;
-import static net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY;
 import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.INVENTORY_BLOCK;
 
 import net.minecraft.block.Block;
@@ -31,6 +30,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import ruiseki.okcore.client.renderer.block.model.color.ItemColors;
 import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
 import ruiseki.okcore.client.renderer.item.IItemRendererExtended;
+import ruiseki.okcore.client.renderer.item.ItemRenderContext;
 import ruiseki.okcore.enums.DisplayPosition;
 import ruiseki.okcore.event.gui.ItemRenderEvent;
 import ruiseki.okcore.helper.ItemHelpers;
@@ -162,7 +162,7 @@ public class ItemModelRenderer implements IItemRendererExtended {
                 entity = (EntityLivingBase) data[1];
                 world = entity.worldObj;
             }
-            case INVENTORY -> {
+            case GUI -> {
                 // data[0] = RenderBlocks
             }
             default -> {}
@@ -247,13 +247,34 @@ public class ItemModelRenderer implements IItemRendererExtended {
     }
 
     @SubscribeEvent
+    public void onEntityItemFrameRender(ItemRenderEvent.ItemFrame event) {
+        ItemStack stack = event.getStack();
+        if (ItemHelpers.isEmpty(stack)) return;
+
+        IItemRenderer renderer = RenderHelpers.getItemRenderer(stack, DisplayPosition.FIXED);
+        if (!(renderer instanceof IItemRendererExtended extended)) return;
+        ModelHelpers.renderEntityItemFrame(
+            extended,
+            DisplayPosition.FIXED,
+            stack,
+            event.getItemFrame(),
+            event.getRenderItemFrame());
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
     public void onEquippedFirstPersonRender(ItemRenderEvent.EquippedFirstPerson event) {
         ItemStack stack = event.getStack();
         if (ItemHelpers.isEmpty(stack)) return;
 
         IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
-        if (!(renderer instanceof IItemRendererExtended)) return;
-        ModelHelpers.renderItem(renderer, event.getType(), stack, event.getRenderBlocks(), event.getEntity());
+        if (!(renderer instanceof IItemRendererExtended extended)) return;
+        ModelHelpers.renderItem(
+            extended,
+            ItemRenderContext.INSTANCE.getPosition(),
+            stack,
+            event.getRenderBlocks(),
+            event.getEntity());
         event.setCanceled(true);
     }
 
@@ -263,8 +284,13 @@ public class ItemModelRenderer implements IItemRendererExtended {
         if (ItemHelpers.isEmpty(stack)) return;
 
         IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
-        if (!(renderer instanceof IItemRendererExtended)) return;
-        ModelHelpers.renderItem(renderer, event.getType(), stack, event.getRenderBlocks(), event.getEntity());
+        if (!(renderer instanceof IItemRendererExtended extended)) return;
+        ModelHelpers.renderItem(
+            extended,
+            ItemRenderContext.INSTANCE.getPosition(),
+            stack,
+            event.getRenderBlocks(),
+            event.getEntity());
         event.setCanceled(true);
     }
 

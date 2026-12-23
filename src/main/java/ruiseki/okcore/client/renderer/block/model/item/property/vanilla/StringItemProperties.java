@@ -3,10 +3,10 @@ package ruiseki.okcore.client.renderer.block.model.item.property.vanilla;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.IItemRenderer;
 
 import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
 import ruiseki.okcore.client.renderer.block.model.item.property.IItemModelProperty;
+import ruiseki.okcore.enums.DisplayPosition;
 import ruiseki.okcore.helper.Helpers;
 import ruiseki.okcore.helper.ItemHelpers;
 
@@ -115,7 +115,7 @@ public class StringItemProperties {
 
     /** Item render type name. */
     public static final IItemModelProperty<String> RENDER_TYPE = contextProperty(context -> {
-        IItemRenderer.ItemRenderType type = context.getType();
+        DisplayPosition type = context.getType();
         return type == null ? ""
             : type.name()
                 .toLowerCase(java.util.Locale.ROOT);

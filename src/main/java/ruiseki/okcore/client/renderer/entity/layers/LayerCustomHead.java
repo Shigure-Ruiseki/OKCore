@@ -87,7 +87,7 @@ public class LayerCustomHead implements ILayerRenderer<EntityLivingBase> {
             } else if (!(item instanceof ItemArmor armor) || armor.armorType != EntityEquipmentSlot.HEAD.getIndex()) {
 
                 GlStateManager.translate(0.0F, -0.25F, 0.0F);
-                GlStateManager.rotate(-180.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
                 GlStateManager.scale(0.625F, -0.625F, -0.625F);
 
                 if (flag) {

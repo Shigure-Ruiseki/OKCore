@@ -4,10 +4,7 @@ import java.util.function.BiConsumer;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -21,8 +18,6 @@ public class BlockStateStorage {
      * Stores states by local position within an ExtendedBlockStorage section.
      */
     private final Short2ObjectOpenHashMap<IBlockState> blockStates = new Short2ObjectOpenHashMap<>();
-    private NBTTagList unresolvedLegacyEntries = new NBTTagList();
-    private NBTTagList unresolvedNumberedEntries = new NBTTagList();
     private NBTTagList unresolvedLegacyEntries = new NBTTagList();
     private NBTTagList unresolvedNumberedEntries = new NBTTagList();
 
@@ -95,7 +90,6 @@ public class BlockStateStorage {
             throw new IllegalArgumentException("BlockState must belong to an IBlockStateNative block");
         }
 
-        removeUnresolvedAt(packed);
         removeUnresolvedAt(packed);
         blockStates.put(packed, state);
     }

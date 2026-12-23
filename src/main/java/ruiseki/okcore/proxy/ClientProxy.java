@@ -9,6 +9,7 @@ import ruiseki.okcore.audio.record.ClientRecordDataHandler;
 import ruiseki.okcore.client.renderer.block.model.ItemModelRenderer;
 import ruiseki.okcore.client.renderer.block.model.ModelRegistry;
 import ruiseki.okcore.enums.Mods;
+import ruiseki.okcore.event.handler.EntityLayerRendererHandler;
 import ruiseki.okcore.event.handler.InputEventHandler;
 import ruiseki.okcore.event.handler.MuiTooltipEventHandler;
 import ruiseki.okcore.event.handler.TooltipEventHandler;
@@ -36,6 +37,7 @@ public class ClientProxy extends ClientProxyComponent {
         MinecraftForge.EVENT_BUS.register(ClientRecordDataHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(InputEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(TooltipEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(EntityLayerRendererHandler.INSTANCE);
         if (Mods.MUI2.isModLoaded()) {
             MinecraftForge.EVENT_BUS.register(new MuiTooltipEventHandler());
         }

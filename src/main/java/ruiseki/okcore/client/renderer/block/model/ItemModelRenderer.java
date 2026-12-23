@@ -18,6 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import net.minecraftforge.client.IItemRenderer;
 import net.minecraftforge.client.MinecraftForgeClient;
+import net.minecraftforge.client.event.RenderPlayerEvent;
 
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
@@ -33,6 +34,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import ruiseki.okcore.client.renderer.block.model.color.ItemColors;
 import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
 import ruiseki.okcore.event.gui.ItemRenderEvent;
+import ruiseki.okcore.helper.ItemHelpers;
 import ruiseki.okcore.helper.ModelHelpers;
 import ruiseki.okcore.helper.RenderHelpers;
 
@@ -235,19 +237,22 @@ public class ItemModelRenderer implements IItemRenderer {
     }
 
     @SubscribeEvent
-    public void onEquippedRender(ItemRenderEvent.Equipped event) {
-        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), event.getType());
-        if (!(renderer instanceof ItemModelRenderer)) return;
-        ModelHelpers.renderEquipped(renderer, event.getStack(), event.getRenderBlocks(), event.getEntity());
-        event.setCanceled(true);
-    }
-
-    @SubscribeEvent
     public void onRenderItem(ItemRenderEvent.Render event) {
         IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), event.getType());
         if (!(renderer instanceof ItemModelRenderer)) return;
         ModelHelpers
             .renderItem(renderer, event.getType(), event.getStack(), event.getRenderBlocks(), event.getEntity());
         event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onRenderPlayerSpecials(RenderPlayerEvent.Specials.Pre event) {
+        ItemStack mainHand = event.entityPlayer.getEquipmentInSlot(0);
+        if (ItemHelpers.isEmpty(mainHand)) return;
+
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(mainHand, ItemRenderType.EQUIPPED);
+        if (!(renderer instanceof ItemModelRenderer)) return;
+
+        event.renderItem = false;
     }
 }

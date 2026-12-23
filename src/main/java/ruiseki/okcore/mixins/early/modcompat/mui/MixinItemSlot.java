@@ -1,4 +1,4 @@
-package ruiseki.okcore.mixins.early.mui;
+package ruiseki.okcore.mixins.early.modcompat.mui;
 
 import net.minecraftforge.common.MinecraftForge;
 

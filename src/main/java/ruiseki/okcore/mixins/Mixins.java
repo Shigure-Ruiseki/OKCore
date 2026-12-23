@@ -22,7 +22,7 @@ public enum Mixins implements IMixins {
 
     // CLIENT
     ITEM_RENDER(new MixinBuilder("Item Render Layer")
-        .addCommonMixins("client.entity.MixinRenderLivingEntity", "client.MixinItemRenderer")
+        .addCommonMixins("client.entity.MixinRenderLivingEntity", "client.entity.MixinItemRenderer")
         .setPhase(Phase.EARLY)),
     SLOT_BACKGROUND(new MixinBuilder("Add Slot BackGround").addClientMixins("client.gui.MixinGuiContainer")
         .setPhase(Phase.EARLY)),
@@ -63,10 +63,16 @@ public enum Mixins implements IMixins {
             "sharedNBT.MixinPacketBuffer")
         .setPhase(Phase.EARLY)),
 
-    // GTNHLIB
-    MUI2(new MixinBuilder("MUI2 Mixin").addClientMixins("mui.MixinItemSlot")
+    // MUI
+    MUI2(new MixinBuilder("MUI2 Mixin").addClientMixins("modcompat.mui.MixinItemSlot")
         .addRequiredMod(TargetMods.MUI2)
         .setPhase(Phase.EARLY)),
+
+    // BACKHAND
+    BACKHAND(
+        new MixinBuilder("Hook RenderOffhandItemEvent").addClientMixins("modcompat.backhand.MixinBackhandRenderHelper")
+            .addRequiredMod(TargetMods.Backhand)
+            .setPhase(Phase.EARLY)),
 
     // NETWORK
     NETWORK(new MixinBuilder("Allow registering more than one handler of the same type")

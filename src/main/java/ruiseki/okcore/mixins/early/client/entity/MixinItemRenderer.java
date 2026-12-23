@@ -1,5 +1,5 @@
 
-package ruiseki.okcore.mixins.early.client;
+package ruiseki.okcore.mixins.early.client.entity;
 
 import static net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON;
 
@@ -46,7 +46,7 @@ public abstract class MixinItemRenderer {
     @Shadow
     private float equippedProgress;
 
-    @Shadow
+    @Shadow(remap = false)
     public abstract void renderItem(EntityLivingBase entity, ItemStack stack, int pass,
         IItemRenderer.ItemRenderType type);
 

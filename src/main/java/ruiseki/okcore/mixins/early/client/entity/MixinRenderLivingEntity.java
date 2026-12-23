@@ -6,6 +6,7 @@ import java.util.List;
 
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraftforge.common.MinecraftForge;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -17,6 +18,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 
 import ruiseki.okcore.client.renderer.entity.IRenderLivingBase;
 import ruiseki.okcore.client.renderer.entity.layers.ILayerRenderer;
+import ruiseki.okcore.event.client.render.AttackLayerRendererEvent;
 
 @Mixin(RendererLivingEntity.class)
 public abstract class MixinRenderLivingEntity implements IRenderLivingBase {
@@ -26,6 +28,18 @@ public abstract class MixinRenderLivingEntity implements IRenderLivingBase {
 
     @Unique
     private boolean okcore$renderOutlines;
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void okcore$attachLayers(CallbackInfo ci) {
+
+        AttackLayerRendererEvent<?> event = new AttackLayerRendererEvent(
+            this.getClass(),
+            (RendererLivingEntity) (Object) this);
+        MinecraftForge.EVENT_BUS.post(event);
+        for (ILayerRenderer<?> layer : event.getLayers()) {
+            this.okcore$addLayer(layer);
+        }
+    }
 
     @Unique
     @Override

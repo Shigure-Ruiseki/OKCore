@@ -38,6 +38,7 @@ import ruiseki.okcore.init.ModBaseVersionable;
 import ruiseki.okcore.item.BucketRegistry;
 import ruiseki.okcore.item.IBucketRegistry;
 import ruiseki.okcore.modcompat.ModCompatLoader;
+import ruiseki.okcore.modcompat.backhand.BackHandModCompat;
 import ruiseki.okcore.modcompat.common.CommonModCompat;
 import ruiseki.okcore.modcompat.efr.EFRModCompat;
 import ruiseki.okcore.proxy.ICommonProxy;
@@ -75,6 +76,7 @@ public class OKCore extends ModBaseVersionable {
         super.loadModCompats(modCompatLoader);
         modCompatLoader.addModCompat(new CommonModCompat());
         modCompatLoader.addModCompat(new EFRModCompat());
+        modCompatLoader.addModCompat(new BackHandModCompat());
     }
 
     @Override

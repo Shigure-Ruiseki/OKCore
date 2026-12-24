@@ -90,6 +90,12 @@ public final class MyWorldData extends WorldStorage {
 
 Register the storage instance with the owning mod so it receives server lifecycle events. `WorldStorage` loads when the server starts and saves when it stops. Implement `reset()` to initialize the instance before loading data. Override `afterLoad()` or `beforeSave()` for additional lifecycle work. `GlobalCounters` is a concrete example.
 
+## Native block state numbering
+
+OKCore stores listed native block-state properties using a world-level `SavedValueTable`. Block registry names, listed property names, and serialized property values receive append-only numeric IDs. Existing IDs are retained when new properties or values are added.
+
+Chunk sections write one world number per saved property in the `state_ids` list. The old string-based `states` NBT format is deliberately not migrated and is discarded when encountered. Invalid numbered entries are skipped and the affected chunk is marked dirty so it can be saved again; values no longer defined by the current blockstate definition fall back to that property's default.
+
 ## Dirty tracking and client updates
 
 Call `markDirty()` after changing persistent data so Minecraft queues it for saving. `WorldStorage` can enable dirty tracking with `setDirtyTrackingEnabled(true)`; use `markDirty()`, `clearDirty()`, and `isDirty()` to manage/check that state. Changes are not detected automatically.

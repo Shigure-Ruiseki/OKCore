@@ -11,6 +11,9 @@ import java.util.Map;
 import java.util.Optional;
 
 import net.minecraft.init.Blocks;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.NBTTagString;
 
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizons.horizonqa.api.GameTestHelper;
@@ -18,6 +21,7 @@ import com.gtnewhorizons.horizonqa.api.annotation.GameTest;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
 
 import cpw.mods.fml.common.Mod;
+import ruiseki.okcore.OKCore;
 import ruiseki.okcore.block.state.property.IListedProperty;
 import ruiseki.okcore.block.state.property.IUnlistedProperty;
 import ruiseki.okcore.block.state.property.listed.BooleanProperty;
@@ -65,6 +69,65 @@ public final class FastMapGameTests {
         helper.assertNull(fastMap.with(baseIndex, LEVEL, 99));
         helper.assertNull(fastMap.getValue(baseIndex, BooleanProperty.create("missing")));
         helper.assertEquals(2, fastMap.numProperties());
+
+        SavedValueTable storage = new SavedValueTable(OKCore._instance);
+        Map<String, List<String>> valuesByProperty = new LinkedHashMap<>();
+        valuesByProperty.put("facing", List.of("north", "south", "east", "west"));
+        valuesByProperty.put("powered", List.of("false", "true"));
+        storage.merge("okcore:test_block", valuesByProperty);
+
+        NBTTagCompound serialized = new NBTTagCompound();
+        storage.writeToNBT(serialized);
+
+        SavedValueTable restored = new SavedValueTable(OKCore._instance);
+        restored.readFromNBT(serialized);
+        List<SavedValueTable.TableProperty> properties = restored.getProperties("okcore:test_block");
+        helper.assertEquals(2, properties.size());
+        helper.assertEquals(
+            "facing",
+            properties.get(0)
+                .getName());
+        helper.assertEquals(
+            List.of("north", "south", "east", "west"),
+            properties.get(0)
+                .getValueNames());
+        helper.assertEquals(
+            "powered",
+            properties.get(1)
+                .getName());
+        helper.assertEquals(
+            List.of("false", "true"),
+            properties.get(1)
+                .getValueNames());
+
+        NBTTagCompound legacy = new NBTTagCompound();
+        NBTTagList legacyBlocks = new NBTTagList();
+        NBTTagCompound legacyBlock = new NBTTagCompound();
+        legacyBlock.setString("id", "okcore:legacy_block");
+        NBTTagList legacyProperties = new NBTTagList();
+        NBTTagCompound legacyProperty = new NBTTagCompound();
+        legacyProperty.setString("name", "axis");
+        NBTTagList legacyValues = new NBTTagList();
+        legacyValues.appendTag(new NBTTagString("x"));
+        legacyValues.appendTag(new NBTTagString("y"));
+        legacyProperty.setTag("values", legacyValues);
+        legacyProperties.appendTag(legacyProperty);
+        legacyBlock.setTag("properties", legacyProperties);
+        legacyBlocks.appendTag(legacyBlock);
+        legacy.setTag("blocks", legacyBlocks);
+
+        SavedValueTable migrated = new SavedValueTable(OKCore._instance);
+        migrated.readFromNBT(legacy);
+        List<SavedValueTable.TableProperty> migratedProperties = migrated.getProperties("okcore:legacy_block");
+        helper.assertEquals(1, migratedProperties.size());
+        helper.assertEquals(
+            "axis",
+            migratedProperties.get(0)
+                .getName());
+        helper.assertEquals(
+            List.of("x", "y"),
+            migratedProperties.get(0)
+                .getValueNames());
         helper.succeed();
     }
 
@@ -150,6 +213,11 @@ public final class FastMapGameTests {
 
     @GameTest(timeoutTicks = 1200)
     public static void benchmarkFastMapStrategies(GameTestHelper helper) {
+        String enabled = System.getenv("OKCORE_GAME_BENCHMARKS_ENABLED");
+        if (!"true".equalsIgnoreCase(enabled) && !Boolean.getBoolean("OKCORE_GAME_BENCHMARKS_ENABLED")) {
+            helper.assumeTrue(false, "Set OKCORE_GAME_BENCHMARKS_ENABLED=true to run FastMap benchmarks");
+        }
+
         List<Case> cases = List.of(
             new Case("boolean_integer_3", PROPERTIES),
             new Case(

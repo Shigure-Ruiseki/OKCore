@@ -11,6 +11,7 @@ import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
 
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.SavedValueNumbers;
 import ruiseki.okcore.block.state.property.listed.BooleanProperty;
 import ruiseki.okcore.block.state.property.listed.IntegerProperty;
 import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
@@ -191,6 +192,15 @@ public final class BlockStateGameTests {
             .getBlockState(helper.getWorld(), position.x(), position.y(), position.z());
         IBlockState expected = placed.withProperty(BlockBlockStateTest.COLOR, EnumDye.RED)
             .withProperty(BlockBlockStateTest.FACING, ForgeDirection.EAST);
+
+        int[] savedNumbers = SavedValueNumbers.numberSavedValues(expected);
+        IBlockState decoded = SavedValueNumbers.readSavedValues(placed, savedNumbers);
+        helper.assertEquals(expected, decoded);
+
+        int[] invalidNumbers = savedNumbers.clone();
+        for (int i = 0; i < invalidNumbers.length; i++) invalidNumbers[i] = Integer.MAX_VALUE;
+        IBlockState recovered = SavedValueNumbers.readSavedValues(placed, invalidNumbers);
+        helper.assertEquals(placed, recovered);
 
         helper.assertTrue(
             BlockStateHelpers.setBlockState(helper.getWorld(), position.x(), position.y(), position.z(), expected, 3),

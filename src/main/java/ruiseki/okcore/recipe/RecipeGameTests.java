@@ -124,9 +124,15 @@ public final class RecipeGameTests {
         tag.setString("CustomData", "upgrade");
         taggedIron.setTagCompound(tag);
 
-        helper.assertTrue(Ingredient.of(plainIron).test(taggedIron));
-        helper.assertFalse(NBTIngredient.of(plainIron).test(taggedIron));
-        helper.assertTrue(NBTIngredient.of(taggedIron.copy()).test(taggedIron));
+        helper.assertTrue(
+            Ingredient.of(plainIron)
+                .test(taggedIron));
+        helper.assertFalse(
+            NBTIngredient.of(plainIron)
+                .test(taggedIron));
+        helper.assertTrue(
+            NBTIngredient.of(taggedIron.copy())
+                .test(taggedIron));
         helper.succeed();
     }
 

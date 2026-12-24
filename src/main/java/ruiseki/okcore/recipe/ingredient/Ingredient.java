@@ -92,7 +92,9 @@ public class Ingredient implements Predicate<ItemStack> {
             return false;
         } else {
             for (ItemStack itemstack : this.getItems()) {
-                if (ItemHelpers.areItemsEqual(stack, itemstack)) {
+                // Vanilla-style ingredients match by item and metadata, regardless of stack NBT.
+                // Use NBTIngredient when an exact tag match is required.
+                if (ItemHelpers.areItemsEqual(stack, itemstack, true)) {
                     return true;
                 }
             }

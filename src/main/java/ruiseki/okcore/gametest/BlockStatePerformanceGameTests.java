@@ -22,10 +22,10 @@ import com.gtnewhorizons.horizonqa.api.GameTestHelper;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTest;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
 
-import ruiseki.okcore.block.state.BlockStateCodec;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.BlockStateStorage;
 import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.SavedValueNumbers;
 import ruiseki.okcore.block.state.property.IListedProperty;
 import ruiseki.okcore.block.state.property.IUnlistedProperty;
 import ruiseki.okcore.block.state.property.listed.BooleanProperty;
@@ -55,10 +55,10 @@ public final class BlockStatePerformanceGameTests {
     private static final int STORAGE_ROUNDS = 5;
     private static final int STORAGE_ITERATION_VISITS = 100_000;
     private static final String STORAGE_RESULTS_FILE = "okcore-blockstate-storage-game-benchmarks.csv";
-    private static final int CODEC_WARMUP_ITERATIONS = 5_000;
-    private static final int CODEC_MEASURE_ITERATIONS = 50_000;
-    private static final int CODEC_ROUNDS = 5;
-    private static final String CODEC_RESULTS_FILE = "okcore-blockstate-codec-game-benchmarks.csv";
+    private static final int NUMBERING_WARMUP_ITERATIONS = 5_000;
+    private static final int NUMBERING_MEASURE_ITERATIONS = 50_000;
+    private static final int NUMBERING_ROUNDS = 5;
+    private static final String NUMBERING_RESULTS_FILE = "okcore-blockstate-numbering-game-benchmarks.csv";
     private static final Object ALLOCATION_BEAN = allocationBean();
     private static final Method THREAD_ALLOCATED_BYTES = allocationMethod();
 
@@ -189,26 +189,26 @@ public final class BlockStatePerformanceGameTests {
             for (ForgeDirection facing : ForgeDirection.VALID_DIRECTIONS) {
                 IBlockState expected = defaultState.withProperty(BlockBlockStateTest.COLOR, color)
                     .withProperty(BlockBlockStateTest.FACING, facing);
-                int[] numbers = BlockStateCodec.encodePersistent(expected);
-                helper.assertEquals(expected, BlockStateCodec.decodePersistent(defaultState, numbers));
+                int[] numbers = SavedValueNumbers.numberSavedValues(expected);
+                helper.assertEquals(expected, SavedValueNumbers.readSavedValues(defaultState, numbers));
             }
         }
 
-        helper.assertSame(defaultState, BlockStateCodec.decodePersistent(defaultState, new int[] { -1, -1 }));
+        helper.assertSame(defaultState, SavedValueNumbers.readSavedValues(defaultState, new int[] { -1, -1 }));
         helper.assertSame(
             defaultState,
-            BlockStateCodec.decodePersistent(defaultState, new int[] { Integer.MAX_VALUE, -1 }));
+            SavedValueNumbers.readSavedValues(defaultState, new int[] { Integer.MAX_VALUE, -1 }));
         helper.succeed();
     }
 
     /**
-     * Compares the stable numeric chunk codec with the previous string-valued NBT representation.
+     * Compares the stable numeric chunk numbering with the previous string-valued NBT representation.
      *
      * The test uses a registered native block so the SavedValueTable is the real world-scoped table
      * loaded by HorizonQA, rather than a synthetic numbering fixture.
      */
     @GameTest(timeoutTicks = 1200)
-    public static void benchmarkBlockStateCodec(GameTestHelper helper) {
+    public static void benchmarkSavedValueNumbers(GameTestHelper helper) {
         helper.assumeTrue(isEnabled(), "Set OKCORE_GAME_BENCHMARKS_ENABLED=true to run blockstate benchmarks");
 
         BlockBlockStateTestConfig config = BlockBlockStateTestConfig._instance;
@@ -221,22 +221,22 @@ public final class BlockStatePerformanceGameTests {
         IBlockState state = initialState.withProperty(BlockBlockStateTest.COLOR, EnumDye.RED)
             .withProperty(BlockBlockStateTest.FACING, ForgeDirection.EAST);
 
-        int[] savedNumbers = BlockStateCodec.encodePersistent(state);
+        int[] savedNumbers = SavedValueNumbers.numberSavedValues(state);
         NBTTagCompound legacyNbt = state.serialize();
-        helper.assertEquals(state, BlockStateCodec.decodePersistent(initialState, savedNumbers));
+        helper.assertEquals(state, SavedValueNumbers.readSavedValues(initialState, savedNumbers));
         helper.assertEquals(state, initialState.deserialize(legacyNbt));
 
         List<String> rows = new ArrayList<>();
         rows.add(
             "property_count,encoded_value_count,encode_persistent_ns,decode_persistent_ns,serialize_nbt_ns,deserialize_nbt_ns,encode_persistent_alloc_bytes,decode_persistent_alloc_bytes,serialize_nbt_alloc_bytes,deserialize_nbt_alloc_bytes");
-        double encodeNs = medianCodecEncodeNs(state);
-        double decodeNs = medianCodecDecodeNs(initialState, savedNumbers);
-        double serializeNs = medianCodecSerializeNbtNs(state);
-        double deserializeNs = medianCodecDeserializeNbtNs(initialState, legacyNbt);
-        double encodeAllocBytes = medianCodecEncodeAllocatedBytes(state);
-        double decodeAllocBytes = medianCodecDecodeAllocatedBytes(initialState, savedNumbers);
-        double serializeAllocBytes = medianCodecSerializeNbtAllocatedBytes(state);
-        double deserializeAllocBytes = medianCodecDeserializeNbtAllocatedBytes(initialState, legacyNbt);
+        double encodeNs = medianNumberingEncodeNs(state);
+        double decodeNs = medianNumberingDecodeNs(initialState, savedNumbers);
+        double serializeNs = medianNumberingSerializeNbtNs(state);
+        double deserializeNs = medianNumberingDeserializeNbtNs(initialState, legacyNbt);
+        double encodeAllocBytes = medianNumberingEncodeAllocatedBytes(state);
+        double decodeAllocBytes = medianNumberingDecodeAllocatedBytes(initialState, savedNumbers);
+        double serializeAllocBytes = medianNumberingSerializeNbtAllocatedBytes(state);
+        double deserializeAllocBytes = medianNumberingDeserializeNbtAllocatedBytes(initialState, legacyNbt);
         rows.add(
             String.format(
                 Locale.ROOT,
@@ -254,8 +254,8 @@ public final class BlockStatePerformanceGameTests {
                 serializeAllocBytes,
                 deserializeAllocBytes));
 
-        System.out.println("[OKCore blockstate codec benchmark] " + rows.get(1));
-        writeCodecResults(rows);
+        System.out.println("[OKCore blockstate numbering benchmark] " + rows.get(1));
+        writeNumberingResults(rows);
         helper.succeed();
     }
 
@@ -612,142 +612,144 @@ public final class BlockStatePerformanceGameTests {
         blackhole = Long.valueOf(checksum[0]);
     }
 
-    private static double medianCodecEncodeNs(IBlockState state) {
+    private static double medianNumberingEncodeNs(IBlockState state) {
         int checksum = 0;
-        for (int i = 0; i < CODEC_WARMUP_ITERATIONS; i++) {
-            int[] values = BlockStateCodec.encodePersistent(state);
+        for (int i = 0; i < NUMBERING_WARMUP_ITERATIONS; i++) {
+            int[] values = SavedValueNumbers.numberSavedValues(state);
             checksum += values[0];
         }
         blackhole = Integer.valueOf(checksum);
 
-        double[] samples = new double[CODEC_ROUNDS];
-        for (int round = 0; round < CODEC_ROUNDS; round++) {
+        double[] samples = new double[NUMBERING_ROUNDS];
+        for (int round = 0; round < NUMBERING_ROUNDS; round++) {
             checksum = 0;
             long start = System.nanoTime();
-            for (int i = 0; i < CODEC_MEASURE_ITERATIONS; i++) {
-                int[] values = BlockStateCodec.encodePersistent(state);
+            for (int i = 0; i < NUMBERING_MEASURE_ITERATIONS; i++) {
+                int[] values = SavedValueNumbers.numberSavedValues(state);
                 checksum += values[0];
             }
-            samples[round] = (System.nanoTime() - start) / (double) CODEC_MEASURE_ITERATIONS;
+            samples[round] = (System.nanoTime() - start) / (double) NUMBERING_MEASURE_ITERATIONS;
             blackhole = Integer.valueOf(checksum);
         }
         return median(samples);
     }
 
-    private static double medianCodecEncodeAllocatedBytes(IBlockState state) {
+    private static double medianNumberingEncodeAllocatedBytes(IBlockState state) {
         if (THREAD_ALLOCATED_BYTES == null) return -1;
-        for (int i = 0; i < CODEC_WARMUP_ITERATIONS; i++) blackhole = BlockStateCodec.encodePersistent(state);
-        double[] samples = new double[CODEC_ROUNDS];
-        for (int round = 0; round < CODEC_ROUNDS; round++) {
+        for (int i = 0; i < NUMBERING_WARMUP_ITERATIONS; i++) blackhole = SavedValueNumbers.numberSavedValues(state);
+        double[] samples = new double[NUMBERING_ROUNDS];
+        for (int round = 0; round < NUMBERING_ROUNDS; round++) {
             long before = allocatedBytes();
-            for (int i = 0; i < CODEC_MEASURE_ITERATIONS; i++) blackhole = BlockStateCodec.encodePersistent(state);
+            for (int i = 0; i < NUMBERING_MEASURE_ITERATIONS; i++)
+                blackhole = SavedValueNumbers.numberSavedValues(state);
             long after = allocatedBytes();
-            samples[round] = before < 0 || after < 0 ? -1 : (after - before) / (double) CODEC_MEASURE_ITERATIONS;
+            samples[round] = before < 0 || after < 0 ? -1 : (after - before) / (double) NUMBERING_MEASURE_ITERATIONS;
         }
         return median(samples);
     }
 
-    private static double medianCodecDecodeAllocatedBytes(IBlockState initialState, int[] savedNumbers) {
+    private static double medianNumberingDecodeAllocatedBytes(IBlockState initialState, int[] savedNumbers) {
         if (THREAD_ALLOCATED_BYTES == null) return -1;
-        for (int i = 0; i < CODEC_WARMUP_ITERATIONS; i++)
-            blackhole = BlockStateCodec.decodePersistent(initialState, savedNumbers);
-        double[] samples = new double[CODEC_ROUNDS];
-        for (int round = 0; round < CODEC_ROUNDS; round++) {
+        for (int i = 0; i < NUMBERING_WARMUP_ITERATIONS; i++)
+            blackhole = SavedValueNumbers.readSavedValues(initialState, savedNumbers);
+        double[] samples = new double[NUMBERING_ROUNDS];
+        for (int round = 0; round < NUMBERING_ROUNDS; round++) {
             long before = allocatedBytes();
-            for (int i = 0; i < CODEC_MEASURE_ITERATIONS; i++)
-                blackhole = BlockStateCodec.decodePersistent(initialState, savedNumbers);
+            for (int i = 0; i < NUMBERING_MEASURE_ITERATIONS; i++)
+                blackhole = SavedValueNumbers.readSavedValues(initialState, savedNumbers);
             long after = allocatedBytes();
-            samples[round] = before < 0 || after < 0 ? -1 : (after - before) / (double) CODEC_MEASURE_ITERATIONS;
+            samples[round] = before < 0 || after < 0 ? -1 : (after - before) / (double) NUMBERING_MEASURE_ITERATIONS;
         }
         return median(samples);
     }
 
-    private static double medianCodecSerializeNbtAllocatedBytes(IBlockState state) {
+    private static double medianNumberingSerializeNbtAllocatedBytes(IBlockState state) {
         if (THREAD_ALLOCATED_BYTES == null) return -1;
-        for (int i = 0; i < CODEC_WARMUP_ITERATIONS; i++) blackhole = state.serialize();
-        double[] samples = new double[CODEC_ROUNDS];
-        for (int round = 0; round < CODEC_ROUNDS; round++) {
+        for (int i = 0; i < NUMBERING_WARMUP_ITERATIONS; i++) blackhole = state.serialize();
+        double[] samples = new double[NUMBERING_ROUNDS];
+        for (int round = 0; round < NUMBERING_ROUNDS; round++) {
             long before = allocatedBytes();
-            for (int i = 0; i < CODEC_MEASURE_ITERATIONS; i++) blackhole = state.serialize();
+            for (int i = 0; i < NUMBERING_MEASURE_ITERATIONS; i++) blackhole = state.serialize();
             long after = allocatedBytes();
-            samples[round] = before < 0 || after < 0 ? -1 : (after - before) / (double) CODEC_MEASURE_ITERATIONS;
+            samples[round] = before < 0 || after < 0 ? -1 : (after - before) / (double) NUMBERING_MEASURE_ITERATIONS;
         }
         return median(samples);
     }
 
-    private static double medianCodecDeserializeNbtAllocatedBytes(IBlockState initialState, NBTTagCompound serialized) {
+    private static double medianNumberingDeserializeNbtAllocatedBytes(IBlockState initialState,
+        NBTTagCompound serialized) {
         if (THREAD_ALLOCATED_BYTES == null) return -1;
-        for (int i = 0; i < CODEC_WARMUP_ITERATIONS; i++) blackhole = initialState.deserialize(serialized);
-        double[] samples = new double[CODEC_ROUNDS];
-        for (int round = 0; round < CODEC_ROUNDS; round++) {
+        for (int i = 0; i < NUMBERING_WARMUP_ITERATIONS; i++) blackhole = initialState.deserialize(serialized);
+        double[] samples = new double[NUMBERING_ROUNDS];
+        for (int round = 0; round < NUMBERING_ROUNDS; round++) {
             long before = allocatedBytes();
-            for (int i = 0; i < CODEC_MEASURE_ITERATIONS; i++) blackhole = initialState.deserialize(serialized);
+            for (int i = 0; i < NUMBERING_MEASURE_ITERATIONS; i++) blackhole = initialState.deserialize(serialized);
             long after = allocatedBytes();
-            samples[round] = before < 0 || after < 0 ? -1 : (after - before) / (double) CODEC_MEASURE_ITERATIONS;
+            samples[round] = before < 0 || after < 0 ? -1 : (after - before) / (double) NUMBERING_MEASURE_ITERATIONS;
         }
         return median(samples);
     }
 
-    private static double medianCodecDecodeNs(IBlockState initialState, int[] savedNumbers) {
+    private static double medianNumberingDecodeNs(IBlockState initialState, int[] savedNumbers) {
         int checksum = 0;
-        for (int i = 0; i < CODEC_WARMUP_ITERATIONS; i++) {
-            checksum += System.identityHashCode(BlockStateCodec.decodePersistent(initialState, savedNumbers));
+        for (int i = 0; i < NUMBERING_WARMUP_ITERATIONS; i++) {
+            checksum += System.identityHashCode(SavedValueNumbers.readSavedValues(initialState, savedNumbers));
         }
         blackhole = Integer.valueOf(checksum);
 
-        double[] samples = new double[CODEC_ROUNDS];
-        for (int round = 0; round < CODEC_ROUNDS; round++) {
+        double[] samples = new double[NUMBERING_ROUNDS];
+        for (int round = 0; round < NUMBERING_ROUNDS; round++) {
             checksum = 0;
             long start = System.nanoTime();
-            for (int i = 0; i < CODEC_MEASURE_ITERATIONS; i++) {
-                checksum += System.identityHashCode(BlockStateCodec.decodePersistent(initialState, savedNumbers));
+            for (int i = 0; i < NUMBERING_MEASURE_ITERATIONS; i++) {
+                checksum += System.identityHashCode(SavedValueNumbers.readSavedValues(initialState, savedNumbers));
             }
-            samples[round] = (System.nanoTime() - start) / (double) CODEC_MEASURE_ITERATIONS;
+            samples[round] = (System.nanoTime() - start) / (double) NUMBERING_MEASURE_ITERATIONS;
             blackhole = Integer.valueOf(checksum);
         }
         return median(samples);
     }
 
-    private static double medianCodecSerializeNbtNs(IBlockState state) {
+    private static double medianNumberingSerializeNbtNs(IBlockState state) {
         int checksum = 0;
-        for (int i = 0; i < CODEC_WARMUP_ITERATIONS; i++) checksum += state.serialize()
+        for (int i = 0; i < NUMBERING_WARMUP_ITERATIONS; i++) checksum += state.serialize()
             .hashCode();
         blackhole = Integer.valueOf(checksum);
 
-        double[] samples = new double[CODEC_ROUNDS];
-        for (int round = 0; round < CODEC_ROUNDS; round++) {
+        double[] samples = new double[NUMBERING_ROUNDS];
+        for (int round = 0; round < NUMBERING_ROUNDS; round++) {
             checksum = 0;
             long start = System.nanoTime();
-            for (int i = 0; i < CODEC_MEASURE_ITERATIONS; i++) checksum += state.serialize()
+            for (int i = 0; i < NUMBERING_MEASURE_ITERATIONS; i++) checksum += state.serialize()
                 .hashCode();
-            samples[round] = (System.nanoTime() - start) / (double) CODEC_MEASURE_ITERATIONS;
+            samples[round] = (System.nanoTime() - start) / (double) NUMBERING_MEASURE_ITERATIONS;
             blackhole = Integer.valueOf(checksum);
         }
         return median(samples);
     }
 
-    private static double medianCodecDeserializeNbtNs(IBlockState initialState, NBTTagCompound serialized) {
+    private static double medianNumberingDeserializeNbtNs(IBlockState initialState, NBTTagCompound serialized) {
         int checksum = 0;
-        for (int i = 0; i < CODEC_WARMUP_ITERATIONS; i++) {
+        for (int i = 0; i < NUMBERING_WARMUP_ITERATIONS; i++) {
             checksum += System.identityHashCode(initialState.deserialize(serialized));
         }
         blackhole = Integer.valueOf(checksum);
 
-        double[] samples = new double[CODEC_ROUNDS];
-        for (int round = 0; round < CODEC_ROUNDS; round++) {
+        double[] samples = new double[NUMBERING_ROUNDS];
+        for (int round = 0; round < NUMBERING_ROUNDS; round++) {
             checksum = 0;
             long start = System.nanoTime();
-            for (int i = 0; i < CODEC_MEASURE_ITERATIONS; i++) {
+            for (int i = 0; i < NUMBERING_MEASURE_ITERATIONS; i++) {
                 checksum += System.identityHashCode(initialState.deserialize(serialized));
             }
-            samples[round] = (System.nanoTime() - start) / (double) CODEC_MEASURE_ITERATIONS;
+            samples[round] = (System.nanoTime() - start) / (double) NUMBERING_MEASURE_ITERATIONS;
             blackhole = Integer.valueOf(checksum);
         }
         return median(samples);
     }
 
-    private static void writeCodecResults(List<String> rows) {
-        Path results = Paths.get("logs", CODEC_RESULTS_FILE);
+    private static void writeNumberingResults(List<String> rows) {
+        Path results = Paths.get("logs", NUMBERING_RESULTS_FILE);
         try {
             Files.createDirectories(results.getParent());
             try (BufferedWriter writer = Files.newBufferedWriter(
@@ -762,7 +764,7 @@ public final class BlockStatePerformanceGameTests {
                 }
             }
         } catch (IOException e) {
-            throw new RuntimeException("Could not write blockstate codec benchmark results to " + results, e);
+            throw new RuntimeException("Could not write blockstate numbering benchmark results to " + results, e);
         }
     }
 

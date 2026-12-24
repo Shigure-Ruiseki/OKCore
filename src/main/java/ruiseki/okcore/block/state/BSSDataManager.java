@@ -402,7 +402,7 @@ public class BSSDataManager
             try {
                 NBTTagCompound entry = new NBTTagCompound();
                 entry.setShort("loc", loc);
-                entry.setIntArray("values", BlockStateCodec.encodePersistent(state));
+                entry.setIntArray("values", SavedValueNumbers.numberSavedValues(state));
                 numberedList.appendTag(entry);
             } catch (Exception e) {
                 OKCore.okLog(
@@ -488,7 +488,7 @@ public class BSSDataManager
             try {
                 IBlockState initialState = stateNative
                     .okcore$getInitialState(block, ebs.getExtBlockMetadata(rx, ry, rz));
-                IBlockState state = BlockStateCodec.decodePersistent(initialState, entry.getIntArray("values"));
+                IBlockState state = SavedValueNumbers.readSavedValues(initialState, entry.getIntArray("values"));
                 if (state.getBlock() != stateNative.okcore$getBlockFromState(state)) {
                     throw new IllegalStateException("Decoded BlockState does not match its native block");
                 }

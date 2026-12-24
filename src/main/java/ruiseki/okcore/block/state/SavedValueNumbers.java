@@ -61,12 +61,9 @@ public final class SavedValueNumbers {
     }
 
     public static int[] numberSavedValues(IBlockState state) {
-        if (!(state instanceof BlockState blockState)) {
-            throw new IllegalArgumentException("SavedValueNumbers requires the native BlockState implementation");
-        }
         SavedValueNumbers numbers = loaded();
         return numbers.findNumbering(state)
-            .numberValues(blockState);
+            .numberValues(state);
     }
 
     /**
@@ -74,15 +71,11 @@ public final class SavedValueNumbers {
      * default; a malformed or outdated chunk entry cannot abort world loading.
      */
     public static IBlockState readSavedValues(IBlockState initialState, int[] savedNumbers) {
-        if (!(initialState instanceof BlockState blockState)) {
-            throw new IllegalArgumentException("SavedValueNumbers requires the native BlockState implementation");
-        }
-
         SavedValueNumbers numbers = loaded();
         BlockNumbering numbering = numbers.findNumbering(initialState);
-        long result = numbering.readMapIndex(savedNumbers, blockState);
+        long result = numbering.readMapIndex(savedNumbers, initialState);
         if (!BlockNumbering.isComplete(result)) numbers.logReset(initialState.getBlock());
-        return blockState.withSavedValueMapIndex(BlockNumbering.getMapIndex(result));
+        return initialState.withSavedValueMapIndex(BlockNumbering.getMapIndex(result));
     }
 
     private static SavedValueNumbers loaded() {

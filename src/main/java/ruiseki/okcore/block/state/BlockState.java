@@ -70,20 +70,24 @@ public class BlockState implements IBlockState {
         this.fastMapIndex = index;
     }
 
-    int getFastMapValueIndex(int propertyIndex) {
+    @Override
+    public int getFastMapValueIndex(int propertyIndex) {
         return this.fastMap.getValueIndex(this.fastMapIndex, propertyIndex);
     }
 
-    int getFastMapIndex() {
+    @Override
+    public int getFastMapIndex() {
         return this.fastMapIndex;
     }
 
-    int getFastMapPartialIndex(int propertyIndex, int valueIndex) {
+    @Override
+    public int getFastMapPartialIndex(int propertyIndex, int valueIndex) {
         return this.fastMap.getKey(propertyIndex)
             .getPartialMapIndex(valueIndex);
     }
 
-    IBlockState withSavedValueMapIndex(int mapIndex) {
+    @Override
+    public IBlockState withSavedValueMapIndex(int mapIndex) {
         BlockState target = this.fastMap.getValueAtIndex(mapIndex);
         if (target == null) return this;
         if (target.fastMapIndex == this.fastMapIndex) return this;
@@ -96,10 +100,12 @@ public class BlockState implements IBlockState {
             this.cleanState);
     }
 
+    @Override
     public boolean hasListedProperties() {
         return this.fastMap.getPropertyCount() != 0;
     }
 
+    @Override
     public boolean hasDefaultListedProperties() {
         if (!(this.block instanceof IBlockStateNative nativeBlock)) return false;
 

@@ -208,7 +208,7 @@ public final class BlockStatePerformanceGameTests {
      * loaded by HorizonQA, rather than a synthetic numbering fixture.
      */
     @GameTest(timeoutTicks = 1200)
-    public static void benchmarkSavedValueNumbers(GameTestHelper helper) {
+    public static void benchmarkBlockStateNumbering(GameTestHelper helper) {
         helper.assumeTrue(isEnabled(), "Set OKCORE_GAME_BENCHMARKS_ENABLED=true to run blockstate benchmarks");
 
         BlockBlockStateTestConfig config = BlockBlockStateTestConfig._instance;

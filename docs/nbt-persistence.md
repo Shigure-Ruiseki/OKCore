@@ -89,7 +89,6 @@ public final class MyWorldData extends WorldStorage {
 ```
 
 Register the storage instance with the owning mod so it receives server lifecycle events. `WorldStorage` loads when the server starts and saves when it stops. Implement `reset()` to initialize the instance before loading data. Override `afterLoad()` or `beforeSave()` for additional lifecycle work. `GlobalCounters` is a concrete example.
-
 ## Native block state numbering
 
 OKCore stores listed native block-state properties using a world-level `SavedValueTable`. Block registry names, listed property names, and serialized property values receive append-only numeric IDs. Existing IDs are retained when new properties or values are added.

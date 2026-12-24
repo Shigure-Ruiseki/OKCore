@@ -63,11 +63,7 @@ public class BlockStateStorage {
 
     public static boolean shouldStore(@Nullable IBlockState state) {
         if (state == null || state.equals(BlockStateHelpers.getAirState())) return false;
-        if (state instanceof BlockState blockState) {
-            return blockState.hasListedProperties() && !blockState.hasDefaultListedProperties();
-        }
-        return !state.getPropertyKeys()
-            .isEmpty();
+        return state.hasListedProperties() && !state.hasDefaultListedProperties();
     }
 
     public void setBlockState(int rx, int ry, int rz, @Nullable IBlockState state) {

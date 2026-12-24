@@ -11,8 +11,8 @@ import ruiseki.okcore.block.state.SavedValueTable.TableProperty;
  * Maps a block's listed properties and values to stable indexes in its world's {@link SavedValueTable}.
  *
  * <p>
- * This is kept separate from {@link SavedValueNumbers} because it owns the per-block mapping and the FastMap
- * translation logic, while {@code SavedValueNumbers} manages world lifecycle and block lookup.
+ * This class owns the per-block mapping and FastMap translation logic. The world-level numbering manager builds
+ * these mappings and resolves them by block.
  * </p>
  */
 final class BlockNumbering {
@@ -64,7 +64,7 @@ final class BlockNumbering {
         }
     }
 
-    int[] numberValues(BlockState state) {
+    int[] numberValues(IBlockState state) {
         int[] numbers = new int[savedIndexByTableIndex.length];
         for (int tableIndex = 0; tableIndex < numbers.length; tableIndex++) {
             int savedIndex = savedIndexByTableIndex[tableIndex];
@@ -82,7 +82,7 @@ final class BlockNumbering {
      * Applies saved values directly to a native state's FastMap index. The high bit carries the completeness flag,
      * avoiding a temporary value-index array and result wrapper on the decode path.
      */
-    long readMapIndex(int[] savedNumbers, BlockState state) {
+    long readMapIndex(int[] savedNumbers, IBlockState state) {
         int mapIndex = state.getFastMapIndex();
         int tableSize = savedIndexByTableIndex.length;
         boolean complete = savedNumbers.length <= tableSize;

@@ -1,6 +1,6 @@
 # Saved block-state numbering benchmark
 
-This benchmark runs inside the Minecraft 1.7.10 server through HorizonQA, using a registered OKCore block state. It compares the stable numeric numbering path in `SavedValueNumbers` against the previous string-valued NBT `serialize()`/`deserialize()` path.
+This benchmark runs inside the Minecraft 1.7.10 server through HorizonQA, using a registered OKCore block state. It compares stable numeric blockstate numbering against the previous string-valued NBT `serialize()`/`deserialize()` path.
 
 ## Recorded result
 
@@ -18,7 +18,7 @@ The numeric decode path allocated approximately 0.001 B/op in this run (measurem
 
 The in-game benchmark is implemented by `ruiseki.okcore.gametest.BlockStatePerformanceGameTests`:
 
-- `benchmarkSavedValueNumbers` measures numeric encode/decode against the previous NBT serialization path.
+- `benchmarkBlockStateNumbering` measures numeric encode/decode against the previous NBT serialization path.
 - `benchmarkBlockStateStorage` measures sparse section storage operations at 16, 64, 256, 1024, and 4096 entries.
 - `benchmarkBlockStateScenarios` measures FastMap state construction and access across several property cardinalities.
 

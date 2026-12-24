@@ -176,12 +176,12 @@ public final class FastMapGameTests {
             .add(LEVEL)
             .add(MetaProperty.INSTANCE)
             .build();
-        BlockState base = (BlockState) container.getBaseState();
-        BlockState changed = (BlockState) base.withProperty(ENABLED, true)
+        IBlockState base = container.getBaseState();
+        IBlockState changed = base.withProperty(ENABLED, true)
             .withProperty(MetaProperty.INSTANCE, 7);
-        BlockState cleanState = (BlockState) changed.getClean();
+        IBlockState cleanState = changed.getClean();
 
-        BlockState restored = (BlockState) changed.withSavedValueMapIndex(base.getFastMapIndex());
+        IBlockState restored = changed.withSavedValueMapIndex(base.getFastMapIndex());
 
         helper.assertEquals(base.getValue(ENABLED), restored.getValue(ENABLED));
         helper.assertEquals(base.getValue(LEVEL), restored.getValue(LEVEL));

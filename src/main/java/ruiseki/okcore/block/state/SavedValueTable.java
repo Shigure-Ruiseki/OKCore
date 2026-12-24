@@ -20,6 +20,8 @@ import cpw.mods.fml.common.event.FMLServerAboutToStartEvent;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
 import ruiseki.okcore.init.ModBase;
+import ruiseki.okcore.persist.nbt.INBTSerializable;
+import ruiseki.okcore.persist.nbt.NBTPersist;
 import ruiseki.okcore.persist.world.WorldStorage;
 
 /**
@@ -32,11 +34,8 @@ import ruiseki.okcore.persist.world.WorldStorage;
  */
 public final class SavedValueTable extends WorldStorage {
 
-    private static final String ROOT = "blocks";
-    private static final int STRING_TAG = Constants.NBT.TAG_STRING;
-    private static final int COMPOUND_TAG = Constants.NBT.TAG_COMPOUND;
-
-    private final Map<String, List<TableProperty>> propertiesByBlock = new LinkedHashMap<>();
+    @NBTPersist
+    private Map<String, List<TableProperty>> propertiesByBlock = new LinkedHashMap<>();
     private boolean loaded;
 
     public SavedValueTable(ModBase mod) {
@@ -129,25 +128,31 @@ public final class SavedValueTable extends WorldStorage {
 
     @Override
     public synchronized void readFromNBT(NBTTagCompound tag) {
-        propertiesByBlock.clear();
+        if (tag != null && tag.hasKey("blocks", Constants.NBT.TAG_LIST) && !tag.hasKey("propertiesByBlock")) {
+            readLegacyTable(tag);
+        } else {
+            super.readFromNBT(tag);
+        }
         loaded = true;
-        if (tag == null || !tag.hasKey(ROOT, Constants.NBT.TAG_LIST)) return;
+    }
 
-        NBTTagList blockTags = tag.getTagList(ROOT, COMPOUND_TAG);
+    private void readLegacyTable(NBTTagCompound tag) {
+        propertiesByBlock.clear();
+        NBTTagList blockTags = tag.getTagList("blocks", Constants.NBT.TAG_COMPOUND);
         for (int i = 0; i < blockTags.tagCount(); i++) {
             NBTTagCompound blockTag = blockTags.getCompoundTagAt(i);
             String blockName = blockTag.getString("id");
             if (blockName.isEmpty() || !blockTag.hasKey("properties", Constants.NBT.TAG_LIST)) continue;
 
             List<TableProperty> properties = new ArrayList<>();
-            NBTTagList propertyTags = blockTag.getTagList("properties", COMPOUND_TAG);
+            NBTTagList propertyTags = blockTag.getTagList("properties", Constants.NBT.TAG_COMPOUND);
             for (int j = 0; j < propertyTags.tagCount(); j++) {
                 NBTTagCompound propertyTag = propertyTags.getCompoundTagAt(j);
                 String propertyName = propertyTag.getString("name");
                 if (propertyName.isEmpty() || !propertyTag.hasKey("values", Constants.NBT.TAG_LIST)) continue;
 
                 TableProperty property = new TableProperty(propertyName);
-                NBTTagList valueTags = propertyTag.getTagList("values", STRING_TAG);
+                NBTTagList valueTags = propertyTag.getTagList("values", Constants.NBT.TAG_STRING);
                 for (int k = 0; k < valueTags.tagCount(); k++) {
                     property.valueNames.add(valueTags.getStringTagAt(k));
                 }
@@ -158,39 +163,20 @@ public final class SavedValueTable extends WorldStorage {
     }
 
     @Override
-    public synchronized void writeToNBT(NBTTagCompound tag) {
-        NBTTagList blockTags = new NBTTagList();
-        for (Map.Entry<String, List<TableProperty>> blockEntry : propertiesByBlock.entrySet()) {
-            NBTTagCompound blockTag = new NBTTagCompound();
-            blockTag.setString("id", blockEntry.getKey());
-
-            NBTTagList propertyTags = new NBTTagList();
-            for (TableProperty property : blockEntry.getValue()) {
-                NBTTagCompound propertyTag = new NBTTagCompound();
-                propertyTag.setString("name", property.name);
-
-                NBTTagList valueTags = new NBTTagList();
-                for (String valueName : property.valueNames) {
-                    valueTags.appendTag(new NBTTagString(valueName));
-                }
-                propertyTag.setTag("values", valueTags);
-                propertyTags.appendTag(propertyTag);
-            }
-            blockTag.setTag("properties", propertyTags);
-            blockTags.appendTag(blockTag);
-        }
-        tag.setTag(ROOT, blockTags);
-    }
-
-    @Override
     protected String getDataId() {
         return "SavedValueTable";
     }
 
-    static final class TableProperty {
+    /**
+     * A property and its append-only value names, serialized as an NBT object so the
+     * WorldStorage field persistence can handle nested maps and lists.
+     */
+    public static final class TableProperty implements INBTSerializable {
 
-        private final String name;
-        private final List<String> valueNames = new ArrayList<>();
+        private String name = "";
+        private List<String> valueNames = new ArrayList<>();
+
+        public TableProperty() {}
 
         private TableProperty(String name) {
             this.name = name;
@@ -202,6 +188,29 @@ public final class SavedValueTable extends WorldStorage {
 
         List<String> getValueNames() {
             return List.copyOf(valueNames);
+        }
+
+        @Override
+        public NBTTagCompound serializeNBT() {
+            NBTTagCompound tag = new NBTTagCompound();
+            tag.setString("name", name);
+            NBTTagList values = new NBTTagList();
+            for (String valueName : valueNames) {
+                values.appendTag(new NBTTagString(valueName));
+            }
+            tag.setTag("values", values);
+            return tag;
+        }
+
+        @Override
+        public void deserializeNBT(NBTTagCompound tag) {
+            name = tag.getString("name");
+            valueNames = new ArrayList<>();
+            if (!tag.hasKey("values", Constants.NBT.TAG_LIST)) return;
+            NBTTagList values = tag.getTagList("values", Constants.NBT.TAG_STRING);
+            for (int i = 0; i < values.tagCount(); i++) {
+                valueNames.add(values.getStringTagAt(i));
+            }
         }
     }
 }

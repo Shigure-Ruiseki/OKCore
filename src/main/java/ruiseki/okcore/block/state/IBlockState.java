@@ -41,6 +41,33 @@ public interface IBlockState {
 
     IBlockState getClean();
 
+    /**
+     * Returns the FastMap value index for a listed property.
+     */
+    int getFastMapValueIndex(int propertyIndex);
+
+    /**
+     * Returns this state's FastMap state index.
+     */
+    int getFastMapIndex();
+
+    /**
+     * Returns the FastMap partial index for a property/value pair.
+     */
+    int getFastMapPartialIndex(int propertyIndex, int valueIndex);
+
+    /**
+     * Returns this state with its listed-property values replaced by the supplied FastMap index.
+     * Unlisted properties and the clean-state relationship are preserved.
+     */
+    IBlockState withSavedValueMapIndex(int mapIndex);
+
+    /** Returns whether this state container defines any listed properties. */
+    boolean hasListedProperties();
+
+    /** Returns whether all listed properties currently have their default values. */
+    boolean hasDefaultListedProperties();
+
     IBlockState resolveUnlistedProperties(IBlockAccess world, BlockPos pos);
 
     IBlockState resolveUnlistedProperties(ItemStack stack, @Nullable World world,

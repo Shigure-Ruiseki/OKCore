@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.BitSet;
 
+import net.minecraft.block.Block;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.network.PacketBuffer;
@@ -381,42 +382,32 @@ public class BSSDataManager
 
     @Override
     public void writeSubChunkToNBT(Chunk chunk, ExtendedBlockStorage ebs, NBTTagCompound nbt) {
+        // The old string-based "states" representation is intentionally not migrated or written.
+        nbt.removeTag("states");
         BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
         if (storage == null || storage.isEmpty()) {
-            nbt.removeTag("states");
+            nbt.removeTag("state_ids");
             return;
         }
 
-        ExtendedBuffer stateBuffer = STATE_BUFFERS.get();
-        NBTTagList list = new NBTTagList();
-
-        storage.forEach((loc, state) -> {
+        NBTTagList numberedList = new NBTTagList();
+        for (int index = 0; index < 4096; index++) {
+            short loc = (short) index;
+            IBlockState state = storage.getBlockState(
+                BlockStateStorage.unpackX(loc),
+                BlockStateStorage.unpackY(loc),
+                BlockStateStorage.unpackZ(loc));
+            if (state == null) continue;
 
             try {
-                if (!isValidLocation(loc)) {
-                    throw new IllegalStateException("Invalid block state location: " + loc);
-                }
-
-                stateBuffer.clear();
-                stateBuffer.writeNBTTagCompound(state.serialize());
-
-                int len = stateBuffer.writerIndex();
-                if (len + 2 > MAX_BYTES_PER_STATE) {
-                    throw new IllegalStateException("BlockState exceeds maximum serialized size: " + (len + 2));
-                }
-
-                byte[] data = new byte[len];
-                stateBuffer.getBytes(0, data);
-
                 NBTTagCompound entry = new NBTTagCompound();
                 entry.setShort("loc", loc);
-                entry.setByteArray("data", data);
-
-                list.appendTag(entry);
+                entry.setIntArray("values", SavedValueNumbers.numberSavedValues(state));
+                numberedList.appendTag(entry);
             } catch (Exception e) {
                 OKCore.okLog(
                     Level.ERROR,
-                    "Failed to save BlockState " + "(World={}, X={}, Y={}, Z={}, State={})",
+                    "Failed to number BlockState while saving chunk (World={}, X={}, Y={}, Z={}, State={})",
                     chunk.worldObj,
                     (chunk.xPosition << 4) + BlockStateStorage.unpackX(loc),
                     ebs.getYLocation() + BlockStateStorage.unpackY(loc),
@@ -424,108 +415,105 @@ public class BSSDataManager
                     state,
                     e);
             }
-        });
-
-        if (list.tagCount() > 0) {
-            nbt.setTag("states", list);
-        } else {
-            nbt.removeTag("states");
         }
+
+        if (numberedList.tagCount() > 0) nbt.setTag("state_ids", numberedList);
+        else nbt.removeTag("state_ids");
     }
 
     @Override
     public void readSubChunkFromNBT(Chunk chunk, ExtendedBlockStorage ebs, NBTTagCompound nbt) {
-        // Missing NBT means an empty/default storage.
-        if (nbt == null || !nbt.hasKey("states")) {
+        if (nbt == null || !nbt.hasKey("state_ids")) {
+            clearStorage(ebs);
+            if (nbt != null && nbt.hasKey("states")) {
+                nbt.removeTag("states");
+                chunk.setChunkModified();
+            }
+            return;
+        }
+
+        // Do not attempt a legacy-NBT migration. Drop the old tag and keep loading the world.
+        if (nbt.hasKey("states")) {
+            nbt.removeTag("states");
+            chunk.setChunkModified();
+        }
+
+        if (!nbt.hasKey("state_ids", 9)) {
+            OKCore.okLog(Level.ERROR, "Invalid NBT type for numbered block states; ignoring this section");
+            clearStorage(ebs);
+            chunk.setChunkModified();
+            return;
+        }
+
+        NBTTagList numberedList = nbt.getTagList("state_ids", 10);
+        if (numberedList.tagCount() > MAX_STATES_PER_SUBCHUNK) {
+            OKCore.okLog(Level.ERROR, "Too many numbered block states in NBT: {}", numberedList.tagCount());
+            clearStorage(ebs);
+            chunk.setChunkModified();
+            return;
+        }
+
+        if (numberedList.tagCount() == 0) {
             clearStorage(ebs);
             return;
         }
 
-        if (!nbt.hasKey("states", 9)) {
-            OKCore.okLog(Level.ERROR, "Invalid NBT type for block states");
-            return;
-        }
-
-        NBTTagList list = nbt.getTagList("states", 10);
-        if (list.tagCount() > MAX_STATES_PER_SUBCHUNK) {
-            OKCore.okLog(Level.ERROR, "Too many block states in NBT: {}", list.tagCount());
-            return;
-        }
-
-        if (list.tagCount() == 0) {
-            clearStorage(ebs);
-            return;
-        }
-
-        ExtendedBuffer stateBuffer = STATE_BUFFERS.get();
         Short2ObjectOpenHashMap<IBlockState> loadedStates = new Short2ObjectOpenHashMap<>();
         BitSet seenLocations = new BitSet(MAX_STATES_PER_SUBCHUNK);
-        for (int i = 0; i < list.tagCount(); i++) {
-            NBTTagCompound entry = list.getCompoundTagAt(i);
+        boolean discardedEntry = false;
 
-            short loc = entry.getShort("loc");
-            if (!isValidLocation(loc)) {
-                OKCore.okLog(Level.ERROR, "Invalid block state location in NBT: {}", loc);
+        for (int i = 0; i < numberedList.tagCount(); i++) {
+            NBTTagCompound entry = numberedList.getCompoundTagAt(i);
+            if (!entry.hasKey("loc", 2) || !entry.hasKey("values", 11)) {
+                discardedEntry = true;
                 continue;
             }
 
-            if (seenLocations.get(loc)) {
-                OKCore.okLog(Level.ERROR, "Duplicate block state location in NBT: {}", loc);
+            short loc = entry.getShort("loc");
+            if (!isValidLocation(loc) || seenLocations.get(loc)) {
+                discardedEntry = true;
                 continue;
             }
             seenLocations.set(loc);
 
-            byte[] data = entry.getByteArray("data");
-            if (data.length < 2 || data.length + 2 > MAX_BYTES_PER_STATE) {
-                OKCore.okLog(Level.ERROR, "Invalid serialized BlockState size in NBT: {}", data.length);
-                continue;
-            }
-
             int rx = BlockStateStorage.unpackX(loc);
             int ry = BlockStateStorage.unpackY(loc);
             int rz = BlockStateStorage.unpackZ(loc);
-
-            if (!(ebs.getBlockByExtId(rx, ry, rz) instanceof IBlockStateNative stateNative)) {
+            Block block = ebs.getBlockByExtId(rx, ry, rz);
+            if (!(block instanceof IBlockStateNative stateNative)) {
+                discardedEntry = true;
                 continue;
             }
 
             try {
-                stateBuffer.clear();
-                stateBuffer.writeBytes(data);
-                stateBuffer.readerIndex(0);
-
-                NBTTagCompound stateNBT = stateBuffer.readNBTTagCompound();
-
-                if (stateBuffer.isReadable()) {
-                    throw new IllegalStateException("Trailing bytes in saved BlockState: " + loc);
+                IBlockState initialState = stateNative
+                    .okcore$getInitialState(block, ebs.getExtBlockMetadata(rx, ry, rz));
+                IBlockState state = SavedValueNumbers.readSavedValues(initialState, entry.getIntArray("values"));
+                if (state.getBlock() != stateNative.okcore$getBlockFromState(state)) {
+                    throw new IllegalStateException("Decoded BlockState does not match its native block");
                 }
-
-                IBlockState state = stateNative.okcore$getDefaultState()
-                    .deserialize(stateNBT);
-
-                if (BlockStateStorage.shouldStore(state)) {
-                    loadedStates.put(loc, state);
-                }
+                if (BlockStateStorage.shouldStore(state)) loadedStates.put(loc, state);
+                else discardedEntry = true;
             } catch (Exception e) {
+                discardedEntry = true;
                 logLoadFailure(chunk, ebs, rx, ry, rz, stateNative, e);
             }
         }
 
         BlockStateStorage storage = BlockStateStorage.getStorage(ebs, !loadedStates.isEmpty());
-        if (storage == null) return;
-
-        storage.clear();
-        loadedStates.forEach((loc, state) -> {
-            storage.setBlockState(
-                BlockStateStorage.unpackX(loc),
-                BlockStateStorage.unpackY(loc),
-                BlockStateStorage.unpackZ(loc),
-                state);
-        });
-
-        if (storage.isEmpty()) {
-            BlockStateStorage.removeStorage(ebs);
+        if (storage != null) {
+            storage.clear();
+            loadedStates.forEach(
+                (loc, state) -> storage.setBlockState(
+                    BlockStateStorage.unpackX(loc),
+                    BlockStateStorage.unpackY(loc),
+                    BlockStateStorage.unpackZ(loc),
+                    state));
+            if (storage.isEmpty()) BlockStateStorage.removeStorage(ebs);
         }
+
+        // A malformed or obsolete entry is discarded and the chunk is rewritten without it.
+        if (discardedEntry) chunk.setChunkModified();
     }
 
     @Override
@@ -539,7 +527,7 @@ public class BSSDataManager
 
     @Override
     public @NotNull String version() {
-        return "1.0.0";
+        return "2.1.0";
     }
 
     @Override
@@ -554,7 +542,7 @@ public class BSSDataManager
 
     @Override
     public @Nullable String versionChangeMessage(String priorVersion) {
-        return null;
+        return "Native block state chunk data now uses SavedValueTable value numbers. Legacy string-based states NBT is not migrated; invalid numbered entries are discarded so the world can continue loading.";
     }
 
     @Override

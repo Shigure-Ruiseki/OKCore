@@ -42,13 +42,13 @@ public class BlockState implements IBlockState {
     private int fastMapIndex = -1;
     private final IBlockState cleanState;
 
-    BlockState(Block blockIn, ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties) {
+    protected BlockState(Block blockIn, ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties) {
         this.block = blockIn;
         this.unlistedProperties = unlistedProperties;
         this.cleanState = this;
     }
 
-    BlockState(Block blockIn, ImmutableMap<IListedProperty<?>, Comparable<?>> propertiesIn,
+    protected BlockState(Block blockIn, ImmutableMap<IListedProperty<?>, Comparable<?>> propertiesIn,
         ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties) {
         this.block = blockIn;
         this.properties = propertiesIn;
@@ -70,10 +70,42 @@ public class BlockState implements IBlockState {
         this.fastMapIndex = index;
     }
 
+    @Override
+    public int getFastMapValueIndex(int propertyIndex) {
+        return this.fastMap.getValueIndex(this.fastMapIndex, propertyIndex);
+    }
+
+    @Override
+    public int getFastMapIndex() {
+        return this.fastMapIndex;
+    }
+
+    @Override
+    public int getFastMapPartialIndex(int propertyIndex, int valueIndex) {
+        return this.fastMap.getKey(propertyIndex)
+            .getPartialMapIndex(valueIndex);
+    }
+
+    @Override
+    public IBlockState withSavedValueMapIndex(int mapIndex) {
+        BlockState target = this.fastMap.getValueAtIndex(mapIndex);
+        if (target == null) return this;
+        if (target.fastMapIndex == this.fastMapIndex) return this;
+        if (this == this.cleanState) return target;
+        return new BlockState(
+            this.block,
+            target.fastMap,
+            target.fastMapIndex,
+            this.unlistedProperties,
+            this.cleanState);
+    }
+
+    @Override
     public boolean hasListedProperties() {
         return this.fastMap.getPropertyCount() != 0;
     }
 
+    @Override
     public boolean hasDefaultListedProperties() {
         if (!(this.block instanceof IBlockStateNative nativeBlock)) return false;
 

@@ -14,6 +14,9 @@ final class BlockNumbering {
 
     static final int ABSENT = -1;
 
+    private static final long COMPLETE_FLAG = 1L << Integer.SIZE;
+    private static final long MAP_INDEX_MASK = 0xFFFF_FFFFL;
+
     private final int[] savedIndexByTableIndex;
     private final int[][] valueIndexByNumber;
     private final int[][] numberByValueIndex;
@@ -56,6 +59,20 @@ final class BlockNumbering {
         }
     }
 
+    int[] numberValues(BlockState state) {
+        int[] numbers = new int[savedIndexByTableIndex.length];
+        for (int tableIndex = 0; tableIndex < numbers.length; tableIndex++) {
+            int savedIndex = savedIndexByTableIndex[tableIndex];
+            if (savedIndex < 0) {
+                numbers[tableIndex] = ABSENT;
+                continue;
+            }
+            int valueIndex = state.getFastMapValueIndex(savedIndex);
+            numbers[tableIndex] = numberByValueIndex[savedIndex][valueIndex];
+        }
+        return numbers;
+    }
+
     int[] numberValues(int[] valueIndexes) {
         int[] numbers = new int[savedIndexByTableIndex.length];
         for (int tableIndex = 0; tableIndex < numbers.length; tableIndex++) {
@@ -89,6 +106,46 @@ final class BlockNumbering {
             else complete = false;
         }
         return complete;
+    }
+
+    /**
+     * Applies saved values directly to a native state's FastMap index. The high bit carries the completeness flag,
+     * avoiding a temporary value-index array and result wrapper on the decode path.
+     */
+    long readMapIndex(int[] savedNumbers, BlockState state) {
+        int mapIndex = state.getFastMapIndex();
+        int tableSize = savedIndexByTableIndex.length;
+        boolean complete = savedNumbers.length <= tableSize;
+        for (int tableIndex = 0; tableIndex < Math.min(savedNumbers.length, tableSize); tableIndex++) {
+            int number = savedNumbers[tableIndex];
+            if (number == ABSENT) continue;
+            if (number < 0) throw new IllegalArgumentException(
+                "Saved value number " + number + " (expected " + ABSENT + " or more)");
+            int[] indexes = valueIndexByNumber[tableIndex];
+            if (number >= indexes.length) {
+                complete = false;
+                continue;
+            }
+            int savedIndex = savedIndexByTableIndex[tableIndex];
+            if (savedIndex < 0) continue;
+            int valueIndex = indexes[number];
+            if (valueIndex < 0) {
+                complete = false;
+                continue;
+            }
+            int oldValueIndex = state.getFastMapValueIndex(savedIndex);
+            mapIndex += state.getFastMapPartialIndex(savedIndex, valueIndex)
+                - state.getFastMapPartialIndex(savedIndex, oldValueIndex);
+        }
+        return (complete ? COMPLETE_FLAG : 0L) | (mapIndex & MAP_INDEX_MASK);
+    }
+
+    static boolean isComplete(long result) {
+        return (result & COMPLETE_FLAG) != 0;
+    }
+
+    static int getMapIndex(long result) {
+        return (int) result;
     }
 
     private static int[] mapNames(List<String> from, List<String> to) {

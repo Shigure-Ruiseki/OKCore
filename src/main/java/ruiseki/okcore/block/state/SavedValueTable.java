@@ -1,9 +1,11 @@
 package ruiseki.okcore.block.state;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import net.minecraft.block.Block;
 import net.minecraft.nbt.NBTTagCompound;
@@ -67,8 +69,9 @@ public final class SavedValueTable extends WorldStorage {
                 properties.add(property);
                 grew = true;
             }
+            Set<String> knownValues = new HashSet<>(property.valueNames);
             for (String valueName : entry.getValue()) {
-                if (!property.valueNames.contains(valueName)) {
+                if (knownValues.add(valueName)) {
                     property.valueNames.add(valueName);
                     grew = true;
                 }

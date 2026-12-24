@@ -123,5 +123,6 @@ For `TileEntityOK`, call `markDirty()` after changing saved fields. `setChangedA
 - [NBTProviderComponent](../src/main/java/ruiseki/okcore/persist/nbt/NBTProviderComponent.java)
 - [WorldStorage](../src/main/java/ruiseki/okcore/persist/world/WorldStorage.java)
 - [GlobalCounters](../src/main/java/ruiseki/okcore/persist/world/GlobalCounters.java)
+- [Saved block-state codec benchmark](saved-value-table-benchmark.md)
 - [TileEntityOK](../src/main/java/ruiseki/okcore/tileentity/TileEntityOK.java)
 - [TileEntityNBTStorage](../src/main/java/ruiseki/okcore/tileentity/TileEntityNBTStorage.java)

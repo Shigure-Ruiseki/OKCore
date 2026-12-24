@@ -21,14 +21,14 @@ import ruiseki.okcore.block.state.property.IListedProperty;
  */
 public final class SavedValueNumbers {
 
-    private static volatile SavedValueNumbers current = new SavedValueNumbers();
-    private final Map<Block, BlockNumbering> numberingByBlock = new IdentityHashMap<>();
+    private static volatile SavedValueNumbers current;
+    private final IdentityHashMap<Block, BlockNumbering> numberingByBlock = new IdentityHashMap<>();
     private final Set<Block> resetBlocks = ConcurrentHashMap.newKeySet();
 
     private SavedValueNumbers() {}
 
     static void loadWorld(SavedValueTable table) {
-        Map<Block, Map<String, List<String>>> definitions = new IdentityHashMap<>();
+        IdentityHashMap<Block, Map<String, List<String>>> definitions = new IdentityHashMap<>();
         for (Object rawBlock : Block.blockRegistry) {
             Block block = (Block) rawBlock;
             if (!(block instanceof IBlockStateNative nativeBlock)) continue;
@@ -52,17 +52,19 @@ public final class SavedValueNumbers {
             numbers.numberingByBlock
                 .put(entry.getKey(), new BlockNumbering(entry.getValue(), table.getProperties(registryName)));
         }
+        // Publish only after all block mappings are fully initialized.
         current = numbers;
     }
 
     static void unloadWorld() {
-        current = new SavedValueNumbers();
+        current = null;
     }
 
     public static int[] numberSavedValues(IBlockState state) {
         SavedValueNumbers numbers = loaded();
-        return numbers.findNumbering(state)
-            .numberValues(findValueIndexes(state));
+        BlockNumbering numbering = numbers.findNumbering(state);
+        if (state instanceof BlockState blockState) return numbering.numberValues(blockState);
+        return numbering.numberValues(findValueIndexes(state));
     }
 
     /**
@@ -71,26 +73,43 @@ public final class SavedValueNumbers {
      */
     public static IBlockState readSavedValues(IBlockState initialState, int[] savedNumbers) {
         SavedValueNumbers numbers = loaded();
+        BlockNumbering numbering = numbers.findNumbering(initialState);
+        if (initialState instanceof BlockState blockState) {
+            long result = numbering.readMapIndex(savedNumbers, blockState);
+            if (!BlockNumbering.isComplete(result)) numbers.logReset(initialState.getBlock());
+            return blockState.withSavedValueMapIndex(BlockNumbering.getMapIndex(result));
+        }
+
         int[] valueIndexes = findValueIndexes(initialState);
-        if (!numbers.findNumbering(initialState)
-            .readNumbers(savedNumbers, valueIndexes)) {
+        if (!numbering.readNumbers(savedNumbers, valueIndexes)) {
             numbers.logReset(initialState.getBlock());
         }
 
         IBlockState state = initialState;
-        List<IListedProperty<?>> properties = listedProperties(initialState);
-        for (int i = 0; i < properties.size(); i++) {
-            state = withValue(state, properties.get(i), valueIndexes[i]);
+        Collection<IListedProperty<?>> properties = ((IBlockStateNative) initialState.getBlock())
+            .okcore$getStateContainer()
+            .getProperties();
+        int i = 0;
+        for (IListedProperty<?> property : properties) {
+            state = withValue(state, property, valueIndexes[i++]);
         }
         return state;
     }
 
     private static SavedValueNumbers loaded() {
+        SavedValueNumbers numbers = current;
+        if (numbers != null) return numbers;
+
         if (OKCore._instance == null || !SavedValueTable.getInstance(OKCore._instance)
             .ensureWorldLoaded()) {
             throw new IllegalStateException("SavedValueTable is not available before a server world is loaded");
         }
-        return current;
+
+        numbers = current;
+        if (numbers == null) {
+            throw new IllegalStateException("SavedValueNumbers was not initialized with the loaded world");
+        }
+        return numbers;
     }
 
     private BlockNumbering findNumbering(IBlockState state) {
@@ -103,30 +122,35 @@ public final class SavedValueNumbers {
     }
 
     private static int[] findValueIndexes(IBlockState state) {
-        List<IListedProperty<?>> properties = listedProperties(state);
+        Collection<IListedProperty<?>> properties = ((IBlockStateNative) state.getBlock()).okcore$getStateContainer()
+            .getProperties();
         int[] indexes = new int[properties.size()];
-        for (int i = 0; i < indexes.length; i++) {
-            indexes[i] = indexOf(properties.get(i), state);
+        int i = 0;
+        for (IListedProperty<?> property : properties) {
+            indexes[i++] = indexOf(property, state);
         }
         return indexes;
     }
 
-    private static List<IListedProperty<?>> listedProperties(IBlockState state) {
-        return new ArrayList<>(
-            ((IBlockStateNative) state.getBlock()).okcore$getStateContainer()
-                .getProperties());
-    }
-
     @SuppressWarnings({ "rawtypes", "unchecked" })
     private static int indexOf(IListedProperty property, IBlockState state) {
-        return new ArrayList<>(property.getAllowedValues()).indexOf(state.getValue(property));
+        int index = 0;
+        Comparable value = state.getValue(property);
+        for (Object allowed : property.getAllowedValues()) {
+            if (allowed.equals(value)) return index;
+            index++;
+        }
+        return -1;
     }
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
     private static IBlockState withValue(IBlockState state, IListedProperty property, int valueIndex) {
-        List values = new ArrayList(property.getAllowedValues());
-        if (valueIndex < 0 || valueIndex >= values.size()) return state;
-        return state.withProperty(property, (Comparable) values.get(valueIndex));
+        if (valueIndex < 0) return state;
+        int index = 0;
+        for (Object value : property.getAllowedValues()) {
+            if (index++ == valueIndex) return state.withProperty(property, (Comparable) value);
+        }
+        return state;
     }
 
     private static <T extends Comparable<T>> List<String> valueNames(IListedProperty<T> property) {

@@ -176,6 +176,12 @@ public class FastMap<Value> {
         return numProperties();
     }
 
+    @Nullable
+    public Value getValueAtIndex(int mapIndex) {
+        if (mapIndex < 0 || mapIndex >= valueMatrix.size()) return null;
+        return valueMatrix.get(mapIndex);
+    }
+
     public int getPropertyIndex(IListedProperty<?> property) {
         return toKeyIndex.getInt(property);
     }

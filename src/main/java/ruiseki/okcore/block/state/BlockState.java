@@ -42,13 +42,13 @@ public class BlockState implements IBlockState {
     private int fastMapIndex = -1;
     private final IBlockState cleanState;
 
-    BlockState(Block blockIn, ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties) {
+    protected BlockState(Block blockIn, ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties) {
         this.block = blockIn;
         this.unlistedProperties = unlistedProperties;
         this.cleanState = this;
     }
 
-    BlockState(Block blockIn, ImmutableMap<IListedProperty<?>, Comparable<?>> propertiesIn,
+    protected BlockState(Block blockIn, ImmutableMap<IListedProperty<?>, Comparable<?>> propertiesIn,
         ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties) {
         this.block = blockIn;
         this.properties = propertiesIn;
@@ -68,6 +68,32 @@ public class BlockState implements IBlockState {
     public void initializeFastMap(FastMap<BlockState> fastMap, int index) {
         this.fastMap = fastMap;
         this.fastMapIndex = index;
+    }
+
+    int getFastMapValueIndex(int propertyIndex) {
+        return this.fastMap.getValueIndex(this.fastMapIndex, propertyIndex);
+    }
+
+    int getFastMapIndex() {
+        return this.fastMapIndex;
+    }
+
+    int getFastMapPartialIndex(int propertyIndex, int valueIndex) {
+        return this.fastMap.getKey(propertyIndex)
+            .getPartialMapIndex(valueIndex);
+    }
+
+    IBlockState withSavedValueMapIndex(int mapIndex) {
+        BlockState target = this.fastMap.getValueAtIndex(mapIndex);
+        if (target == null) return this;
+        if (target.fastMapIndex == this.fastMapIndex) return this;
+        if (this == this.cleanState) return target;
+        return new BlockState(
+            this.block,
+            target.fastMap,
+            target.fastMapIndex,
+            this.unlistedProperties,
+            this.cleanState);
     }
 
     public boolean hasListedProperties() {

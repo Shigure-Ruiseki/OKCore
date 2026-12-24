@@ -10,6 +10,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
+import net.minecraft.init.Blocks;
+
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizons.horizonqa.api.GameTestHelper;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTest;
@@ -22,6 +24,7 @@ import ruiseki.okcore.block.state.property.listed.BooleanProperty;
 import ruiseki.okcore.block.state.property.listed.EnumProperty;
 import ruiseki.okcore.block.state.property.listed.IntegerProperty;
 import ruiseki.okcore.block.state.property.listed.StringProperty;
+import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 import ruiseki.okcore.datastructure.fastmap.FastMap;
 import ruiseki.okcore.enums.EnumDye;
 
@@ -80,6 +83,47 @@ public final class FastMapGameTests {
             helper.assertEquals(findState(states, neighbor), binary.with(binaryIndex, ENABLED, false));
             helper.assertEquals(compact.getValue(compactIndex, LEVEL), binary.getValue(binaryIndex, LEVEL));
         }
+        helper.succeed();
+    }
+
+    @GameTest(timeoutTicks = 40)
+    public static void restoresCanonicalStatesFromMatrixIndexes(GameTestHelper helper) {
+        Map<Map<IListedProperty<?>, Comparable<?>>, BlockState> states = createStates(PROPERTIES);
+        List<BlockState> orderedStates = orderedStates(states);
+        FastMap<BlockState> fastMap = new FastMap<>(PROPERTIES, orderedStates, false);
+
+        for (int i = 0; i < orderedStates.size(); i++) {
+            orderedStates.get(i)
+                .initializeFastMap(fastMap, fastMap.getInputStateIndex(i));
+        }
+
+        for (BlockState source : orderedStates) {
+            for (int targetIndex = 0; targetIndex < orderedStates.size(); targetIndex++) {
+                BlockState target = orderedStates.get(targetIndex);
+                int targetMapIndex = fastMap.getInputStateIndex(targetIndex);
+                helper.assertSame(target, source.withSavedValueMapIndex(targetMapIndex));
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(timeoutTicks = 40)
+    public static void restoresListedValuesWithoutDroppingUnlistedProperties(GameTestHelper helper) {
+        BlockStateContainer container = new BlockStateContainer.Builder(Blocks.stone).add(ENABLED)
+            .add(LEVEL)
+            .add(MetaProperty.INSTANCE)
+            .build();
+        BlockState base = (BlockState) container.getBaseState();
+        BlockState changed = (BlockState) base.withProperty(ENABLED, true)
+            .withProperty(MetaProperty.INSTANCE, 7);
+        BlockState cleanState = (BlockState) changed.getClean();
+
+        BlockState restored = (BlockState) changed.withSavedValueMapIndex(base.getFastMapIndex());
+
+        helper.assertEquals(base.getValue(ENABLED), restored.getValue(ENABLED));
+        helper.assertEquals(base.getValue(LEVEL), restored.getValue(LEVEL));
+        helper.assertEquals(Integer.valueOf(7), restored.getValue(MetaProperty.INSTANCE));
+        helper.assertSame(cleanState, restored.getClean());
         helper.succeed();
     }
 

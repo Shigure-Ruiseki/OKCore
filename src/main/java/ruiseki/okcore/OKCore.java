@@ -67,10 +67,6 @@ public class OKCore extends ModBaseVersionable {
         putGenericReference(REFKEY_MOD_VERSION, Reference.MOD_VERSION);
     }
 
-    public SavedValueTable getSavedValueTable() {
-        return SavedValueTable.getInstance(this);
-    }
-
     @Mod.EventHandler
     public void mappingChanged(FMLModIdMappingEvent event) {
         Ingredient.invalidateAll();

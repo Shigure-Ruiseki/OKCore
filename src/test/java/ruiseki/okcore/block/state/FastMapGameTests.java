@@ -66,7 +66,8 @@ public final class FastMapGameTests {
         helper.assertNull(fastMap.with(baseIndex, LEVEL, 99));
         helper.assertNull(fastMap.getValue(baseIndex, BooleanProperty.create("missing")));
         helper.assertEquals(2, fastMap.numProperties());
-        SavedValueTable storage = new SavedValueTable(OKCore._instance);
+        SavedValueTable storage = SavedValueTable.getInstance(OKCore._instance);
+        storage.reset();
         Map<String, List<String>> valuesByProperty = new LinkedHashMap<>();
         valuesByProperty.put("facing", List.of("north", "south", "east", "west"));
         valuesByProperty.put("powered", List.of("false", "true"));
@@ -112,7 +113,8 @@ public final class FastMapGameTests {
         legacyBlocks.appendTag(legacyBlock);
         legacy.setTag("blocks", legacyBlocks);
 
-        SavedValueTable migrated = new SavedValueTable(OKCore._instance);
+        storage.reset();
+        SavedValueTable migrated = storage;
         migrated.readFromNBT(legacy);
         List<SavedValueTable.TableProperty> migratedProperties = migrated.getProperties("okcore:legacy_block");
         helper.assertEquals(1, migratedProperties.size());

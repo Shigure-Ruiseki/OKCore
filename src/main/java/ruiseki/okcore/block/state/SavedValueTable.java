@@ -34,13 +34,22 @@ import ruiseki.okcore.persist.world.WorldStorage;
  */
 public final class SavedValueTable extends WorldStorage {
 
+    private static SavedValueTable INSTANCE;
+
     @NBTPersist
     private Map<String, List<TableProperty>> propertiesByBlock = new LinkedHashMap<>();
     private boolean loaded;
 
-    public SavedValueTable(ModBase mod) {
+    SavedValueTable(ModBase mod) {
         super(mod);
         setDirtyTrackingEnabled(true);
+    }
+
+    public static synchronized SavedValueTable getInstance(ModBase mod) {
+        if (INSTANCE == null) {
+            INSTANCE = new SavedValueTable(mod);
+        }
+        return INSTANCE;
     }
 
     public static @Nullable String getRegistryName(Block block) {

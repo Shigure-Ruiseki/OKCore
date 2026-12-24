@@ -86,7 +86,7 @@ public final class SavedValueNumbers {
     }
 
     private static SavedValueNumbers loaded() {
-        if (OKCore._instance == null || !OKCore._instance.getSavedValueTable()
+        if (OKCore._instance == null || !SavedValueTable.getInstance(OKCore._instance)
             .ensureWorldLoaded()) {
             throw new IllegalStateException("SavedValueTable is not available before a server world is loaded");
         }

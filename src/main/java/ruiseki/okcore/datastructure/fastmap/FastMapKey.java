@@ -50,6 +50,12 @@ public abstract class FastMapKey<T extends Comparable<T>> {
         return indexer.toIndex((T) value);
     }
 
+    /** Returns the partial map index for a prevalidated property value index. */
+    public final int getPartialMapIndex(int valueIndex) {
+        if (valueIndex < 0 || valueIndex >= numValues()) return -1;
+        return toPartialMapIndex(byInternalIndex(valueIndex));
+    }
+
     public final IListedProperty<T> getProperty() {
         return indexer.getProperty();
     }

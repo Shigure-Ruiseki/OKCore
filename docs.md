@@ -76,7 +76,10 @@ See [NBT and Persistence](docs/nbt-persistence.md) for the full guide.
 - ModularUI components, slots, and synchronized item/fluid values.
 - Item transfer, fluid containers, buckets, cooldowns, and weighted stacks.
 - Particles, renderers, model properties, textures, tooltips, and resource reload helpers.
+- Living-entity renderer layer API through `ILayerRenderer` and `IRenderLivingBase`.
 - Optional NEI/Waila/client compatibility.
+
+See [Living Entity Layer Rendering](docs/layer-rendering.md) for the `ILayerRenderer` API, layer registration, render parameters, and brightness handling.
 
 ### World generation and JSON
 
@@ -109,4 +112,5 @@ ruiseki.okcore/
 - [Datapacks, Recipes, and Tags guide](docs/datapack-recipes-tags.md)
 - [Capabilities guide](docs/capabilities.md)
 - [NBT and Persistence guide](docs/nbt-persistence.md)
+- [Living Entity Layer Rendering guide](docs/layer-rendering.md)
 - [License](LICENSE)

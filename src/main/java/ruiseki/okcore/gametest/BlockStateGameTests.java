@@ -14,7 +14,7 @@ import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.SavedValueNumbers;
 import ruiseki.okcore.block.state.property.listed.BooleanProperty;
 import ruiseki.okcore.block.state.property.listed.IntegerProperty;
-import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
+import ruiseki.okcore.block.state.BlockStateProperties;
 import ruiseki.okcore.core.block.BlockBlockStateTest;
 import ruiseki.okcore.core.block.BlockBlockStateTestConfig;
 import ruiseki.okcore.enums.EnumDye;
@@ -142,7 +142,7 @@ public final class BlockStateGameTests {
 
     @GameTest(timeoutTicks = 40)
     public static void keepsUnlistedPropertiesOutsideListedStateIndex(GameTestHelper helper) {
-        BlockStateContainer container = new BlockStateContainer.Builder(Blocks.stone).add(MetaProperty.INSTANCE)
+        BlockStateContainer container = new BlockStateContainer.Builder(Blocks.stone).add(BlockStateProperties.META)
             .build();
         IBlockState base = container.getBaseState();
 
@@ -150,14 +150,14 @@ public final class BlockStateGameTests {
             1,
             container.getValidStates()
                 .size());
-        helper.assertEquals(Integer.valueOf(0), base.getValue(MetaProperty.INSTANCE));
+        helper.assertEquals(Integer.valueOf(0), base.getValue(BlockStateProperties.META));
 
-        IBlockState changed = base.withProperty(MetaProperty.INSTANCE, 7);
-        helper.assertEquals(Integer.valueOf(7), changed.getValue(MetaProperty.INSTANCE));
+        IBlockState changed = base.withProperty(BlockStateProperties.META, 7);
+        helper.assertEquals(Integer.valueOf(7), changed.getValue(BlockStateProperties.META));
         helper.assertSame(base, changed.getClean());
         helper.assertEquals(
             0,
-            base.getValue(MetaProperty.INSTANCE)
+            base.getValue(BlockStateProperties.META)
                 .intValue());
         helper.succeed();
     }

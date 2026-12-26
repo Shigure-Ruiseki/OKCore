@@ -2,6 +2,7 @@ package ruiseki.okcore.recipe;
 
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 
 import com.google.gson.JsonObject;
@@ -10,6 +11,8 @@ import com.gtnewhorizons.horizonqa.api.GameTestHelper;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTest;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
 
+import ruiseki.okcore.recipe.ingredient.Ingredient;
+import ruiseki.okcore.recipe.ingredient.NBTIngredient;
 import ruiseki.okcore.recipe.type.cooking.furnace.FurnaceRecipe;
 import ruiseki.okcore.recipe.type.crafting.shaped.ShapedRecipe;
 import ruiseki.okcore.recipe.type.crafting.shapless.ShapelessRecipe;
@@ -110,6 +113,26 @@ public final class RecipeGameTests {
                 .getItem());
         helper.assertEquals(200, recipe.getCookingTime());
         helper.assertEquals(0.7F, recipe.getExperience(), 0.0001F);
+        helper.succeed();
+    }
+
+    @GameTest(timeoutTicks = 40)
+    public static void vanillaIngredientMatchesNbtBearingStacks(GameTestHelper helper) {
+        ItemStack plainIron = new ItemStack(Items.iron_ingot);
+        ItemStack taggedIron = plainIron.copy();
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setString("CustomData", "upgrade");
+        taggedIron.setTagCompound(tag);
+
+        helper.assertTrue(
+            Ingredient.of(plainIron)
+                .test(taggedIron));
+        helper.assertFalse(
+            NBTIngredient.of(plainIron)
+                .test(taggedIron));
+        helper.assertTrue(
+            NBTIngredient.of(taggedIron.copy())
+                .test(taggedIron));
         helper.succeed();
     }
 

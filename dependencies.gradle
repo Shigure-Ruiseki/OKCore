@@ -53,7 +53,7 @@ dependencies {
 
     compileOnly("com.github.GTNewHorizons:Et-Futurum-Requiem:2.6.65-GTNH:dev") { transitive = false }
     compileOnly(rfg.deobf("com.github.Thorfusion:Mekanism-Community-Edition:9.10.46:DEV"))
-    compileOnly("com.github.GTNewHorizons:Backhand:1.8.18:dev")
+    devOnlyNonPublishable("com.github.GTNewHorizons:Backhand:1.8.18:dev")
     compileOnly('com.github.Shigure-Ruiseki:JFMUY:26.11.19.0:dev') { transitive = false }
     compileOnly('com.github.Shigure-Ruiseki:JFI:26.09.08.0:dev') { transitive = false }
     compileOnly('com.github.GTNewHorizons:Controlling:2.1.10:dev')
@@ -67,9 +67,9 @@ dependencies {
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:ServerUtilities:2.4.22:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:ForgeMultipart:1.7.18:dev")
 
-    compileOnly("org.projectlombok:lombok:1.18.46")
-    compileOnly('org.jetbrains:annotations:26.1.0')
-    annotationProcessor('org.projectlombok:lombok:1.18.46')
+    compileOnly("org.projectlombok:lombok:1.18.48")
+    compileOnlyApi('org.jetbrains:annotations:26.1.0')
+    annotationProcessor('org.projectlombok:lombok:1.18.48')
 
     compileOnlyApi("org.jspecify:jspecify:1.0.0")
     errorprone("com.google.errorprone:error_prone_core:2.42.0")

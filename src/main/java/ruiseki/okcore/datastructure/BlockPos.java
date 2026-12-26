@@ -362,6 +362,10 @@ public class BlockPos extends Vector3i implements Comparable<BlockPos>, IBlockPo
         world.markBlockForUpdate(this.getX(), this.getY(), this.getZ());
     }
 
+    public void markBlockRangeForRenderUpdate(World world, BlockPos pos) {
+        world.markBlockRangeForRenderUpdate(this.getX(), this.getY(), this.getZ(), pos.getX(), pos.getY(), pos.getZ());
+    }
+
     public TileEntity getTileEntity(IBlockAccess world) {
         return world.getTileEntity(this.getX(), this.getY(), this.getZ());
     }

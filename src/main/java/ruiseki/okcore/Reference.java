@@ -10,6 +10,7 @@ public class Reference {
         + "after:modularui2@[2.3.94-1.7.10,);"
         + "after:Baubles|Expanded;"
         + "after:Baubles;"
+        + "after:backhand;"
         + "after:controlling@[2.1.0,);"
         + "after:NotEnoughItems;"
         + "after:Waila;"

@@ -1,5 +1,7 @@
 package ruiseki.okcore.block;
 
+import static codechicken.nei.NEIClientConfig.world;
+
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MovingObjectPosition;

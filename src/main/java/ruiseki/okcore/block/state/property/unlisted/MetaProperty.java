@@ -14,12 +14,14 @@ import ruiseki.okcore.datastructure.BlockPos;
 
 public final class MetaProperty implements IUnlistedProperty<Integer> {
 
-    public static final MetaProperty INSTANCE = new MetaProperty();
-
     private static final String NAME = "meta";
     private static final Integer DEFAULT_VALUE = 0;
 
     private MetaProperty() {}
+
+    public static MetaProperty create() {
+        return new MetaProperty();
+    }
 
     @Override
     public String getName() {

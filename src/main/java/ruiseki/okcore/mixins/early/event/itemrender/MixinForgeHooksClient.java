@@ -68,7 +68,7 @@ public class MixinForgeHooksClient {
         RenderBlocks renderBlocks, EntityLivingBase entity, ItemStack item, CallbackInfo ci) {
 
         if (type == IItemRenderer.ItemRenderType.EQUIPPED) {
-            ItemRenderEvent.Equipped event = new ItemRenderEvent.Equipped(item, renderBlocks, entity);
+            ItemRenderEvent.Equipped event = new ItemRenderEvent.Equipped(item, entity, renderBlocks);
 
             if (MinecraftForge.EVENT_BUS.post(event)) {
                 ci.cancel();
@@ -78,8 +78,8 @@ public class MixinForgeHooksClient {
         if (type == IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON) {
             ItemRenderEvent.EquippedFirstPerson event = new ItemRenderEvent.EquippedFirstPerson(
                 item,
-                renderBlocks,
-                entity);
+                entity,
+                renderBlocks);
 
             if (MinecraftForge.EVENT_BUS.post(event)) {
                 ci.cancel();

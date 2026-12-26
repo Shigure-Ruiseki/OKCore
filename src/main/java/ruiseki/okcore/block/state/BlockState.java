@@ -2,6 +2,7 @@ package ruiseki.okcore.block.state;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -156,6 +157,29 @@ public class BlockState implements IBlockState {
             neighbor.fastMapIndex,
             this.unlistedProperties,
             this.cleanState);
+    }
+
+    @Override
+    public <T extends Comparable<T>> IBlockState cycleProperty(IListedProperty<T> property) {
+        return this.withProperty(property, cyclePropertyValue(property.getAllowedValues(), this.getValue(property)));
+    }
+
+    protected static <T> T cyclePropertyValue(Collection<T> values, T currentValue) {
+        Iterator<T> iterator = values.iterator();
+
+        while (iterator.hasNext()) {
+            if (iterator.next()
+                .equals(currentValue)) {
+                if (iterator.hasNext()) {
+                    return iterator.next();
+                }
+
+                return values.iterator()
+                    .next();
+            }
+        }
+
+        return iterator.next();
     }
 
     @Override

@@ -13,7 +13,7 @@ public interface IBlockStateNative {
     BlockStateContainer okcore$getStateContainer();
 
     default void okcore$createBlockStateDefinition(BlockStateContainer.Builder builder) {
-        builder.add(MetaProperty.INSTANCE);
+        builder.add(BlockStateProperties.META);
     }
 
     void okcore$registerDefaultState(IBlockState state);
@@ -25,7 +25,12 @@ public interface IBlockStateNative {
     }
 
     default int okcore$getMetaFromState(IBlockState state) {
-        return state.getValue(MetaProperty.INSTANCE);
+        return state.getValue(BlockStateProperties.META);
+    }
+
+    default IBlockState okcore$getStateFromMeta(int meta) {
+        return this.okcore$getDefaultState()
+            .withProperty(BlockStateProperties.META, meta);
     }
 
     default boolean okcore$isSameBlock(Block newBlock) {
@@ -50,7 +55,7 @@ public interface IBlockStateNative {
     /// @return the initialized block state
     default IBlockState okcore$getInitialState(Block block, int meta) {
         return this.okcore$getDefaultState()
-            .withProperty(MetaProperty.INSTANCE, meta);
+            .withProperty(BlockStateProperties.META, meta);
     }
 
     /// Updates or migrates the block state when the block instance changes but
@@ -91,12 +96,12 @@ public interface IBlockStateNative {
     /// @see #okcore$getInitialState(Block, int)
     default IBlockState okcore$onBlockChanged(IBlockState state, Block oldBlock, Block newBlock, int oldMeta,
         int newMeta) {
-        return state.withProperty(MetaProperty.INSTANCE, newMeta);
+        return state.withProperty(BlockStateProperties.META, newMeta);
     }
 
     default IBlockState okcore$getStateForPlacement(World world, BlockPos pos, ForgeDirection facing, float hitX,
         float hitY, float hitZ, int meta, EntityLivingBase placer) {
         return this.okcore$getDefaultState()
-            .withProperty(MetaProperty.INSTANCE, meta);
+            .withProperty(BlockStateProperties.META, meta);
     }
 }

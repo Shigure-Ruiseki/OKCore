@@ -16,8 +16,9 @@ public final class IntegerProperty extends AbstractListedProperty<Integer> {
 
         List<Integer> values = new ArrayList<>();
 
-        for (int i = min; i <= max; i++) {
-            values.add(i);
+        // Use long to avoid overflowing when max is Integer.MAX_VALUE.
+        for (long value = min; value <= max; value++) {
+            values.add((int) value);
         }
 
         return values;

@@ -25,7 +25,7 @@ import ruiseki.okcore.addon.waila.BlockProvider;
 import ruiseki.okcore.block.state.BSSDataManager;
 import ruiseki.okcore.block.state.SavedValueTable;
 import ruiseki.okcore.capabilities.CapabilityManager;
-import ruiseki.okcore.client.model.item.property.ItemModelProperties;
+import ruiseki.okcore.client.renderer.block.model.item.property.ItemModelProperties;
 import ruiseki.okcore.command.CommandBlockState;
 import ruiseki.okcore.command.CommandDatapack;
 import ruiseki.okcore.config.ConfigHandler;
@@ -39,6 +39,7 @@ import ruiseki.okcore.init.ModBaseVersionable;
 import ruiseki.okcore.item.BucketRegistry;
 import ruiseki.okcore.item.IBucketRegistry;
 import ruiseki.okcore.modcompat.ModCompatLoader;
+import ruiseki.okcore.modcompat.backhand.BackHandModCompat;
 import ruiseki.okcore.modcompat.common.CommonModCompat;
 import ruiseki.okcore.modcompat.efr.EFRModCompat;
 import ruiseki.okcore.proxy.ICommonProxy;
@@ -77,6 +78,7 @@ public class OKCore extends ModBaseVersionable {
         super.loadModCompats(modCompatLoader);
         modCompatLoader.addModCompat(new CommonModCompat());
         modCompatLoader.addModCompat(new EFRModCompat());
+        modCompatLoader.addModCompat(new BackHandModCompat());
     }
 
     @Override

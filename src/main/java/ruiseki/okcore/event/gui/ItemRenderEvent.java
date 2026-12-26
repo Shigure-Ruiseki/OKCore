@@ -2,10 +2,13 @@ package ruiseki.okcore.event.gui;
 
 import java.util.Random;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.tileentity.RenderItemFrame;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.item.EntityItemFrame;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.IItemRenderer.ItemRenderType;
 
@@ -127,43 +130,90 @@ public abstract class ItemRenderEvent extends Event {
         }
     }
 
-    public static class Equipped extends ItemRenderEvent {
+    public static class ItemFrame extends ItemRenderEvent {
 
-        private final RenderBlocks renderBlocks;
-        private final EntityLivingBase entity;
+        private final EntityItemFrame itemFrame;
+        private final RenderItemFrame renderFrame;
 
-        public Equipped(ItemStack stack, RenderBlocks renderBlocks, EntityLivingBase entity) {
+        public ItemFrame(ItemStack stack, EntityItemFrame itemFrame, RenderItemFrame renderFrame) {
             super(ItemRenderType.EQUIPPED, stack);
-            this.renderBlocks = renderBlocks;
-            this.entity = entity;
+            this.itemFrame = itemFrame;
+            this.renderFrame = renderFrame;
         }
 
-        public RenderBlocks getRenderBlocks() {
-            return renderBlocks;
+        public EntityItemFrame getItemFrame() {
+            return itemFrame;
         }
 
-        public EntityLivingBase getEntity() {
-            return entity;
+        public RenderItemFrame getRenderItemFrame() {
+            return renderFrame;
         }
     }
 
-    public static class EquippedFirstPerson extends ItemRenderEvent {
+    public static class Equipped extends Render {
+
+        public Equipped(ItemStack stack, EntityLivingBase entity, RenderBlocks renderBlocks) {
+            super(ItemRenderType.EQUIPPED, stack, entity, renderBlocks);
+        }
+    }
+
+    public static class EquippedFirstPerson extends Render {
+
+        public EquippedFirstPerson(ItemStack stack, EntityLivingBase entity, RenderBlocks renderBlocks) {
+            super(ItemRenderType.EQUIPPED_FIRST_PERSON, stack, entity, renderBlocks);
+        }
+    }
+
+    public static class Render extends ItemRenderEvent {
 
         private final RenderBlocks renderBlocks;
         private final EntityLivingBase entity;
 
-        public EquippedFirstPerson(ItemStack stack, RenderBlocks renderBlocks, EntityLivingBase entity) {
-            super(ItemRenderType.EQUIPPED_FIRST_PERSON, stack);
+        public Render(ItemRenderType type, ItemStack stack, EntityLivingBase entity, RenderBlocks renderBlocks) {
+            super(type, stack);
             this.renderBlocks = renderBlocks;
             this.entity = entity;
+        }
+
+        public EntityLivingBase getEntity() {
+            return entity;
         }
 
         public RenderBlocks getRenderBlocks() {
             return renderBlocks;
         }
+    }
 
-        public EntityLivingBase getEntity() {
-            return entity;
+    public static class RenderFirstPerson extends ItemRenderEvent {
+
+        private final Minecraft mc;
+        private final float partialTicks;
+        private final float prevEquippedProgress;
+        private final float equippedProgress;
+
+        public RenderFirstPerson(ItemStack stack, Minecraft mc, float partialTicks, float prevEquippedProgress,
+            float equippedProgress) {
+            super(ItemRenderType.EQUIPPED_FIRST_PERSON, stack);
+            this.mc = mc;
+            this.partialTicks = partialTicks;
+            this.prevEquippedProgress = prevEquippedProgress;
+            this.equippedProgress = equippedProgress;
+        }
+
+        public Minecraft getMinecraft() {
+            return mc;
+        }
+
+        public float getPartialTicks() {
+            return partialTicks;
+        }
+
+        public float getPrevEquippedProgress() {
+            return prevEquippedProgress;
+        }
+
+        public float getEquippedProgress() {
+            return equippedProgress;
         }
     }
 }

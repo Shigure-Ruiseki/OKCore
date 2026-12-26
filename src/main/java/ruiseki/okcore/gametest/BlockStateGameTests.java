@@ -10,11 +10,11 @@ import com.gtnewhorizons.horizonqa.api.annotation.GameTest;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
 
 import ruiseki.okcore.block.state.BlockStateContainer;
+import ruiseki.okcore.block.state.BlockStateProperties;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.SavedValueNumbers;
 import ruiseki.okcore.block.state.property.listed.BooleanProperty;
 import ruiseki.okcore.block.state.property.listed.IntegerProperty;
-import ruiseki.okcore.block.state.BlockStateProperties;
 import ruiseki.okcore.core.block.BlockBlockStateTest;
 import ruiseki.okcore.core.block.BlockBlockStateTestConfig;
 import ruiseki.okcore.enums.EnumDye;

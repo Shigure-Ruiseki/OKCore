@@ -28,4 +28,4 @@ Optional integrations are detected at runtime and include Controlling, Waila, NE
 
 ## Documentation
 
-- [Full documentation](docs.md)
+- [Full documentation](https://github.com/Shigure-Ruiseki/OKCore/blob/master/docs.md)

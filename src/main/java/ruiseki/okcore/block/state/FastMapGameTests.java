@@ -20,7 +20,6 @@ import com.gtnewhorizons.horizonqa.api.GameTestHelper;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTest;
 import com.gtnewhorizons.horizonqa.api.annotation.GameTestHolder;
 
-import cpw.mods.fml.common.Mod;
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.block.state.property.IListedProperty;
 import ruiseki.okcore.block.state.property.IUnlistedProperty;
@@ -32,7 +31,6 @@ import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 import ruiseki.okcore.datastructure.fastmap.FastMap;
 import ruiseki.okcore.enums.EnumDye;
 
-@Mod(modid = "okcoregametests", name = "OKCore GameTests", version = "1.0")
 @GameTestHolder("okcore")
 public final class FastMapGameTests {
 

@@ -527,7 +527,7 @@ public class BSSDataManager
 
     @Override
     public @NotNull String version() {
-        return "2.1.0";
+        return "2.2.0";
     }
 
     @Override
@@ -542,7 +542,10 @@ public class BSSDataManager
 
     @Override
     public @Nullable String versionChangeMessage(String priorVersion) {
+        if (version().equals(priorVersion)) return null;
+
         return "Native block state chunk data now uses SavedValueTable value numbers. Legacy string-based states NBT is not migrated; invalid numbered entries are discarded so the world can continue loading.";
+
     }
 
     @Override

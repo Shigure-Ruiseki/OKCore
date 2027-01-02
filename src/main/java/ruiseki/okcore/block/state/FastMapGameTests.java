@@ -28,6 +28,7 @@ import ruiseki.okcore.block.state.property.listed.BooleanProperty;
 import ruiseki.okcore.block.state.property.listed.EnumProperty;
 import ruiseki.okcore.block.state.property.listed.IntegerProperty;
 import ruiseki.okcore.block.state.property.listed.StringProperty;
+import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 import ruiseki.okcore.datastructure.fastmap.FastMap;
 import ruiseki.okcore.enums.EnumDye;
 
@@ -173,18 +174,18 @@ public final class FastMapGameTests {
     public static void restoresListedValuesWithoutDroppingUnlistedProperties(GameTestHelper helper) {
         BlockStateContainer container = new BlockStateContainer.Builder(Blocks.stone).add(ENABLED)
             .add(LEVEL)
-            .add(BlockStateProperties.META)
+            .add(MetaProperty.INSTANCE)
             .build();
         IBlockState base = container.getBaseState();
         IBlockState changed = base.withProperty(ENABLED, true)
-            .withProperty(BlockStateProperties.META, 7);
+            .withProperty(MetaProperty.INSTANCE, 7);
         IBlockState cleanState = changed.getClean();
 
         IBlockState restored = changed.withSavedValueMapIndex(base.getFastMapIndex());
 
         helper.assertEquals(base.getValue(ENABLED), restored.getValue(ENABLED));
         helper.assertEquals(base.getValue(LEVEL), restored.getValue(LEVEL));
-        helper.assertEquals(Integer.valueOf(7), restored.getValue(BlockStateProperties.META));
+        helper.assertEquals(Integer.valueOf(7), restored.getValue(MetaProperty.INSTANCE));
         helper.assertSame(cleanState, restored.getClean());
         helper.succeed();
     }

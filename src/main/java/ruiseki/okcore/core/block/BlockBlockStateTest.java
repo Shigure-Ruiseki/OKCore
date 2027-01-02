@@ -14,7 +14,7 @@ import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.block.state.property.listed.DirectionProperty;
 import ruiseki.okcore.block.state.property.listed.EnumProperty;
-import ruiseki.okcore.client.model.IBlockStateModel;
+import ruiseki.okcore.client.renderer.block.model.IBlockStateModel;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.enums.EnumDye;
 import ruiseki.okcore.helper.BlockStateHelpers;

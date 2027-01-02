@@ -20,7 +20,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 import ruiseki.okcore.item.IInformationProvider;
 import ruiseki.okcore.world.gen.WorldGeneratorTree;
 
-public class BlockSaplingBase extends BlockSapling implements IBlockGui, IInformationProvider, IBlockWithProperties {
+public class BlockSaplingBase extends BlockSapling
+    implements IBlockGui, IInformationProvider, IBlockWithProperties, IBlockStatePlacement {
 
     @SideOnly(Side.CLIENT)
     private IIcon saplingIcon;

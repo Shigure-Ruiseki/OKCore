@@ -13,7 +13,8 @@ import ruiseki.okcore.item.IInformationProvider;
  * @author rubensworks
  *
  */
-public class BlockTorchBase extends BlockTorch implements IBlockGui, IInformationProvider, IBlockWithProperties {
+public class BlockTorchBase extends BlockTorch
+    implements IBlockGui, IInformationProvider, IBlockWithProperties, IBlockStatePlacement {
 
     /**
      * Make a new blockState instance.

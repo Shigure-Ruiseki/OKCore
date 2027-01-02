@@ -8,7 +8,8 @@ import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition;
 
 import ruiseki.okcore.item.IInformationProvider;
 
-public class BlockStairsBase extends BlockStairs implements IBlockGui, IInformationProvider, IBlockWithProperties {
+public class BlockStairsBase extends BlockStairs
+    implements IBlockGui, IInformationProvider, IBlockWithProperties, IBlockStatePlacement {
 
     public BlockStairsBase(Block block) {
         super(block, 0);

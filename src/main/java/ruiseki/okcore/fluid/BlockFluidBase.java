@@ -15,6 +15,7 @@ import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ruiseki.okcore.block.IBlockGui;
+import ruiseki.okcore.block.IBlockStatePlacement;
 import ruiseki.okcore.block.IEntityDropParticleFXBlock;
 import ruiseki.okcore.block.ParticleDropBlockComponent;
 import ruiseki.okcore.block.collidable.ImmutableAxisAlignedBB;
@@ -26,7 +27,7 @@ import ruiseki.okcore.block.collidable.ImmutableAxisAlignedBB;
  *
  */
 public abstract class BlockFluidBase extends BlockFluidClassic
-    implements IBlockGui, IEntityDropParticleFXBlock, IBlockWithProperties {
+    implements IBlockGui, IEntityDropParticleFXBlock, IBlockWithProperties, IBlockStatePlacement {
 
     private Fluid fluid;
 

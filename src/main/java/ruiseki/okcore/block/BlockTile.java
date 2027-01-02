@@ -31,7 +31,8 @@ import ruiseki.okcore.item.IInformationProvider;
 import ruiseki.okcore.tileentity.TileEntityNBTStorage;
 import ruiseki.okcore.tileentity.TileEntityOK;
 
-public class BlockTile extends BlockContainer implements IBlockGui, IInformationProvider, IBlockWithProperties {
+public class BlockTile extends BlockContainer
+    implements IBlockGui, IInformationProvider, IBlockWithProperties, IBlockStatePlacement {
 
     private Class<? extends TileEntityOK> tileEntity;
 

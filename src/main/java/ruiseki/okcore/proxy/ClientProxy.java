@@ -6,8 +6,8 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ruiseki.okcore.OKCore;
 import ruiseki.okcore.audio.record.ClientRecordDataHandler;
+import ruiseki.okcore.client.renderer.block.model.ItemModelRegistry;
 import ruiseki.okcore.client.renderer.block.model.ItemModelRenderer;
-import ruiseki.okcore.client.renderer.block.model.ModelRegistry;
 import ruiseki.okcore.enums.Mods;
 import ruiseki.okcore.event.handler.EntityLayerRendererHandler;
 import ruiseki.okcore.event.handler.InputEventHandler;
@@ -32,7 +32,7 @@ public class ClientProxy extends ClientProxyComponent {
     public void registerEventHooks() {
         super.registerEventHooks();
         MinecraftForge.EVENT_BUS.register(new Versions());
-        MinecraftForge.EVENT_BUS.register(ModelRegistry.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(ItemModelRegistry.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ItemModelRenderer.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ClientRecordDataHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(InputEventHandler.INSTANCE);

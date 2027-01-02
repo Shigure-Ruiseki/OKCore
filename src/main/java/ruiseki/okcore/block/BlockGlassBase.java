@@ -8,7 +8,8 @@ import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition;
 
 import ruiseki.okcore.item.IInformationProvider;
 
-public class BlockGlassBase extends BlockGlass implements IBlockGui, IInformationProvider, IBlockWithProperties {
+public class BlockGlassBase extends BlockGlass
+    implements IBlockGui, IInformationProvider, IBlockWithProperties, IBlockStatePlacement {
 
     /**
      * Make a new blockState instance.

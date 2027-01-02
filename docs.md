@@ -74,6 +74,10 @@ OKCore's block base classes implement GTNHLib's `IBlockWithProperties`. Define b
 
 `SavedProperty` requires a GTNHLib storage provider (Palettized). OKCore no longer uses ChunkAPI and does not register its own saved-property storage. Blocks that only use metadata-backed or contextual properties do not need that provider. GTNHLib also supplies the `/blockstate` inspection/edit command.
 
+Block placement customization is exposed through `IBlockStatePlacement#getStateForPlacement`. The method returns GTNHLib's `BlockState`; `ItemBlockMetadata` applies it with `BlockStates.setState` before invoking the normal placement callbacks. Override the method on a block to construct a placement state with `BlockState#with`.
+
+GTNHLib owns block model loading and state-to-model selection through `BlockModels` and its model registry. OKCore retains a separate `ItemModelRegistry` only for its custom item-definition pipeline.
+
 ### GUI, client, and items
 
 - ModularUI components, slots, and synchronized item/fluid values.

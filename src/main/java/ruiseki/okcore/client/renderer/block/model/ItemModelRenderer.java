@@ -79,7 +79,7 @@ public class ItemModelRenderer implements IItemRendererExtended {
         try {
             createContext(itemContext, position, stack, data);
 
-            BakedModel model = ModelRegistry.getStackModel(this.itemContext);
+            BakedModel model = ItemModelRegistry.getStackModel(this.itemContext);
             final Tessellator tessellator = TessellatorManager.get();
             RenderHelpers.bindTexture(TextureMap.locationBlocksTexture);
 

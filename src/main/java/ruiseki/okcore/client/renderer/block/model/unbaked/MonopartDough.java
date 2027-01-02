@@ -8,7 +8,7 @@ import com.gtnewhorizon.gtnhlib.client.model.unbaked.UnbakedModel;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import ruiseki.okcore.client.renderer.block.model.ModelRegistry;
+import ruiseki.okcore.client.renderer.block.model.ItemModelRegistry;
 import ruiseki.okcore.client.renderer.block.model.baked.MonopartModel;
 
 public class MonopartDough implements UnbakedModel {
@@ -24,7 +24,7 @@ public class MonopartDough implements UnbakedModel {
         // Load and bake the models
         var models = new ObjectArrayList<Weighted<BakedModel>>(variants.size());
         for (var v : variants) {
-            final var model = ModelRegistry.getJSONModel(
+            final var model = ItemModelRegistry.getJSONModel(
                 v.thing()
                     .model());
             final var bread = model.bake(v.thing());

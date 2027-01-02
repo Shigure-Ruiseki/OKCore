@@ -2,7 +2,7 @@ package ruiseki.okcore.item;
 
 import com.gtnewhorizon.gtnhlib.client.model.baked.BakedModel;
 
-import ruiseki.okcore.client.renderer.block.model.ModelRegistry;
+import ruiseki.okcore.client.renderer.block.model.ItemModelRegistry;
 import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
 
 /**
@@ -20,6 +20,6 @@ import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
 public interface IItemModelInfo {
 
     default BakedModel getModel(ItemModelContext context) {
-        return ModelRegistry.getBakedModel(context);
+        return ItemModelRegistry.getBakedModel(context);
     }
 }

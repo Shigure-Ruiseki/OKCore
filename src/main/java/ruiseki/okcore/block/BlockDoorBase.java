@@ -18,7 +18,8 @@ import ruiseki.okcore.item.IInformationProvider;
 /**
  * Door block that can hold ExtendedConfigs.
  */
-public class BlockDoorBase extends BlockDoor implements IBlockGui, IInformationProvider, IBlockWithProperties {
+public class BlockDoorBase extends BlockDoor
+    implements IBlockGui, IInformationProvider, IBlockWithProperties, IBlockStatePlacement {
 
     public Item item;
 

@@ -6,7 +6,7 @@ import net.minecraft.server.MinecraftServer;
 
 import org.apache.logging.log4j.Level;
 
-import com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry;
+import com.gtnewhorizon.gtnhlib.api.model.BlockModels;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import cpw.mods.fml.common.Mod;
@@ -100,7 +100,7 @@ public class OKCore extends ModBaseVersionable {
         SmeltingHelpers.load();
 
         if (MinecraftHelpers.isClientSide()) {
-            ModelRegistry.registerModid(Reference.MOD_ID);
+            BlockModels.registerModid(Reference.MOD_ID);
             ItemModelProperties.load();
         }
 

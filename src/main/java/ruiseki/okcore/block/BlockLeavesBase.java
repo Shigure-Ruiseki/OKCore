@@ -32,7 +32,7 @@ import ruiseki.okcore.item.IInformationProvider;
  * @author rubensworks
  */
 public abstract class BlockLeavesBase extends BlockLeaves
-    implements IBlockGui, IInformationProvider, IBlockWithProperties {
+    implements IBlockGui, IInformationProvider, IBlockWithProperties, IBlockStatePlacement {
 
     /**
      * Make a new block instance.

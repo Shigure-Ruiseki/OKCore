@@ -10,7 +10,6 @@ import net.minecraft.item.ItemDoor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
-import net.minecraftforge.common.util.ForgeDirection;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -20,7 +19,10 @@ import ruiseki.okcore.client.gui.tooltip.TooltipBuilder;
 import ruiseki.okcore.helper.LangHelpers;
 
 /**
- * Item form for a native-state door block.
+ * A hybrid of {@link ItemBlockMetadata} and {@link net.minecraft.item.ItemDoor}.
+ *
+ * @author josephcsible
+ *
  */
 public class ItemDoorMetadata extends ItemDoor implements IItemTooltip {
 
@@ -35,8 +37,8 @@ public class ItemDoorMetadata extends ItemDoor implements IItemTooltip {
         this.block = (BlockDoorBase) block;
         this.block.item = this;
         informationProvider = new InformationProviderComponent(block);
-        if (block instanceof IBlockRarityProvider provider) {
-            rarity = provider;
+        if (block instanceof IBlockRarityProvider iBlockRarityProvider) {
+            rarity = iBlockRarityProvider;
         }
     }
 
@@ -61,7 +63,8 @@ public class ItemDoorMetadata extends ItemDoor implements IItemTooltip {
         super.addInformation(stack, player, list, advanced);
         LangHelpers.addOptionalInfo(list, this.getUnlocalizedName(stack));
         informationProvider.addInformation(stack, player, list, advanced);
-        TooltipBuilder builder = this.getTooltipBuilder().copy();
+        TooltipBuilder builder = this.getTooltipBuilder()
+            .copy();
         this.addTooltip(builder);
         builder.build(stack, player, list, advanced);
     }
@@ -76,35 +79,19 @@ public class ItemDoorMetadata extends ItemDoor implements IItemTooltip {
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
         float hitX, float hitY, float hitZ) {
         if (side != 1) return false;
-
-        // ItemDoor first uses the clicked block if it is replaceable; otherwise
-        // it offsets one block upward because doors can only be placed on top faces.
-        if (!world.getBlock(x, y, z).isReplaceable(world, x, y, z)) {
-            y++;
+        y++;
+        if (player.canPlayerEdit(x, y, z, side, stack) && player.canPlayerEdit(x, y + 1, z, side, stack)) {
+            if (!block.canPlaceBlockAt(world, x, y, z)) return false;
+            ItemDoor.placeDoorBlock(
+                world,
+                x,
+                y,
+                z,
+                MathHelper.floor_double((player.rotationYaw + 180.0F) * 4.0F / 360.0F - 0.5D) & 3,
+                block);
+            return true;
         }
-
-        if (!player.canPlayerEdit(x, y, z, side, stack) || !block.canPlaceBlockAt(world, x, y, z)) {
-            return false;
-        }
-
-        int quadrant = MathHelper.floor_double(player.rotationYaw / 90.0F + 0.5F) & 3;
-        ForgeDirection facing = switch (quadrant) {
-            case 0 -> ForgeDirection.SOUTH;
-            case 1 -> ForgeDirection.WEST;
-            case 2 -> ForgeDirection.NORTH;
-            default -> ForgeDirection.EAST;
-        };
-
-        int offsetX = facing.offsetX;
-        int offsetZ = facing.offsetZ;
-        boolean rightHinge = offsetX < 0 && hitZ < 0.5F
-            || offsetX > 0 && hitZ > 0.5F
-            || offsetZ < 0 && hitX > 0.5F
-            || offsetZ > 0 && hitX < 0.5F;
-
-        block.placeDoor(world, x, y, z, facing, rightHinge);
-        if (!player.capabilities.isCreativeMode) stack.stackSize--;
-        return true;
+        return false;
     }
 
     @Override

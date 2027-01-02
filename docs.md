@@ -8,8 +8,7 @@ Standalone core mod/library for Minecraft 1.7.10. OKCore is designed to be reuse
 
 - Minecraft `1.7.10`
 - Forge `10.13.4.1614`
-- [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) `>= 0.11.58`
-- [ChunkAPI](https://github.com/LegacyModdingMC/ChunkAPI) `>= 0.8.0`
+- [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) `>= 0.12.32`
 
 Optional integrations include Controlling, Waila, NEI, ModularUI, Baubles-Expanded, EnderIO, Botania, TConstruct, ThermalFoundation, MineFactory Reloaded, Mekanism, Big Reactors, Actually Additions, and Draconic Evolution.
 
@@ -67,16 +66,27 @@ See [NBT and Persistence](docs/nbt-persistence.md) for the full guide.
 
 - Deferred Forge registration with `DeferredRegister`, `RegistryObject`, and `RegistryBuilder`.
 - Central registry management through `ForgeRegistryManager`.
-- Optimized block-state storage, lookup, transitions, mixed-radix states, and immutable views.
-- ChunkAPI block-state data-manager integration.
-- Block-state correctness tests and development-server performance benchmarks.
+- Block-state definitions and property access through GTNHLib's public `api.blockstate` API.
+- Metadata-backed and contextual properties using GTNHLib `BlockStates`, `BlockState`, and `ContextualState`.
+- Block-state model selection using GTNHLib state values.
+
+OKCore's block base classes implement GTNHLib's `IBlockWithProperties`. Define block properties by overriding `defineProperties(PropertyDefinition.Builder)` and adding `MetaProperty`, `SavedProperty`, or `ContextualProperty` instances. Read and update world states with `BlockStates.getState`, `BlockStates.getValue`, and `BlockStates.setValue`; model code receives `ContextualState` so world-dependent values are available during selection.
+
+`SavedProperty` requires a GTNHLib storage provider (Palettized). OKCore no longer uses ChunkAPI and does not register its own saved-property storage. Blocks that only use metadata-backed or contextual properties do not need that provider. GTNHLib also supplies the `/blockstate` inspection/edit command.
+
+Block placement customization is exposed through `IBlockStatePlacement#getStateForPlacement`. The method returns GTNHLib's `BlockState`; `ItemBlockMetadata` applies it with `BlockStates.setState` before invoking the normal placement callbacks. Override the method on a block to construct a placement state with `BlockState#with`.
+
+GTNHLib owns block model loading and state-to-model selection through `BlockModels` and its model registry. OKCore retains a separate `ItemModelRegistry` only for its custom item-definition pipeline.
 
 ### GUI, client, and items
 
 - ModularUI components, slots, and synchronized item/fluid values.
 - Item transfer, fluid containers, buckets, cooldowns, and weighted stacks.
 - Particles, renderers, model properties, textures, tooltips, and resource reload helpers.
+- Living-entity renderer layer API through `ILayerRenderer` and `IRenderLivingBase`, including automatic registration through `AttackLayerRendererEvent`. `RenderLayerEvent` is posted before each layer invocation and can be canceled to skip that layer for the current render; vanilla equipped-item rendering is suppressed only when an OKCore replacement layer is installed for the corresponding equipment slot.
 - Optional NEI/Waila/client compatibility.
+
+See [Living Entity Layer Rendering](docs/layer-rendering.md) for implementing layers, registering them through the renderer event, attaching/removing them directly, render parameters, and brightness handling.
 
 ### World generation and JSON
 
@@ -88,7 +98,7 @@ See [NBT and Persistence](docs/nbt-persistence.md) for the full guide.
 
 - Brigadier command base through `CommandMod`.
 - `/okcore datapack ...` management commands.
-- Block-state inspection command.
+- `/blockstate get [property]` and `/blockstate set <property> <value>` through GTNHLib.
 - Helpers for crafting, smelting, inventory, language, Minecraft, NBT, and world operations.
 
 ## Package overview
@@ -109,4 +119,5 @@ ruiseki.okcore/
 - [Datapacks, Recipes, and Tags guide](docs/datapack-recipes-tags.md)
 - [Capabilities guide](docs/capabilities.md)
 - [NBT and Persistence guide](docs/nbt-persistence.md)
+- [Living Entity Layer Rendering guide](docs/layer-rendering.md)
 - [License](LICENSE)

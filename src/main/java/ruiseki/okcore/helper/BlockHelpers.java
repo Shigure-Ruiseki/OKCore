@@ -14,8 +14,8 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
-import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry;
+import com.gtnewhorizon.gtnhlib.api.blockstate.BlockState;
+import com.gtnewhorizon.gtnhlib.api.blockstate.BlockStates;
 
 import ruiseki.commoncapabilities.api.capability.block.BlockCapabilities;
 import ruiseki.okcore.capabilities.Capability;
@@ -95,7 +95,7 @@ public class BlockHelpers {
             return new NBTTagCompound();
         }
         String blockName = Block.blockRegistry.getNameForObject(blockState.getBlock());
-        int meta = blockState.getBlockMeta(0);
+        int meta = blockState.getMetadata();
 
         NBTTagCompound tag = new NBTTagCompound();
         tag.setString("name", blockName != null ? blockName : "");
@@ -122,7 +122,7 @@ public class BlockHelpers {
             return null;
         }
 
-        return BlockPropertyRegistry.getBlockState(block, meta);
+        return BlockStates.getState(block, meta);
     }
 
     /**
@@ -132,7 +132,13 @@ public class BlockHelpers {
      * @return The blockstate
      */
     public static BlockState getBlockStateFromItemStack(ItemStack stack) {
-        return BlockPropertyRegistry.getBlockState(stack);
+        if (stack == null || stack.getItem() == null) return BlockStates.AIR;
+        Block block = Block.getBlockFromItem(stack.getItem());
+        return block == null ? BlockStates.AIR
+            : BlockStates.getState(
+                block,
+                stack.getItem()
+                    .getMetadata(stack.getItemDamage()));
     }
 
     /**
@@ -142,7 +148,7 @@ public class BlockHelpers {
      * @return The itemstack
      */
     public static ItemStack getItemStackFromBlockState(BlockState blockState) {
-        return blockState.getItemStack();
+        return blockState == null ? null : new ItemStack(blockState.getBlock(), 1, blockState.getMetadata());
     }
 
     /**
@@ -215,7 +221,7 @@ public class BlockHelpers {
      */
     public static <C> LazyOptional<C> getCapability(IBlockAccess world, BlockPos pos, Capability<C> capability,
         ForgeDirection side) {
-        BlockState blockState = BlockPropertyRegistry.getBlockState(world, pos.getX(), pos.getY(), pos.getZ());
+        BlockState blockState = BlockStates.getState(world, pos.getX(), pos.getY(), pos.getZ());
         return BlockCapabilities.getInstance()
             .getCapability(blockState, capability, world, pos, side);
     }

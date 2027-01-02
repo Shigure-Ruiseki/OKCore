@@ -31,7 +31,6 @@ All events are in `ruiseki.okcore.event` and its subpackages. Unless noted other
 | `PlayerXpEvent.LevelChange` | Observe or cancel level changes | Gameplay side |
 | `GhastTargetEvent` | Observe or change ghast targeting | Gameplay side |
 | `LivingClimbEvent` | Control living-entity climbing | Gameplay side |
-| `BlockStateContainerEvent.Build` | Observe block-state container creation | Common |
 | `SlotClickEvent.Pre/Post` | Intercept or observe container clicks | Client and server |
 | `SlotRenderEvent.Pre/Post` | Customize or observe slot rendering | Client |
 | `ItemRenderEvent.*` | Customize item rendering | Client |

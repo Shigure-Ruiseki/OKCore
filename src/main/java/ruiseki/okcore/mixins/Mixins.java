@@ -20,14 +20,20 @@ public enum Mixins implements IMixins {
             "capabilities.MixinAnvilChunkLoader")
         .setPhase(Phase.EARLY)),
 
-    // GUI
+    // CLIENT
+    ITEM_RENDER(new MixinBuilder("Item Render Layer")
+        .addCommonMixins("client.entity.MixinRenderLivingEntity", "client.entity.MixinItemRenderer")
+        .setPhase(Phase.EARLY)),
     SLOT_BACKGROUND(new MixinBuilder("Add Slot BackGround").addClientMixins("client.gui.MixinGuiContainer")
         .setPhase(Phase.EARLY)),
 
     // EVENT
-    ITEM_RENDER_EVENT(
-        new MixinBuilder("Hook Item Render Event").addCommonMixins("event.itemrender.MixinForgeHooksClient")
-            .setPhase(Phase.EARLY)),
+    ITEM_RENDER_EVENT(new MixinBuilder("Hook Item Render Event")
+        .addClientMixins(
+            "event.itemrender.MixinForgeHooksClient",
+            "event.itemrender.MixinItemRenderer",
+            "event.itemrender.MixinRenderItemFrame")
+        .setPhase(Phase.EARLY)),
     DATA_EVENT(new MixinBuilder("Hook Data Event").addCommonMixins("event.data.MixinServerConfigurationManager")
         .setPhase(Phase.EARLY)),
     GENERIC_EVENT(new MixinBuilder("Hook Generic Event").addCommonMixins("event.generic.MixinASMEventHandler")
@@ -60,10 +66,16 @@ public enum Mixins implements IMixins {
             "sharedNBT.MixinPacketBuffer")
         .setPhase(Phase.EARLY)),
 
-    // GTNHLIB
-    MUI2(new MixinBuilder("MUI2 Mixin").addClientMixins("mui.MixinItemSlot")
+    // MUI
+    MUI2(new MixinBuilder("MUI2 Mixin").addClientMixins("modcompat.mui.MixinItemSlot")
         .addRequiredMod(TargetMods.MUI2)
         .setPhase(Phase.EARLY)),
+
+    // BACKHAND
+    BACKHAND(
+        new MixinBuilder("Hook RenderOffhandItemEvent").addClientMixins("modcompat.backhand.MixinBackhandRenderHelper")
+            .addRequiredMod(TargetMods.Backhand)
+            .setPhase(Phase.EARLY)),
 
     // NETWORK
     NETWORK(new MixinBuilder("Allow registering more than one handler of the same type")
@@ -89,17 +101,6 @@ public enum Mixins implements IMixins {
 
     // Tag
     TAG(new MixinBuilder("Add tweaks for Tag system").addCommonMixins("tag.MixinItem", "tag.MixinBlock")
-        .setPhase(Phase.EARLY)),
-
-    NATIVE_BLOCK_STATE(new MixinBuilder("Add BlockState storage")
-        .addCommonMixins(
-            "blockstate.MixinBlock",
-            "blockstate.MixinBlockSnapshot",
-            "blockstate.MixinChunk",
-            "blockstate.MixinChunkCache",
-            "blockstate.MixinExtendedBlockStorage",
-            "blockstate.MixinS23Packet",
-            "blockstate.MixinWorld")
         .setPhase(Phase.EARLY)),
 
     // LATE

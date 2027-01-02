@@ -13,6 +13,7 @@ public enum TargetMods implements ITargetMod {
     Baubles(Mods.Baubles),
     BaublesExpanded(Mods.BaublesExpanded),
     BogoSorter(Mods.BogoSorter),
+    Backhand("xonin.backhand.coremod.BackhandLoadingPlugin", Mods.Backhand),
     StructureLib(Mods.StructureLib),
     EtFuturum(Mods.EtFuturum),
     TConstruct(Mods.TConstruct),

@@ -6,8 +6,7 @@ import net.minecraft.server.MinecraftServer;
 
 import org.apache.logging.log4j.Level;
 
-import com.falsepattern.chunk.api.DataRegistry;
-import com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry;
+import com.gtnewhorizon.gtnhlib.api.model.BlockModels;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import cpw.mods.fml.common.Mod;
@@ -22,11 +21,8 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 import cpw.mods.fml.common.event.FMLServerStoppingEvent;
 import ruiseki.okcore.addon.waila.BlockProvider;
-import ruiseki.okcore.block.state.BSSDataManager;
-import ruiseki.okcore.block.state.SavedValueTable;
 import ruiseki.okcore.capabilities.CapabilityManager;
-import ruiseki.okcore.client.model.item.property.ItemModelProperties;
-import ruiseki.okcore.command.CommandBlockState;
+import ruiseki.okcore.client.renderer.block.model.item.property.ItemModelProperties;
 import ruiseki.okcore.command.CommandDatapack;
 import ruiseki.okcore.config.ConfigHandler;
 import ruiseki.okcore.data.DatapackLoader;
@@ -39,6 +35,7 @@ import ruiseki.okcore.init.ModBaseVersionable;
 import ruiseki.okcore.item.BucketRegistry;
 import ruiseki.okcore.item.IBucketRegistry;
 import ruiseki.okcore.modcompat.ModCompatLoader;
+import ruiseki.okcore.modcompat.backhand.BackHandModCompat;
 import ruiseki.okcore.modcompat.common.CommonModCompat;
 import ruiseki.okcore.modcompat.efr.EFRModCompat;
 import ruiseki.okcore.proxy.ICommonProxy;
@@ -63,7 +60,6 @@ public class OKCore extends ModBaseVersionable {
 
     public OKCore() {
         super(Reference.MOD_ID, Reference.MOD_NAME, Reference.MOD_VERSION);
-        registerWorldStorage(SavedValueTable.getInstance(this));
         putGenericReference(REFKEY_MOD_VERSION, Reference.MOD_VERSION);
     }
 
@@ -77,12 +73,12 @@ public class OKCore extends ModBaseVersionable {
         super.loadModCompats(modCompatLoader);
         modCompatLoader.addModCompat(new CommonModCompat());
         modCompatLoader.addModCompat(new EFRModCompat());
+        modCompatLoader.addModCompat(new BackHandModCompat());
     }
 
     @Override
     protected LiteralArgumentBuilder<ICommandSender> constructBaseCommand(MinecraftServer server) {
-        return super.constructBaseCommand(server).then(new CommandDatapack(this, server).make())
-            .then(new CommandBlockState(this).make());
+        return super.constructBaseCommand(server).then(new CommandDatapack(this, server).make());
     }
 
     @Override
@@ -104,7 +100,7 @@ public class OKCore extends ModBaseVersionable {
         SmeltingHelpers.load();
 
         if (MinecraftHelpers.isClientSide()) {
-            ModelRegistry.registerModid(Reference.MOD_ID);
+            BlockModels.registerModid(Reference.MOD_ID);
             ItemModelProperties.load();
         }
 
@@ -119,8 +115,6 @@ public class OKCore extends ModBaseVersionable {
         ForgeRegistryManager.fireRegistryEvents();
         super.init(event);
 
-        // Run After ChunkAPI
-        DataRegistry.registerDataManager(new BSSDataManager(), 1);
     }
 
     @Override

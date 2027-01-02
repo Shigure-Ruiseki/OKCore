@@ -3,10 +3,10 @@ package ruiseki.okcore.inventory;
 public enum EntityEquipmentSlot {
 
     MAINHAND(EntityEquipmentSlot.Type.HAND, 0, 0, "mainhand"),
-    FEET(EntityEquipmentSlot.Type.ARMOR, 0, 1, "feet"),
-    LEGS(EntityEquipmentSlot.Type.ARMOR, 1, 2, "legs"),
-    CHEST(EntityEquipmentSlot.Type.ARMOR, 2, 3, "chest"),
-    HEAD(EntityEquipmentSlot.Type.ARMOR, 3, 4, "head");
+    FEET(EntityEquipmentSlot.Type.ARMOR, 3, 1, "feet"),
+    LEGS(EntityEquipmentSlot.Type.ARMOR, 2, 2, "legs"),
+    CHEST(EntityEquipmentSlot.Type.ARMOR, 1, 3, "chest"),
+    HEAD(EntityEquipmentSlot.Type.ARMOR, 0, 4, "head");
 
     private final EntityEquipmentSlot.Type slotType;
     private final int index;

@@ -6,10 +6,11 @@ public class Reference {
     public static final String MOD_NAME = Tags.MOD_NAME;
     public static final String MOD_VERSION = Tags.VERSION;
     public static final String MOD_MC_VERSION = Tags.MC_VERSION;
-    public static final String MOD_DEPENDENCIES = "required-after:gtnhlib@[0.11.58,);" + "required-after:chunkapi;"
+    public static final String MOD_DEPENDENCIES = "required-after:gtnhlib@[0.12.32,);"
         + "after:modularui2@[2.3.94-1.7.10,);"
         + "after:Baubles|Expanded;"
         + "after:Baubles;"
+        + "after:backhand;"
         + "after:controlling@[2.1.0,);"
         + "after:NotEnoughItems;"
         + "after:Waila;"

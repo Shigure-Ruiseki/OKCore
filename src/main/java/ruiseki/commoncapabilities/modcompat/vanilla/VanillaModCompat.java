@@ -20,7 +20,7 @@ import net.minecraftforge.fluids.IFluidContainerItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
+import com.gtnewhorizon.gtnhlib.api.blockstate.BlockState;
 
 import cofh.api.energy.IEnergyConnection;
 import cofh.api.energy.IEnergyContainerItem;

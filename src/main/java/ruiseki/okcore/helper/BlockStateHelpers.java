@@ -1,166 +1,122 @@
 package ruiseki.okcore.helper;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Optional;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.init.Blocks;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockProperty;
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockPropertyTrait;
-import com.gtnewhorizon.gtnhlib.blockstate.registry.BlockPropertyRegistry;
+import com.gtnewhorizon.gtnhlib.api.blockstate.BlockProperty;
+import com.gtnewhorizon.gtnhlib.api.blockstate.BlockState;
+import com.gtnewhorizon.gtnhlib.api.blockstate.BlockStates;
+import com.gtnewhorizon.gtnhlib.api.blockstate.ContextualProperty;
+import com.gtnewhorizon.gtnhlib.api.blockstate.ContextualState;
+import com.gtnewhorizon.gtnhlib.api.blockstate.StateProperty;
 import com.gtnewhorizon.gtnhlib.client.model.BakedModelQuadContext;
 
-import ruiseki.okcore.block.state.BlockStateStorage;
-import ruiseki.okcore.block.state.IBlockState;
-import ruiseki.okcore.block.state.IBlockStateIBA;
-import ruiseki.okcore.block.state.IBlockStateNative;
-import ruiseki.okcore.block.state.property.IUnlistedProperty;
-import ruiseki.okcore.client.model.item.ItemModelContext;
+import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
 import ruiseki.okcore.datastructure.BlockPos;
 
-public class BlockStateHelpers {
+/** Convenience accessors for GTNHLib's block-state API. */
+public final class BlockStateHelpers {
 
-    public static IBlockState getAirState() {
-        return ((IBlockStateNative) Blocks.air).okcore$getDefaultState();
+    private BlockStateHelpers() {}
+
+    public static BlockState getAirState() {
+        return BlockStates.AIR;
     }
 
-    public static void registerGTNHProperty(Block block, BlockProperty<?> property) {
-        BlockPropertyRegistry.registerProperty(block, property);
-        Item item = Item.getItemFromBlock(block);
-        if (item instanceof ItemBlock && property.hasTrait(BlockPropertyTrait.SupportsStacks)) {
-            BlockPropertyRegistry.registerProperty(item, property);
-        }
+    public static BlockState getBlockState(IBlockAccess access, int x, int y, int z) {
+        return BlockStates.getState(access, x, y, z);
     }
 
-    public static IBlockState getBlockState(IBlockAccess state, int x, int y, int z) {
-        return getBlockState(state, new BlockPos(x, y, z));
+    public static BlockState getBlockState(IBlockAccess access, BlockPos pos) {
+        return getBlockState(access, pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public static IBlockState getBlockState(IBlockAccess access, BlockPos pos) {
-        Block block = pos.getBlock(access);
-        if (!(block instanceof IBlockStateNative nativeBlock)) return getAirState();
-        IBlockState state = nativeBlock.okcore$getDefaultState();
-        BlockStateStorage storage = IBlockStateIBA.get(access, pos);
-        if (storage != null) {
-            IBlockState storedState = storage.getBlockState(pos);
-            if (storedState != null) state = storedState;
-        }
-        return state.resolveUnlistedProperties(access, pos);
+    public static boolean setBlockState(World world, int x, int y, int z, @Nullable BlockState state, int flags) {
+        return state != null && BlockStates.setState(world, x, y, z, state, flags);
     }
 
-    public static boolean setBlockState(World access, int x, int y, int z, @Nullable IBlockState state, int flags) {
-        return setBlockState(access, new BlockPos(x, y, z), state, flags);
+    public static boolean setBlockState(World world, BlockPos pos, @Nullable BlockState state) {
+        return setBlockState(world, pos.getX(), pos.getY(), pos.getZ(), state, 3);
     }
 
-    public static boolean setBlockState(World access, BlockPos pos, @Nullable IBlockState state) {
-        return setBlockState(access, pos, state, 3);
+    public static boolean setBlockState(World world, BlockPos pos, @Nullable BlockState state, int flags) {
+        return setBlockState(world, pos.getX(), pos.getY(), pos.getZ(), state, flags);
     }
 
-    public static boolean setBlockState(World access, int x, int y, int z, @Nullable IBlockState state) {
-        return setBlockState(access, new BlockPos(x, y, z), state);
+    public static boolean setBlockState(World world, int x, int y, int z, @Nullable BlockState state) {
+        return setBlockState(world, x, y, z, state, 3);
     }
 
-    public static boolean setBlockState(World world, BlockPos pos, @Nullable IBlockState newState, int flags) {
-        ExtendedBlockStorage ebs = EBSHelpers.getEBS(world, pos);
-        if (ebs == null) return false;
-
-        if (newState == null) {
-            BlockStateStorage storage = BlockStateStorage.getStorage(ebs, false);
-            if (storage != null) {
-                storage.setBlockState(pos, null);
-                if (storage.isEmpty()) {
-                    BlockStateStorage.removeStorage(ebs);
-                }
-            }
-            return pos.setBlockToAir(world);
-        }
-
-        if (!(newState.getBlock() instanceof IBlockStateNative nativeBlock)) return false;
-
-        Block newBlock = nativeBlock.okcore$getBlockFromState(newState);
-        int newMeta = nativeBlock.okcore$getMetaFromState(newState);
-        Block oldBlock = pos.getBlock(world);
-        boolean sameLogical = oldBlock instanceof IBlockStateNative oldNative && oldNative.okcore$isSameBlock(newBlock);
-
-        // Same logical block: persist first so MixinChunk's onBlockChanged()
-        // receives the caller state and can migrate it. Do not write again
-        // after setBlock, or the callback result would be overwritten.
-        // Different logical block: persist after setBlock. MixinChunk clears
-        // the outgoing entry and installs an initial state; writing first
-        // would be treated as the old block's state and discarded.
-        if (sameLogical) {
-            persistListedState(ebs, pos, newState);
-        }
-
-        // Apply unlisted properties to the world.
-        for (Map.Entry<IUnlistedProperty<?>, Optional<?>> entry : newState.getUnlistedProperties()
-            .entrySet()) {
-            Optional<?> optional = entry.getValue();
-            if (optional.isEmpty()) continue;
-            ((IUnlistedProperty) entry.getKey()).setValue(world, pos, optional.get());
-        }
-
-        pos.setBlock(world, newBlock, newMeta, flags & ~2);
-
-        if (!sameLogical) {
-            persistListedState(EBSHelpers.getEBS(world, pos), pos, newState);
-        }
-
-        // Notify save state to chunk.
-        pos.getChunk(world)
-            .setChunkModified();
-
-        if ((flags & 2) != 0) {
-            pos.markBlockForUpdate(world);
-        }
-
-        return true;
+    public static BlockState getBlockState(ItemStack stack) {
+        if (stack == null || stack.getItem() == null) return BlockStates.AIR;
+        Block block = Block.getBlockFromItem(stack.getItem());
+        if (block == null) return BlockStates.AIR;
+        return BlockStates.getState(
+            block,
+            stack.getItem()
+                .getMetadata(stack.getItemDamage()));
     }
 
-    private static void persistListedState(ExtendedBlockStorage ebs, BlockPos pos, IBlockState newState) {
-        BlockStateStorage storage = BlockStateStorage.getStorage(ebs, BlockStateStorage.shouldStore(newState));
-        if (storage == null) return;
-        storage.setBlockState(pos, newState);
-        if (storage.isEmpty()) {
-            BlockStateStorage.removeStorage(ebs);
-        }
-    }
-
-    @Nullable
-    public static IBlockState getBlockState(ItemStack stack) {
-        return getBlockState(stack, null, null);
-    }
-
-    @Nullable
-    public static IBlockState getBlockState(ItemStack stack, @Nullable World world,
+    public static BlockState getBlockState(ItemStack stack, @Nullable World world,
         @Nullable EntityLivingBase livingBase) {
-        if (ItemHelpers.isEmpty(stack, false)) return getAirState();
-        if (!(ItemHelpers.getItem(stack) instanceof ItemBlock itemBlock)) return getAirState();
-        if (!(itemBlock.field_150939_a instanceof IBlockStateNative nativeBlock)) return getAirState();
-        return nativeBlock.okcore$getDefaultState()
-            .resolveUnlistedProperties(stack, world, livingBase);
+        return getBlockState(stack);
     }
 
-    public static @Nullable IBlockState getBlockState(BakedModelQuadContext context) {
+    public static @Nullable BlockState getBlockState(BakedModelQuadContext context) {
         if (context instanceof BakedModelQuadContext.World world) {
             return getBlockState(world.getWorld(), world.getX(), world.getY(), world.getZ());
         }
         if (context instanceof ItemModelContext item) {
-            return getBlockState(item.getItemStack(), item.getWorld(), item.getEntity());
+            return getBlockState(item.getItemStack());
         }
         if (context instanceof BakedModelQuadContext.Item item) {
             return getBlockState(item.getItemStack());
         }
         return null;
+    }
+
+    public static ContextualState getContextualState(BakedModelQuadContext context) {
+        if (context instanceof BakedModelQuadContext.World world) {
+            return BlockStates.getContextualState(world.getWorld(), world.getX(), world.getY(), world.getZ());
+        }
+        if (context instanceof ItemModelContext item) {
+            return BlockStates.getContextualState(item.getItemStack());
+        }
+        if (context instanceof BakedModelQuadContext.Item item) {
+            return BlockStates.getContextualState(item.getItemStack());
+        }
+        return BlockStates.getContextualState(BlockStates.AIR);
+    }
+
+    public static Map<String, String> getPropertyMap(BlockState state) {
+        return getPropertyMap(BlockStates.getContextualState(state));
+    }
+
+    public static Map<String, String> getPropertyMap(ContextualState state) {
+        Map<String, String> values = new LinkedHashMap<>();
+        for (StateProperty<?> property : state.getState()
+            .getDefinition()
+            .getStateProperties()) {
+            addValue(values, property, state);
+        }
+        for (ContextualProperty<?> property : state.getState()
+            .getDefinition()
+            .getContextualProperties()) {
+            addValue(values, property, state);
+        }
+        return values;
+    }
+
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    private static void addValue(Map<String, String> values, BlockProperty property, ContextualState state) {
+        values.put(property.getName(), state.getValueName(property));
     }
 }

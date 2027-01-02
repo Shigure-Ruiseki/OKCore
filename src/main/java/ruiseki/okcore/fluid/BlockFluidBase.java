@@ -9,19 +9,16 @@ import net.minecraft.world.World;
 import net.minecraftforge.fluids.BlockFluidClassic;
 import net.minecraftforge.fluids.Fluid;
 
+import com.gtnewhorizon.gtnhlib.api.blockstate.IBlockWithProperties;
+import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import lombok.experimental.Delegate;
 import ruiseki.okcore.block.IBlockGui;
+import ruiseki.okcore.block.IBlockStatePlacement;
 import ruiseki.okcore.block.IEntityDropParticleFXBlock;
 import ruiseki.okcore.block.ParticleDropBlockComponent;
 import ruiseki.okcore.block.collidable.ImmutableAxisAlignedBB;
-import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
-import ruiseki.okcore.block.property.IBlockPropertyProvider;
-import ruiseki.okcore.block.state.BlockStateContainer;
-import ruiseki.okcore.block.state.IBlockState;
-import ruiseki.okcore.block.state.IBlockStateNative;
-import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 
 /**
  * Block that represents an in-world fluid that can hold ExtendedConfigs
@@ -30,13 +27,7 @@ import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
  *
  */
 public abstract class BlockFluidBase extends BlockFluidClassic
-    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IEntityDropParticleFXBlock {
-
-    @Delegate
-    protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
-
-    private final BlockStateContainer stateContainer;
-    private IBlockState defaultBlockState;
+    implements IBlockGui, IEntityDropParticleFXBlock, IBlockWithProperties, IBlockStatePlacement {
 
     private Fluid fluid;
 
@@ -53,31 +44,6 @@ public abstract class BlockFluidBase extends BlockFluidClassic
         super(fluid, material);
         fluid.setBlock(this);
         this.fluid = fluid;
-
-        BlockStateContainer.Builder builder = new BlockStateContainer.Builder(this);
-        this.okcore$createBlockStateDefinition(builder);
-        this.stateContainer = builder.build();
-        this.okcore$registerDefaultState(this.stateContainer.getBaseState());
-    }
-
-    @Override
-    public void okcore$createBlockStateDefinition(BlockStateContainer.Builder builder) {
-        builder.add(MetaProperty.INSTANCE);
-    }
-
-    @Override
-    public BlockStateContainer okcore$getStateContainer() {
-        return this.stateContainer;
-    }
-
-    @Override
-    public void okcore$registerDefaultState(IBlockState state) {
-        this.defaultBlockState = state;
-    }
-
-    @Override
-    public IBlockState okcore$getDefaultState() {
-        return this.defaultBlockState;
     }
 
     @Override
@@ -123,4 +89,7 @@ public abstract class BlockFluidBase extends BlockFluidClassic
         IIcon icon = side <= 1 ? this.fluid.getStillIcon() : this.fluid.getFlowingIcon();
         return icon != null ? icon : super.getIcon(side, meta);
     }
+
+    @Override
+    public void defineProperties(PropertyDefinition.Builder properties) {}
 }

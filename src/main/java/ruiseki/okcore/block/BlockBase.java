@@ -11,6 +11,7 @@ import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
 import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
+import ruiseki.okcore.block.state.IBlockStateNative;
 import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.BlockStateHelpers;
@@ -64,18 +65,11 @@ public class BlockBase extends Block
      * behavior hook instead of injecting a Mixin into {@link Block}.
      */
     @Override
-    public final boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
-        float hitY, float hitZ) {
+    public final boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side,
+        float hitX, float hitY, float hitZ) {
         IBlockState state = BlockStateHelpers.getBlockState(world, x, y, z);
         return this.onBlockActivated(
-            state,
-            world,
-            new BlockPos(x, y, z),
-            player,
-            ForgeDirection.getOrientation(side),
-            hitX,
-            hitY,
-            hitZ);
+            state, world, new BlockPos(x, y, z), player, ForgeDirection.getOrientation(side), hitX, hitY, hitZ);
     }
 
     /**
@@ -85,14 +79,6 @@ public class BlockBase extends Block
     public boolean onBlockActivated(IBlockState state, World world, BlockPos pos, EntityPlayer player,
         ForgeDirection side, float hitX, float hitY, float hitZ) {
         return super.onBlockActivated(
-            world,
-            pos.getX(),
-            pos.getY(),
-            pos.getZ(),
-            player,
-            side.ordinal(),
-            hitX,
-            hitY,
-            hitZ);
+            world, pos.getX(), pos.getY(), pos.getZ(), player, side.ordinal(), hitX, hitY, hitZ);
     }
 }

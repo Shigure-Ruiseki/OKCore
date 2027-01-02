@@ -5,8 +5,6 @@ import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties
 import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing.UNASSIGNED;
 import static com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing.fromForgeDir;
 import static com.gtnewhorizon.gtnhlib.util.DirectionUtil.rotateFacing;
-import static net.minecraftforge.client.IItemRenderer.ItemRenderType.ENTITY;
-import static net.minecraftforge.client.IItemRenderer.ItemRenderType.INVENTORY;
 import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.BLOCK_3D;
 import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.ENTITY_BOBBING;
 import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.ENTITY_ROTATION;
@@ -409,10 +407,10 @@ public class ModelHelpers {
         vertex.set(transformed.x + origin.x, transformed.y + origin.y, transformed.z + origin.z);
     }
 
-    public static void renderInventory(IItemRenderer renderer, @NotNull ItemStack stack, float x, float y, float zLevel,
-        boolean inColor, RenderBlocks renderBlocks) {
+    public static void renderInventory(IItemRendererExtended renderer, @NotNull ItemStack stack, float x, float y,
+        float zLevel, boolean inColor, RenderBlocks renderBlocks) {
 
-        boolean inventoryBlock = renderer.shouldUseRenderHelper(INVENTORY, stack, INVENTORY_BLOCK);
+        boolean inventoryBlock = renderer.shouldUseRenderHelper(DisplayPosition.GUI, stack, INVENTORY_BLOCK);
 
         boolean previousTint = renderBlocks.useInventoryTint;
         boolean previousLighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
@@ -444,7 +442,7 @@ public class ModelHelpers {
                 GL11.glDisable(GL11.GL_LIGHTING);
             }
 
-            renderer.renderItem(INVENTORY, stack, renderBlocks);
+            renderer.renderItem(DisplayPosition.GUI, stack, renderBlocks);
         } finally {
             renderBlocks.useInventoryTint = previousTint;
 
@@ -458,16 +456,16 @@ public class ModelHelpers {
         }
     }
 
-    public static void renderEntity(IItemRenderer renderer, @NotNull ItemStack stack, EntityItem entity, float bobing,
-        float rotation, Random random, RenderBlocks renderBlocks, int count) {
-        if (renderer.shouldUseRenderHelper(ENTITY, stack, ENTITY_ROTATION)) {
+    public static void renderEntity(IItemRendererExtended renderer, @NotNull ItemStack stack, EntityItem entity,
+        float bobing, float rotation, Random random, RenderBlocks renderBlocks, int count) {
+        if (renderer.shouldUseRenderHelper(DisplayPosition.GROUND, stack, ENTITY_ROTATION)) {
             GL11.glRotatef(rotation, 0.0F, 1.0F, 0.0F);
         }
-        if (!renderer.shouldUseRenderHelper(ENTITY, stack, ENTITY_BOBBING)) {
+        if (!renderer.shouldUseRenderHelper(DisplayPosition.GROUND, stack, ENTITY_BOBBING)) {
             GL11.glTranslatef(0.0F, -bobing, 0.0F);
         }
 
-        boolean is3D = renderer.shouldUseRenderHelper(ENTITY, stack, BLOCK_3D);
+        boolean is3D = renderer.shouldUseRenderHelper(DisplayPosition.GROUND, stack, BLOCK_3D);
         Block block = Block.getBlockFromItem(ItemHelpers.getItem(stack));
         if (is3D || (block != null && RenderBlocks.renderItemIn3d(block.getRenderType()))) {
             boolean blend = block != null && block.getRenderBlockPass() > 0;
@@ -494,7 +492,7 @@ public class ModelHelpers {
                 }
 
                 GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-                renderer.renderItem(ENTITY, stack, renderBlocks, entity);
+                renderer.renderItem(DisplayPosition.GROUND, stack, renderBlocks, entity);
                 GL11.glPopMatrix();
             }
 
@@ -504,7 +502,7 @@ public class ModelHelpers {
         } else {
             GL11.glPushMatrix();
             GL11.glTranslatef(-0.5f, -0.5f, -0.5f);
-            renderer.renderItem(ENTITY, stack, renderBlocks, entity);
+            renderer.renderItem(DisplayPosition.GROUND, stack, renderBlocks, entity);
             GL11.glPopMatrix();
         }
     }

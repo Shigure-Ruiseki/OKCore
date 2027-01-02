@@ -25,7 +25,7 @@ public class LayerHeldItem implements ILayerRenderer<EntityLivingBase> {
     public void doRenderLayer(EntityLivingBase livingBase, float limbSwing, float limbSwingAmount, float partialTicks,
         float ageInTicks, float netHeadYaw, float headPitch, float scale) {
         ItemStack mainHand = livingBase.getEquipmentInSlot(0);
-        if (!ItemHelpers.isEmpty(mainHand)) {
+        if (!ItemHelpers.isEmpty(mainHand, false)) {
             GlStateManager.pushMatrix();
 
             if (this.livingEntityRenderer.mainModel.isChild) {

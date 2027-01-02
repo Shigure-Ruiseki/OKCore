@@ -6,11 +6,13 @@ import static net.minecraftforge.client.IItemRenderer.ItemRendererHelper.INVENTO
 
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.entity.Render;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import net.minecraftforge.client.IItemRenderer;
@@ -27,9 +29,14 @@ import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.ModelQuadView;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing;
 
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import ruiseki.okcore.client.renderer.block.model.color.ItemColors;
 import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
+import ruiseki.okcore.client.renderer.entity.IRenderLivingBase;
+import ruiseki.okcore.client.renderer.entity.layers.ILayerRenderer;
+import ruiseki.okcore.client.renderer.entity.layers.LayerCustomHead;
+import ruiseki.okcore.client.renderer.entity.layers.LayerHeldItem;
 import ruiseki.okcore.client.renderer.item.IItemRendererExtended;
 import ruiseki.okcore.client.renderer.item.ItemRenderContext;
 import ruiseki.okcore.enums.DisplayPosition;
@@ -181,7 +188,7 @@ public class ItemModelRenderer implements IItemRendererExtended {
         ModelDeserializer.Position pos = switch (position) {
             case GUI -> ModelDeserializer.Position.GUI;
             case FIRST_PERSON_LEFT_HAND -> ModelDeserializer.Position.FIRSTPERSON_LEFTHAND;
-            case FIRST_PERSON_RIGHT_HAND -> ModelDeserializer.Position.FIRSTPERSON_LEFTHAND;
+            case FIRST_PERSON_RIGHT_HAND -> ModelDeserializer.Position.FIRSTPERSON_RIGHTHAND;
             case THIRD_PERSON_LEFT_HAND -> ModelDeserializer.Position.THIRDPERSON_LEFTHAND;
             case THIRD_PERSON_RIGHT_HAND -> ModelDeserializer.Position.THIRDPERSON_RIGHTHAND;
             case HEAD -> ModelDeserializer.Position.HEAD;
@@ -218,12 +225,12 @@ public class ItemModelRenderer implements IItemRendererExtended {
     @SubscribeEvent
     public void onInventoryRender(ItemRenderEvent.Inventory event) {
         ItemStack stack = event.getStack();
-        if (ItemHelpers.isEmpty(stack)) return;
+        if (ItemHelpers.isEmpty(stack, false)) return;
 
         IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
-        if (!(renderer instanceof IItemRendererExtended)) return;
+        if (!(renderer instanceof IItemRendererExtended extended)) return;
         ModelHelpers.renderInventory(
-            renderer,
+            extended,
             stack,
             event.getX(),
             event.getY(),
@@ -236,12 +243,12 @@ public class ItemModelRenderer implements IItemRendererExtended {
     @SubscribeEvent
     public void onEntityRender(ItemRenderEvent.Entity event) {
         ItemStack stack = event.getStack();
-        if (ItemHelpers.isEmpty(stack)) return;
+        if (ItemHelpers.isEmpty(stack, false)) return;
 
         IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
-        if (!(renderer instanceof IItemRendererExtended)) return;
+        if (!(renderer instanceof IItemRendererExtended extended)) return;
         ModelHelpers.renderEntity(
-            renderer,
+            extended,
             stack,
             event.getEntity(),
             event.getBobing(),
@@ -255,7 +262,7 @@ public class ItemModelRenderer implements IItemRendererExtended {
     @SubscribeEvent
     public void onEntityItemFrameRender(ItemRenderEvent.ItemFrame event) {
         ItemStack stack = event.getStack();
-        if (ItemHelpers.isEmpty(stack)) return;
+        if (ItemHelpers.isEmpty(stack, false)) return;
 
         IItemRenderer renderer = RenderHelpers.getItemRenderer(stack, DisplayPosition.FIXED);
         if (!(renderer instanceof IItemRendererExtended extended)) return;
@@ -271,7 +278,7 @@ public class ItemModelRenderer implements IItemRendererExtended {
     @SubscribeEvent
     public void onEquippedFirstPersonRender(ItemRenderEvent.EquippedFirstPerson event) {
         ItemStack stack = event.getStack();
-        if (ItemHelpers.isEmpty(stack)) return;
+        if (ItemHelpers.isEmpty(stack, false)) return;
 
         IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
         if (!(renderer instanceof IItemRendererExtended extended)) return;
@@ -287,7 +294,7 @@ public class ItemModelRenderer implements IItemRendererExtended {
     @SubscribeEvent
     public void onEquippedRender(ItemRenderEvent.Equipped event) {
         ItemStack stack = event.getStack();
-        if (ItemHelpers.isEmpty(stack)) return;
+        if (ItemHelpers.isEmpty(stack, false)) return;
 
         IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
         if (!(renderer instanceof IItemRendererExtended extended)) return;
@@ -303,7 +310,7 @@ public class ItemModelRenderer implements IItemRendererExtended {
     @SubscribeEvent
     public void onRenderFirstPerson(ItemRenderEvent.RenderFirstPerson event) {
         ItemStack stack = event.getStack();
-        if (ItemHelpers.isEmpty(stack)) return;
+        if (ItemHelpers.isEmpty(stack, false)) return;
 
         IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(stack, event.getType());
         if (!(renderer instanceof IItemRendererExtended)) return;
@@ -316,26 +323,60 @@ public class ItemModelRenderer implements IItemRendererExtended {
         event.setCanceled(true);
     }
 
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onVanillaPlayerSpecials(RenderPlayerEvent.Specials.Pre event) {
+        Render entityRenderer = RenderManager.instance.getEntityRenderObject(event.entityPlayer);
+        if (!(entityRenderer instanceof IRenderLivingBase livingRenderer)) {
+            return;
+        }
+
+        if (!event.renderItem) {
+            livingRenderer.okcore$cancelLayers(LayerHeldItem.class);
+        }
+        if (!event.renderHelmet) {
+            livingRenderer.okcore$cancelLayers(LayerCustomHead.class);
+        }
+    }
+
     @SubscribeEvent
-    public void onRenderPlayerSpecials(RenderPlayerEvent.Specials.Pre event) {
-        EntityPlayer player = event.entityPlayer;
+    public void onVanillaEquippedItemRender(ItemRenderEvent.Render event) {
+        if (event.getType() != ItemRenderType.EQUIPPED || ItemRenderContext.INSTANCE.isActive()) {
+            return;
+        }
 
-        // Main hand
-        ItemStack mainHand = player.inventory.getCurrentItem();
-        if (!ItemHelpers.isEmpty(mainHand)) {
-            IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(mainHand, ItemRenderType.EQUIPPED);
-            if (renderer instanceof IItemRendererExtended) {
-                event.renderItem = false;
+        IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(event.getStack(), event.getType());
+        if (!(renderer instanceof IItemRendererExtended) || !hasReplacementLayer(event.getEntity(), event.getStack())) {
+            return;
+        }
+
+        event.setCanceled(true);
+    }
+
+    private static boolean hasReplacementLayer(EntityLivingBase entity, ItemStack stack) {
+        if (entity == null || ItemHelpers.isEmpty(stack)) {
+            return false;
+        }
+
+        Class<? extends ILayerRenderer<?>> expectedLayer;
+        if (entity.getEquipmentInSlot(0) == stack) {
+            expectedLayer = LayerHeldItem.class;
+        } else if (entity.getEquipmentInSlot(4) == stack && !(ItemHelpers.getItem(stack) instanceof ItemArmor)) {
+            expectedLayer = LayerCustomHead.class;
+        } else {
+            return false;
+        }
+
+        Render entityRenderer = RenderManager.instance.getEntityRenderObject(entity);
+        if (!(entityRenderer instanceof IRenderLivingBase livingRenderer)) {
+            return false;
+        }
+
+        for (ILayerRenderer<?> layer : livingRenderer.okcore$getLayerRenderers()) {
+            if (expectedLayer.isInstance(layer) && livingRenderer.okcore$shouldRenderLayer(layer)) {
+                return true;
             }
         }
 
-        // Helmet
-        ItemStack helmet = player.inventory.armorItemInSlot(3);
-        if (!ItemHelpers.isEmpty(helmet)) {
-            IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(helmet, ItemRenderType.EQUIPPED);
-            if (renderer instanceof IItemRendererExtended) {
-                event.renderHelmet = false;
-            }
-        }
+        return false;
     }
 }

@@ -33,14 +33,14 @@ public class ItemModelRegistry {
     public static final ItemModelRegistry INSTANCE = new ItemModelRegistry();
 
     public static BakedModel getStackModel(ItemModelContext context) {
-        if (ItemHelpers.isEmpty(context.getStack())) return MISSING_MODEL.bake();
+        if (ItemHelpers.isEmpty(context.getStack(), false)) return MISSING_MODEL.bake();
         Item item = ItemHelpers.getItem(context.getStack());
         if (item instanceof IItemModelInfo info) return info.getModel(context);
         return MISSING_MODEL.bake();
     }
 
     public static BakedModel getBakedModel(ItemModelContext context) {
-        if (ItemHelpers.isEmpty(context.getStack())) return MISSING_MODEL.bake();
+        if (ItemHelpers.isEmpty(context.getStack(), false)) return MISSING_MODEL.bake();
         Item item = ItemHelpers.getItem(context.getStack());
         IDefinitionList list = getDefinitionList(item);
         return list.selectModel(context)
@@ -48,13 +48,18 @@ public class ItemModelRegistry {
     }
 
     public static JSONModel getJSONModel(ResourceLoc.ModelLoc loc) {
-        return com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry.getJSONModel(loc);
+        return JSON_MODEL_CACHE.get(loc);
     }
 
     private static final Gson GSON = new GsonBuilder()
         .registerTypeAdapter(IDefinitionList.class, new DefinitionDeserializer())
         .registerTypeAdapter(JSONModel.class, new BuiltinModelDeserializer())
         .create();
+
+    private static final ThreadsafeCache<ResourceLoc.ModelLoc, JSONModel> JSON_MODEL_CACHE = new ThreadsafeCache<>(
+        modelCacheSize,
+        s -> loadAndResolveJSONModel((ResourceLoc.ModelLoc) s),
+        false);
 
     private static final ThreadsafeCache<DefinitionLocation, IDefinitionList> DEFINITION_LIST_CACHE = new ThreadsafeCache<>(
         modelCacheSize,
@@ -67,10 +72,16 @@ public class ItemModelRegistry {
         return DEFINITION_LIST_CACHE.get(definitionLocation);
     }
 
+    private static JSONModel loadAndResolveJSONModel(ResourceLoc.ModelLoc loc) {
+        return loc.load(() -> MISSING_MODEL, GSON)
+            .resolveParents(JSON_MODEL_CACHE::get);
+    }
+
     @SubscribeEvent
     public void onResourceReload(ResourceEvent.Pre event) {
         // Flush all caches, we may have new models
         DEFINITION_LIST_CACHE.clear();
+        JSON_MODEL_CACHE.clear();
         ItemLayerModel.clearCache();
 
         this.loadModeled();

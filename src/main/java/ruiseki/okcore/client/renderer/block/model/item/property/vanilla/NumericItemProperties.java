@@ -19,7 +19,7 @@ public class NumericItemProperties {
 
             @Override
             public boolean isValid(ItemModelContext context) {
-                return context != null && !ItemHelpers.isEmpty(context.getStack());
+                return context != null && !ItemHelpers.isEmpty(context.getStack(), false);
             }
 
             @Override

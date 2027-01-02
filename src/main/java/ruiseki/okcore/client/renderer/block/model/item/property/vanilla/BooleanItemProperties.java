@@ -16,7 +16,7 @@ public class BooleanItemProperties {
 
             @Override
             public boolean isValid(ItemModelContext context) {
-                return context != null && !ItemHelpers.isEmpty(context.getStack());
+                return context != null && !ItemHelpers.isEmpty(context.getStack(), false);
             }
 
             @Override
@@ -105,7 +105,7 @@ public class BooleanItemProperties {
             if (context == null || context.getEntity() == null) return false;
             ItemStack held = context.getEntity()
                 .getHeldItem();
-            return !ItemHelpers.isEmpty(held) && ItemHelpers.areItemsEqual(context.getStack(), held);
+            return !ItemHelpers.isEmpty(held, false) && ItemHelpers.areItemsEqual(context.getStack(), held);
         }
     };
 

@@ -98,6 +98,25 @@ The event provides these methods:
 
 The event is posted on `MinecraftForge.EVENT_BUS`. Keep the listener and all referenced renderer/model classes client-only; do not register this listener from common-side initialization.
 
+## Cancel a layer for one render
+
+OKCore posts a cancellable `RenderLayerEvent` once per registered layer and entity render pass. The event is prepared immediately before the vanilla equipped-item pass, so listeners can decide whether the OKCore layer should replace vanilla equipment rendering for that frame.
+
+Subscribe to the event and cancel only the layer invocation you want to skip:
+
+```java
+@SubscribeEvent
+public void onRenderLayer(RenderLayerEvent event) {
+    if (event.getLayer() instanceof LayerHeldItem && shouldHideHeldItem(event.getEntity())) {
+        event.setCanceled(true);
+    }
+}
+```
+
+The event exposes `getLayer()`, `getEntity()`, and the current render parameters (`getLimbSwing()`, `getLimbSwingAmount()`, `getPartialTicks()`, `getAgeInTicks()`, `getNetHeadYaw()`, `getHeadPitch()`, and `getScale()`).
+
+When a built-in held-item or custom-head layer is canceled, OKCore leaves vanilla equipped-item rendering enabled for that slot. The same rule applies to `LayerOffhandItem` when Backhand compatibility is active. OKCore also bridges the vanilla `RenderPlayerEvent.Specials.Pre` flags: setting `renderItem` or `renderHelmet` to `false` skips the corresponding OKCore layer. When the layer is allowed to run and the item uses an OKCore extended renderer, the vanilla item-render call is suppressed to avoid drawing the item twice. This decision is made per entity, equipment slot, and render pass; renderers without the corresponding OKCore replacement layer keep vanilla behavior.
+
 ## Attach and remove layers
 
 Renderers implementing `IRenderLivingBase` expose methods for managing their layer list:
@@ -170,6 +189,7 @@ OKCore also registers built-in held-item and custom-head layers through its own 
 
 - [ILayerRenderer](../src/main/java/ruiseki/okcore/client/renderer/entity/layers/ILayerRenderer.java)
 - [AttackLayerRendererEvent](../src/main/java/ruiseki/okcore/event/client/render/AttackLayerRendererEvent.java)
+- [RenderLayerEvent](../src/main/java/ruiseki/okcore/event/client/render/RenderLayerEvent.java)
 - [EntityLayerRendererHandler](../src/main/java/ruiseki/okcore/event/handler/EntityLayerRendererHandler.java)
 - [LayerHeldItem](../src/main/java/ruiseki/okcore/client/renderer/entity/layers/LayerHeldItem.java)
 - [IRenderLivingBase](../src/main/java/ruiseki/okcore/client/renderer/entity/IRenderLivingBase.java)

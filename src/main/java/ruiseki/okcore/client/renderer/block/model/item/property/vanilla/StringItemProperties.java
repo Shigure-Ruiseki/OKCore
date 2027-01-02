@@ -19,7 +19,7 @@ public class StringItemProperties {
 
             @Override
             public boolean isValid(ItemModelContext context) {
-                return context != null && context.getStack() != null;
+                return !ItemHelpers.isEmpty(context.getStack(), false);
             }
 
             @Override
@@ -81,7 +81,7 @@ public class StringItemProperties {
 
     /** Item registry name, for example minecraft:iron_ingot. */
     public static final IItemModelProperty<String> ITEM_ID = stackProperty(stack -> {
-        if (ItemHelpers.isEmpty(stack)) return "";
+        if (ItemHelpers.isEmpty(stack, false)) return "";
         return Helpers.getLocation(stack)
             .toString();
     });

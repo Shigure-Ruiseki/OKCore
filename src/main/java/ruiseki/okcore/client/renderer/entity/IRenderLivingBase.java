@@ -19,6 +19,17 @@ public interface IRenderLivingBase {
         return Collections.emptyList();
     }
 
+    default void okcore$prepareLayerRender(EntityLivingBase livingBase, float limbSwing, float limbSwingAmount,
+        float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scaleIn) {}
+
+    default boolean okcore$shouldRenderLayer(ILayerRenderer<?> layer) {
+        return true;
+    }
+
+    default void okcore$cancelLayers(Class<?> layerType) {}
+
+    default void okcore$clearLayerRenderState() {}
+
     default boolean okcore$shouldRenderOutlines() {
         return false;
     }
@@ -41,6 +52,10 @@ public interface IRenderLivingBase {
 
         try {
             for (ILayerRenderer<?> layer : this.okcore$getLayerRenderers()) {
+                if (!this.okcore$shouldRenderLayer(layer)) {
+                    continue;
+                }
+
                 boolean flag = layer.shouldCombineTextures();
 
                 if (flag && !renderOutlines) {
@@ -64,6 +79,8 @@ public interface IRenderLivingBase {
                 }
             }
         } finally {
+            this.okcore$clearLayerRenderState();
+
             if (renderOutlines) {
                 GlStateManager.disableOutlineMode();
                 if (scoreTeamColor) {

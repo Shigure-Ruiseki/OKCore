@@ -34,7 +34,7 @@ public class LayerCustomHead implements ILayerRenderer<EntityLivingBase> {
     public void doRenderLayer(EntityLivingBase livingBase, float limbSwing, float limbSwingAmount, float partialTicks,
         float ageInTicks, float netHeadYaw, float headPitch, float scale) {
         ItemStack stack = livingBase.getEquipmentInSlot(EntityEquipmentSlot.HEAD.getSlotIndex());
-        if (!ItemHelpers.isEmpty(stack)) {
+        if (!ItemHelpers.isEmpty(stack, false)) {
             Item item = ItemHelpers.getItem(stack);
             GlStateManager.pushMatrix();
 

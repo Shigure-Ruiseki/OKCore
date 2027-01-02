@@ -83,7 +83,7 @@ GTNHLib owns block model loading and state-to-model selection through `BlockMode
 - ModularUI components, slots, and synchronized item/fluid values.
 - Item transfer, fluid containers, buckets, cooldowns, and weighted stacks.
 - Particles, renderers, model properties, textures, tooltips, and resource reload helpers.
-- Living-entity renderer layer API through `ILayerRenderer` and `IRenderLivingBase`, including automatic registration through `AttackLayerRendererEvent`.
+- Living-entity renderer layer API through `ILayerRenderer` and `IRenderLivingBase`, including automatic registration through `AttackLayerRendererEvent`. `RenderLayerEvent` is posted before each layer invocation and can be canceled to skip that layer for the current render; vanilla equipped-item rendering is suppressed only when an OKCore replacement layer is installed for the corresponding equipment slot.
 - Optional NEI/Waila/client compatibility.
 
 See [Living Entity Layer Rendering](docs/layer-rendering.md) for implementing layers, registering them through the renderer event, attaching/removing them directly, render parameters, and brightness handling.

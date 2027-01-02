@@ -28,7 +28,7 @@ public class LayerOffhandItem implements ILayerRenderer<EntityPlayer> {
     public void doRenderLayer(EntityPlayer livingBase, float limbSwing, float limbSwingAmount, float partialTicks,
         float ageInTicks, float netHeadYaw, float headPitch, float scale) {
         ItemStack offhand = BackhandHelpers.getOffhandItem(livingBase);
-        if (!ItemHelpers.isEmpty(offhand)) {
+        if (!ItemHelpers.isEmpty(offhand, false)) {
             GlStateManager.pushMatrix();
 
             if (this.livingEntityRenderer.mainModel.isChild) {

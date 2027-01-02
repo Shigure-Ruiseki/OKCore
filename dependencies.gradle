@@ -39,8 +39,7 @@ dependencies {
     compileOnlyApi("org.joml:joml:1.10.8") { transitive = false } // MIT
     compileOnlyApi("com.mojang:brigadier:1.0.18") // MIT
 
-    implementation("com.github.GTNewHorizons:GTNHLib:0.11.58:dev")
-    implementation("com.falsepattern:chunkapi-mc1.7.10:0.8.0:dev")
+    implementation("com.github.GTNewHorizons:GTNHLib:0.12.32:dev")
 
     // Available only in development and CI; test holders are excluded from release jars.
     devOnlyNonPublishable("com.github.GTNewHorizons:Horizon-QA:0.15.0:dev")

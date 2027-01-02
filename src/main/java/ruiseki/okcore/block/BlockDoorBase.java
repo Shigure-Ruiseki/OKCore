@@ -10,26 +10,15 @@ import net.minecraft.item.Item;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 
-import lombok.experimental.Delegate;
-import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
-import ruiseki.okcore.block.property.IBlockPropertyProvider;
-import ruiseki.okcore.block.state.BlockStateContainer;
-import ruiseki.okcore.block.state.IBlockState;
-import ruiseki.okcore.block.state.IBlockStateNative;
-import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
+import com.gtnewhorizon.gtnhlib.api.blockstate.IBlockWithProperties;
+import com.gtnewhorizon.gtnhlib.api.blockstate.PropertyDefinition;
+
 import ruiseki.okcore.item.IInformationProvider;
 
 /**
  * Door block that can hold ExtendedConfigs.
  */
-public class BlockDoorBase extends BlockDoor
-    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IInformationProvider {
-
-    @Delegate
-    protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
-
-    private final BlockStateContainer stateContainer;
-    private IBlockState defaultBlockState;
+public class BlockDoorBase extends BlockDoor implements IBlockGui, IInformationProvider, IBlockWithProperties {
 
     public Item item;
 
@@ -41,31 +30,6 @@ public class BlockDoorBase extends BlockDoor
     public BlockDoorBase(Material material) {
         super(material);
         disableStats();
-
-        BlockStateContainer.Builder builder = new BlockStateContainer.Builder(this);
-        this.okcore$createBlockStateDefinition(builder);
-        this.stateContainer = builder.build();
-        this.okcore$registerDefaultState(this.stateContainer.getBaseState());
-    }
-
-    @Override
-    public void okcore$createBlockStateDefinition(BlockStateContainer.Builder builder) {
-        builder.add(MetaProperty.INSTANCE);
-    }
-
-    @Override
-    public BlockStateContainer okcore$getStateContainer() {
-        return this.stateContainer;
-    }
-
-    @Override
-    public void okcore$registerDefaultState(IBlockState state) {
-        this.defaultBlockState = state;
-    }
-
-    @Override
-    public IBlockState okcore$getDefaultState() {
-        return this.defaultBlockState;
     }
 
     @Override
@@ -93,4 +57,7 @@ public class BlockDoorBase extends BlockDoor
         this.field_150017_a[1] = new IconFlipped(this.field_150017_a[0], true, false);
         this.field_150016_b[1] = new IconFlipped(this.field_150016_b[0], true, false);
     }
+
+    @Override
+    public void defineProperties(PropertyDefinition.Builder properties) {}
 }

@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.google.common.base.Splitter;
 import com.google.gson.JsonParseException;
+import com.gtnewhorizon.gtnhlib.api.blockstate.ContextualState;
 import com.gtnewhorizon.gtnhlib.client.model.JSONVariant;
 import com.gtnewhorizon.gtnhlib.client.model.Weighted;
 import com.gtnewhorizon.gtnhlib.client.model.unbaked.MissingModel;
@@ -16,8 +17,8 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.client.renderer.block.model.unbaked.MonopartDough;
+import ruiseki.okcore.helper.BlockStateHelpers;
 
 public class MonopartState implements IStateModelMap {
 
@@ -28,8 +29,8 @@ public class MonopartState implements IStateModelMap {
     }
 
     @Override
-    public @NotNull UnbakedModel selectModel(IBlockState state) {
-        Map<String, String> properties = state.toMap();
+    public @NotNull UnbakedModel selectModel(ContextualState state) {
+        Map<String, String> properties = BlockStateHelpers.getPropertyMap(state);
 
         final var iter = Object2ObjectMaps.fastIterator(variants);
         while (iter.hasNext()) {

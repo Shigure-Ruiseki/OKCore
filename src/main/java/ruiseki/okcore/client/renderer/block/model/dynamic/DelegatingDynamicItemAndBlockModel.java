@@ -7,10 +7,10 @@ import net.minecraft.world.IBlockAccess;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.gtnewhorizon.gtnhlib.api.blockstate.BlockState;
 import com.gtnewhorizon.gtnhlib.client.model.BakedModelQuadContext;
 import com.gtnewhorizon.gtnhlib.client.renderer.cel.model.quad.properties.ModelQuadFacing;
 
-import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.client.renderer.block.model.item.ItemModelContext;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.BlockStateHelpers;
@@ -23,7 +23,7 @@ import ruiseki.okcore.helper.BlockStateHelpers;
 public abstract class DelegatingDynamicItemAndBlockModel extends DynamicItemAndBlockModel {
 
     @Nullable
-    protected final IBlockState blockState;
+    protected final BlockState blockState;
     @Nullable
     protected final ModelQuadFacing facing;
     protected final Random rand;

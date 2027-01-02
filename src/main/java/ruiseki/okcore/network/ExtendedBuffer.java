@@ -18,7 +18,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.gtnewhorizon.gtnhlib.blockstate.core.BlockState;
+import com.gtnewhorizon.gtnhlib.api.blockstate.BlockState;
 
 import cpw.mods.fml.common.network.ByteBufUtils;
 import io.netty.buffer.ByteBuf;
@@ -250,7 +250,7 @@ public class ExtendedBuffer extends PacketBuffer {
         }
 
         try {
-            return BlockState.fromString(null, stateStr);
+            return BlockState.fromString(stateStr);
         } catch (Exception e) {
             return null;
         }

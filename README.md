@@ -14,15 +14,14 @@ OKCore provides reusable infrastructure for other mods and modpacks:
 - NBT serialization and persistence for tile entities and world saved data.
 - Packet codec, packet handler, typed networking, and extended buffers.
 - Forge config framework, extended config types, callbacks, and config GUI.
-- Deferred registries, typed resource/tag keys, and optimized block states.
+- Deferred registries, typed resource/tag keys, and GTNHLib BlockState API integration.
 - ModularUI, item/fluid containers, transfer helpers, particles, renderers, and tooltips.
 - Retro world generation, minable/gas generators, JSON material readers, and common helpers.
-- Brigadier command base and `/okcore datapack ...`/block-state commands.
+- Brigadier command base, `/okcore datapack ...` management commands, and GTNHLib's `/blockstate` inspection/edit command.
 
 ## Required dependencies
 
-- [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) `>= 0.11.58`
-- [ChunkAPI](https://github.com/LegacyModdingMC/ChunkAPI) `>= 0.8.0`
+- [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) `>= 0.12.32`
 
 Optional integrations are detected at runtime and include Controlling, Waila, NEI, ModularUI, Baubles-Expanded, EnderIO, Botania, TConstruct, ThermalFoundation, MineFactory Reloaded, Mekanism, Big Reactors, Actually Additions, and Draconic Evolution.
 

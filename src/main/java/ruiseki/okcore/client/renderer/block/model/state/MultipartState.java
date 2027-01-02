@@ -4,6 +4,7 @@ import java.util.Map;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.api.blockstate.ContextualState;
 import com.gtnewhorizon.gtnhlib.client.model.BakeData;
 import com.gtnewhorizon.gtnhlib.client.model.JSONVariant;
 import com.gtnewhorizon.gtnhlib.client.model.Weighted;
@@ -12,7 +13,6 @@ import com.gtnewhorizon.gtnhlib.client.model.unbaked.UnbakedModel;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import ruiseki.okcore.block.state.IBlockState;
 import ruiseki.okcore.client.renderer.block.model.baked.MultipartModel;
 import ruiseki.okcore.client.renderer.block.model.unbaked.MonopartDough;
 
@@ -25,7 +25,7 @@ public class MultipartState implements IStateModelMap, UnbakedModel {
     }
 
     @Override
-    public @NotNull UnbakedModel selectModel(IBlockState state) {
+    public @NotNull UnbakedModel selectModel(ContextualState state) {
         return this;
     }
 

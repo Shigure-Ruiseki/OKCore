@@ -14,6 +14,7 @@ import net.minecraftforge.fluids.Fluid;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import lombok.experimental.Delegate;
+import ruiseki.okcore.block.IBlockBehaviors;
 import ruiseki.okcore.block.IBlockGui;
 import ruiseki.okcore.block.IEntityDropParticleFXBlock;
 import ruiseki.okcore.block.ParticleDropBlockComponent;
@@ -22,7 +23,7 @@ import ruiseki.okcore.block.property.BlockPropertyProviderComponent;
 import ruiseki.okcore.block.property.IBlockPropertyProvider;
 import ruiseki.okcore.block.state.BlockStateContainer;
 import ruiseki.okcore.block.state.IBlockState;
-import ruiseki.okcore.block.state.IBlockStateNative;
+import ruiseki.okcore.block.state.property.unlisted.MetaProperty;
 import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.BlockStateHelpers;
 
@@ -33,7 +34,7 @@ import ruiseki.okcore.helper.BlockStateHelpers;
  *
  */
 public abstract class BlockFluidBase extends BlockFluidClassic
-    implements IBlockPropertyProvider, IBlockGui, IBlockStateNative, IEntityDropParticleFXBlock {
+    implements IBlockPropertyProvider, IBlockGui, IBlockBehaviors, IEntityDropParticleFXBlock {
 
     @Delegate
     protected IBlockPropertyProvider propertyProvider = new BlockPropertyProviderComponent(this);
@@ -61,6 +62,11 @@ public abstract class BlockFluidBase extends BlockFluidClassic
         this.okcore$createBlockStateDefinition(builder);
         this.stateContainer = builder.build();
         this.okcore$registerDefaultState(this.stateContainer.getBaseState());
+    }
+
+    @Override
+    public void okcore$createBlockStateDefinition(BlockStateContainer.Builder builder) {
+        builder.add(MetaProperty.INSTANCE);
     }
 
     @Override

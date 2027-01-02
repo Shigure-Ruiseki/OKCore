@@ -21,15 +21,13 @@ import ruiseki.okcore.block.state.property.IProperty;
 import ruiseki.okcore.block.state.property.IUnlistedProperty;
 import ruiseki.okcore.datastructure.BlockPos;
 
-public interface IBlockState extends IStateBehaviors, IStateProperties {
+public interface IBlockState {
 
     // Listed Properties
 
     <T extends Comparable<T>> T getValue(IListedProperty<T> property);
 
     <T extends Comparable<T>, V extends T> IBlockState withProperty(IListedProperty<T> property, V value);
-
-    <T extends Comparable<T>> IBlockState cycleProperty(IListedProperty<T> property);
 
     // Unlisted Properties
 
